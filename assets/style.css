@@ -192,7 +192,9 @@ footer.site {
   text-align: center; color: var(--grau); font-size: .9rem; padding: 18px 16px 40px;
 }
 footer.site a { color: var(--grau); font-weight: 600; }
-footer.site .saeulen { height: 22px; margin-bottom: 14px; opacity: .9; }
+footer.site { padding-left: 0; padding-right: 0; }
+footer.site .saeulen { height: 70px; margin-bottom: 14px; opacity: .9; gap: clamp(6px, 1vw, 14px); }
+footer.site .saeulen i { flex: 1 1 0; width: auto; border-radius: 28px 28px 0 0; }
 
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); border: 0; }
 
