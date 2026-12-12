@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Regelkarte IT-Sicherheitscheck – Online sicher</title>
+  <link rel="stylesheet" href="../assets/style.css">
+  <style>
+    @page { size: A4; margin: 15mm; }
+    .sheet { max-width: 180mm; margin: 0 auto; background: #fff; padding: 10mm; border: 1px solid var(--line); }
+    .sheet h1 { font-size: 20pt; }
+    .face { border: 3px solid var(--bad); background: var(--bad-soft); border-radius: 8px; padding: 10px 14px; margin: 14px 0; font-size: 13pt; }
+    .face strong { color: var(--bad); }
+    .sheet ol li { margin-bottom: 7px; font-size: 12pt; }
+    .sign { display: grid; grid-template-columns: 1fr 1fr; gap: 20mm; margin-top: 18mm; }
+    .sign div { border-top: 1px solid #333; padding-top: 4px; font-size: 10pt; color: #444; }
+    @media print { .sheet { border: 0; padding: 0; } }
+  </style>
+</head>
+<body>
+  <header class="topbar no-print">
+    <a class="home" href="../">🛡️ Online sicher</a>
+    <button class="btn small" onclick="window.print()">🖨️ Drucken</button>
+  </header>
+  <div class="wrap">
+    <div class="sheet">
+      <h1>🔍 IT-Sicherheitscheck – unsere Regeln</h1>
+      <p>Wir suchen gegenseitig, was man online über uns finden kann – damit wir lernen, uns zu schützen. Dafür gelten diese Regeln:</p>
+
+      <div class="face"><strong>🚫 Keine Gesichtssuche und keine Bildersuche mit Fotos.</strong><br>
+        Kein Google Lens, kein Hochladen von Profilbildern oder anderen Fotos in Suchmaschinen oder Apps.
+        Google Bilder nur mit Text (Namen) durchsuchen.</div>
+
+      <ol>
+        <li>Ich schaue nur <strong>öffentlich sichtbare</strong> Inhalte an – keine Fake-Accounts, keine Tricks.</li>
+        <li>Ich <strong>schreibe die Person nicht an</strong>, folge ihr nicht, like nichts und schicke keine Freundschaftsanfragen.</li>
+        <li>Ich mache <strong>keine Screenshots</strong>, speichere nichts und leite nichts weiter.</li>
+        <li>Ich <strong>kreuze nur Kategorien an</strong> und schreibe keine Inhalte auf.</li>
+        <li>Was ich finde, <strong>bleibt zwischen uns beiden</strong>.</li>
+        <li>Wenn ich auf etwas stoße, das mich beunruhigt, gehe ich <strong>sofort zu einer Lehrkraft</strong> – und spreche mit niemand anderem darüber.</li>
+        <li>Wer nicht mitmachen möchte, arbeitet mit dem Übungsprofil. Das ist völlig in Ordnung.</li>
+      </ol>
+
+      <div class="sign">
+        <div>Name</div>
+        <div>Unterschrift</div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

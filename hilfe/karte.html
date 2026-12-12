@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hilfekarte zum Ausdrucken – Online sicher</title>
+  <link rel="stylesheet" href="../assets/style.css">
+  <style>
+    @page { size: A4; margin: 10mm; }
+    .sheet { display: grid; grid-template-columns: repeat(2, 85.6mm); gap: 6mm; justify-content: center; }
+    .hk {
+      width: 85.6mm; height: 54mm; border: 1px dashed #999; border-radius: 3mm;
+      padding: 3.5mm 4mm; font-size: 7.6pt; line-height: 1.3; background: #fff;
+      display: flex; flex-direction: column; justify-content: space-between; overflow: hidden;
+    }
+    .hk h4 { margin: 0 0 1.5mm; font-size: 9.5pt; color: var(--bad); }
+    .hk .row { display: flex; justify-content: space-between; gap: 2mm; }
+    .hk .n { font-weight: 800; font-size: 9.5pt; }
+    .hk .foot { font-size: 6.8pt; color: #444; border-top: 1px solid #ddd; padding-top: 1mm; }
+    @media print { .sheet { gap: 4mm; } }
+  </style>
+</head>
+<body>
+  <header class="topbar no-print">
+    <a class="home" href="../">🛡️ Online sicher</a>
+    <a class="help-link" href="./">Hilfe holen</a>
+  </header>
+  <div class="wrap no-print">
+    <h1>Hilfekarte (Scheckkartenformat)</h1>
+    <p class="muted">8 Karten pro A4-Blatt. Beim Drucken „Tatsächliche Größe / 100 %“ wählen, danach entlang der Linien ausschneiden.</p>
+    <p><button class="btn" onclick="window.print()">🖨️ Drucken</button></p>
+  </div>
+
+  <div class="sheet" id="sheet"></div>
+
+  <template id="card">
+    <div class="hk">
+      <div>
+        <h4>🛡️ Wenn dich online jemand unter Druck setzt</h4>
+        <div class="row"><span>Rat auf Draht – anonym, 24/7</span><span class="n">147</span></div>
+        <div class="row"><span>Polizei</span><span class="n">133</span></div>
+        <div class="row"><span>Rettung</span><span class="n">144</span></div>
+        <div class="row"><span>Telefonseelsorge</span><span class="n">142</span></div>
+        <div class="row"><span>Missbrauchsdarstellungen melden</span><span class="n">stopline.at</span></div>
+      </div>
+      <div class="foot">Nicht zahlen · nichts mehr schicken · nichts löschen · Erwachsenen Bescheid sagen.<br><strong>Du bist nicht schuld.</strong></div>
+    </div>
+  </template>
+
+  <script>
+    const sheet = document.getElementById('sheet');
+    const tpl = document.getElementById('card');
+    for (let i = 0; i < 8; i++) sheet.appendChild(tpl.content.cloneNode(true));
+  </script>
+</body>
+</html>
