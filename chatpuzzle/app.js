@@ -88,7 +88,7 @@
         CHATS.map((c, k) => el('button', { class: 'card', onclick: () => start(c.id) },
           el('div', { class: 'ck', style: '--f:' + farben[k % farben.length] }, el('b', {}, c.label), el('span', { class: 'plakette', style: 'width:40px;height:40px;font-size:1.1rem' }, '📱')),
           el('div', { class: 'cb' },
-            el('div', { class: 'who' }, c.person),
+            el('div', { class: 'who' }, 'Du bist ' + c.person),
             el('div', { class: 'muted small' }, 'Chat mit ' + c.contact))
         ))
       ),
@@ -139,7 +139,7 @@
     if (m.t === 'date') return el('div', { class: 'date' }, el('span', {}, m.text));
     if (m.t === 'sys') return el('div', { class: 'sys' }, m.text);
     const isC = m.t === 'c';
-    const who = isC ? chat.contact : chat.person.split(',')[0];
+    const who = isC ? chat.contact : (chat.theme === 'snap' ? 'Ich' : chat.person.split(',')[0].toLowerCase());
     const showWho = chat.theme === 'snap' || chat.theme === 'discord';
     const bubble = el('div', { class: 'b' },
       m.media ? el('span', { class: 'media' }, m.media) : null,
@@ -155,29 +155,76 @@
   /* ---------- Abspielen ---------- */
   function stopPlay() { if (playTimer) { clearTimeout(playTimer); playTimer = null; } }
 
+  const TAGE = { Mo: 'Montag', Di: 'Dienstag', Mi: 'Mittwoch', Do: 'Donnerstag', Fr: 'Freitag', Sa: 'Samstag', So: 'Sonntag' };
+  const vorname = chat => chat.person.split(',')[0];
+
+  function rollenKarte(chat) {
+    return el('div', { class: 'card rolle' },
+      el('div', { class: 'card-kopf', style: '--f:var(--gelb)' }, el('span', { class: 'plakette' }, '🎭'),
+        el('div', {}, el('div', { class: 'small', style: 'font-weight:700' }, chat.label), el('h2', {}, 'Du bist ' + chat.person))),
+      chat.rolle.map(t => el('p', {}, t)),
+      el('p', { class: 'gefuehl' }, '💭 ', chat.gefuehl),
+      el('div', { class: 'notice', style: 'margin:14px 0 0' },
+        el('strong', {}, 'Das ist jetzt dein Handy. '),
+        'Lies jede Nachricht so, als wäre sie an dich geschrieben. Achte darauf, was sie in dir auslöst.')
+    );
+  }
+
+  function lockScreen(chat, onOpen) {
+    const firstDate = chat.messages.find(m => m.t === 'date');
+    const firstC = chat.messages.find(m => m.t === 'c');
+    const [tag, rest] = firstDate.text.split(', ');
+    const lk = chat.lock;
+    const vorschau = (firstC.text || firstC.media || '').slice(0, 90) + ((firstC.text || '').length > 90 ? '…' : '');
+    return el('div', { class: 'lock' },
+      el('div', { class: 'lock-saeulen', 'aria-hidden': 'true' }),
+      el('div', { class: 'lock-datum' }, (TAGE[tag] || tag) + ', ' + rest),
+      el('div', { class: 'lock-zeit' }, firstC.time),
+      el('button', { class: 'lock-noti', onclick: onOpen, 'aria-label': 'Benachrichtigung öffnen' },
+        el('span', { class: 'noti-icon', style: 'background:' + lk.farbe }, lk.app[0]),
+        el('span', { class: 'noti-text' },
+          el('span', { class: 'noti-kopf' }, el('b', {}, lk.app), el('span', {}, 'jetzt')),
+          el('span', { class: 'noti-titel' }, lk.title),
+          el('span', { class: 'noti-body' }, vorschau))),
+      el('div', { class: 'lock-hinweis' }, 'Tippe auf die Benachrichtigung')
+    );
+  }
+
   function renderPlay() {
     stopPlay();
     const chat = S.chat;
     crumb.textContent = 'Chat-Puzzle · ' + chat.label;
     app.innerHTML = '';
     const { phone, feed } = phoneShell(chat);
-    const btnAll = el('button', { class: 'btn ghost small', onclick: () => showAll() }, '⏩ Alles sofort anzeigen');
-    const btnGo = el('button', { class: 'btn', disabled: true, onclick: () => { S.mode = 'analyse'; renderAnalyse(); } }, 'Weiter zur Analyse →');
+    const screen = phone.querySelector('.screen');
+    const uhr = phone.querySelector('.uhr');
+    const firstC = chat.messages.find(m => m.t === 'c');
+    uhr.textContent = firstC.time;
+
+    const btnAll = el('button', { class: 'btn ghost small', disabled: true, onclick: () => showAll() }, '⏩ Alles sofort anzeigen');
+    const btnGo = el('button', { class: 'btn', disabled: true, onclick: () => { S.mode = 'analyse'; renderAnalyse(); window.scrollTo({ top: 0 }); } }, 'Weiter zur Analyse →');
+    const status = el('p', { class: 'muted small', style: 'margin:0' }, '📱 Dein Handy vibriert. Tippe auf die Benachrichtigung.');
+    const reflexion = el('div', { class: 'card reflexion', hidden: true },
+      el('div', { class: 'card-kopf', style: '--f:var(--lila)' }, el('span', { class: 'plakette' }, '⏸️'), el('h3', {}, 'Kurz innehalten')),
+      el('p', {}, 'Bevor du den Chat analysierst – bleib noch einen Moment in deiner Rolle als ' + vorname(chat) + ':'),
+      el('ul', {},
+        el('li', {}, 'Wie hast du dich am Anfang gefühlt?'),
+        el('li', {}, 'Wann hat sich zum ersten Mal etwas komisch angefühlt?'),
+        el('li', {}, 'Wie fühlst du dich jetzt, am Ende?')),
+      el('p', { class: 'muted small', style: 'margin:0' }, 'Du musst das nirgends aufschreiben. Denk einfach kurz darüber nach.'));
+
     app.append(el('div', { class: 'puzzle' },
       phone,
       el('div', { class: 'side' },
-        el('div', { class: 'card' },
-          el('div', { class: 'muted small' }, chat.label),
-          el('div', { class: 'card-kopf', style: '--f:var(--gelb)' }, el('span', { class: 'plakette' }, '📱'), el('h2', {}, chat.person)),
-          el('p', {}, chat.intro),
-          el('p', { class: 'muted small' }, 'Lies den Chat in Ruhe. Danach analysierst du ihn.'),
-          el('div', { class: 'controls' }, btnAll, btnGo)
-        )
+        rollenKarte(chat),
+        reflexion,
+        el('div', { class: 'card' }, status, el('div', { class: 'controls' }, btnAll, btnGo))
       )
     ));
 
     let i = 0;
     const msgs = chat.messages;
+    const zeige = (m, k) => { feed.appendChild(msgNode(chat, m, k)); if (m.time) uhr.textContent = m.time; feed.scrollTop = feed.scrollHeight; };
     const next = () => {
       if (i >= msgs.length) { done(); return; }
       const m = msgs[i];
@@ -185,20 +232,32 @@
       if (m.t === 'c') {
         const typing = el('div', { class: 'm c typing' }, el('div', { class: 'b' }, el('span', { class: 'dots' }, el('span'), el('span'), el('span'))));
         feed.appendChild(typing); feed.scrollTop = feed.scrollHeight;
-        const d = Math.min(2000, 700 + (m.text || '').length * 14);
-        playTimer = setTimeout(() => { typing.remove(); feed.appendChild(msgNode(chat, m, idx)); feed.scrollTop = feed.scrollHeight; playTimer = setTimeout(next, 450); }, d);
+        const d = Math.min(2200, 800 + (m.text || '').length * 16);
+        playTimer = setTimeout(() => { typing.remove(); zeige(m, idx); playTimer = setTimeout(next, 500); }, d);
       } else {
-        feed.appendChild(msgNode(chat, m, idx)); feed.scrollTop = feed.scrollHeight;
-        playTimer = setTimeout(next, m.t === 'v' ? 1100 : 600);
+        zeige(m, idx);
+        playTimer = setTimeout(next, m.t === 'v' ? 1300 : m.t === 'date' ? 900 : 650);
       }
     };
     const showAll = () => {
       stopPlay(); feed.innerHTML = '';
-      msgs.forEach((m, k) => feed.appendChild(msgNode(chat, m, k)));
-      feed.scrollTop = feed.scrollHeight; done();
+      msgs.forEach((m, k) => zeige(m, k));
+      done();
     };
-    const done = () => { stopPlay(); btnGo.disabled = false; btnAll.disabled = true; };
-    playTimer = setTimeout(next, 500);
+    const done = () => {
+      stopPlay(); btnGo.disabled = false; btnAll.disabled = true;
+      status.textContent = 'Der Chat ist zu Ende.';
+      reflexion.hidden = false;
+    };
+    const oeffnen = () => {
+      lock.classList.add('weg');
+      setTimeout(() => lock.remove(), 450);
+      btnAll.disabled = false;
+      status.textContent = 'Lies in Ruhe mit. Du kannst den Chat auch sofort ganz anzeigen.';
+      playTimer = setTimeout(next, 600);
+    };
+    const lock = lockScreen(chat, oeffnen);
+    screen.appendChild(lock);
   }
 
   /* ---------- Analyse ---------- */

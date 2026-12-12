@@ -131,32 +131,34 @@
 @keyframes blink { 0%, 80%, 100% { opacity: .25; } 40% { opacity: 1; } }
 
 /* ---------- App-Stile (angelehnt, ohne Logos) ---------- */
-/* Snapchat-ähnlich */
+/* Snapchat-ähnlich: eigene Nachrichten rechts (rot), Kontakt links (blau) */
 .phone.snap .phone-head .av { background: #0eadff; }
-.phone.snap .m { justify-content: flex-start; flex-direction: column; }
-.phone.snap .m .b { background: transparent; border-radius: 0; padding: 2px 10px; max-width: 100%; }
-.phone.snap .m .who { font-size: .7em; font-weight: 800; letter-spacing: .04em; margin: 6px 0 0 10px; }
+.phone.snap .m { flex-direction: column; align-items: flex-start; }
+.phone.snap .m.v { align-items: flex-end; }
+.phone.snap .m .who { font-size: .66em; font-weight: 800; letter-spacing: .05em; margin: 6px 6px 1px; }
 .phone.snap .m.c .who { color: #0eadff; }
 .phone.snap .m.v .who { color: #f23c57; }
-.phone.snap .m.c .b { border-left: 2px solid #0eadff; }
-.phone.snap .m.v .b { border-left: 2px solid #f23c57; }
-.phone.snap .m .tm { float: none; }
+.phone.snap .m.c .b { background: #f2f9ff; border-left: 3px solid #0eadff; border-radius: 4px 16px 16px 4px; }
+.phone.snap .m.v .b { background: #fff2f4; border-right: 3px solid #f23c57; border-radius: 16px 4px 4px 16px; }
 .phone.snap .eingabe .rund:first-child { background: #fffc00; }
 
-/* Discord-ähnlich (dunkel) */
+/* Discord-ähnlich (dunkel): eigene Nachrichten rechts */
 .phone.discord .screen { background: #313338; color: #dbdee1; }
 .phone.discord .statusbar { color: #fff; background: #2b2d31; }
 .phone.discord .phone-head { background: #2b2d31; border-color: #1f2023; color: #f2f3f5; }
 .phone.discord .phone-head .av { background: #5865f2; }
-.phone.discord .m { justify-content: flex-start; flex-direction: column; }
-.phone.discord .m .who { font-size: .82em; font-weight: 700; margin: 8px 0 0 10px; }
+.phone.discord .m { flex-direction: column; align-items: flex-start; }
+.phone.discord .m.v { align-items: flex-end; }
+.phone.discord .m .who { font-size: .78em; font-weight: 700; margin: 8px 6px 2px; }
 .phone.discord .m.c .who { color: #f47fff; }
 .phone.discord .m.v .who { color: #57f287; }
-.phone.discord .m .b { background: transparent; max-width: 100%; padding: 1px 10px; border-radius: 4px; }
-.phone.discord .m .tm { float: none; color: #949ba4; opacity: 1; }
+.phone.discord .m.c .b { background: #2b2d31; border-bottom-left-radius: 5px; }
+.phone.discord .m.v .b { background: #5865f2; color: #fff; border-bottom-right-radius: 5px; }
+.phone.discord .m .tm { color: #b5bac1; opacity: .9; }
 .phone.discord .date span { background: #2b2d31; color: #949ba4; }
 .phone.discord .sys { color: #949ba4; }
-.phone.discord .m .media { background: #2b2d31; }
+.phone.discord .m .media { background: rgba(255,255,255,.1); }
+.phone.discord .typing .b { background: #2b2d31; }
 .phone.discord .typing .dots span { background: #b5bac1; }
 .phone.discord .eingabe { background: #313338; border-color: #1f2023; }
 .phone.discord .eingabe .feld, .phone.discord .eingabe .rund { background: #383a40; color: #949ba4; }
@@ -249,3 +251,57 @@ select.reason { font: inherit; padding: 8px 10px; border-radius: 10px; border: 2
 .phase-result .row { display: flex; gap: 8px; align-items: center; }
 
 .controls { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+
+/* ---------- Sperrbildschirm ---------- */
+.lock {
+  position: absolute; inset: 0; z-index: 4; display: flex; flex-direction: column; align-items: center;
+  padding-top: calc(var(--u) * 80); color: #fff; overflow: hidden;
+  background: linear-gradient(170deg, #2b3a5c 0%, #4F9EA0 55%, #FF8A5B 100%);
+  transition: transform .45s cubic-bezier(.4,.0,.2,1), opacity .45s;
+}
+.lock.weg { transform: translateY(-100%); opacity: .4; }
+.lock-saeulen {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 45%; opacity: .35;
+  background:
+    linear-gradient(var(--gelb), var(--gelb)) 6% 100% / 8% 55% no-repeat,
+    linear-gradient(var(--lila), var(--lila)) 17% 100% / 8% 80% no-repeat,
+    linear-gradient(var(--blau), var(--blau)) 28% 100% / 8% 68% no-repeat,
+    linear-gradient(var(--rot), var(--rot)) 39% 100% / 8% 50% no-repeat,
+    linear-gradient(var(--petrol), var(--petrol)) 50% 100% / 8% 86% no-repeat,
+    linear-gradient(var(--oliv), var(--oliv)) 61% 100% / 8% 100% no-repeat,
+    linear-gradient(var(--gruen), var(--gruen)) 72% 100% / 8% 90% no-repeat,
+    linear-gradient(var(--lachs), var(--lachs)) 83% 100% / 8% 78% no-repeat,
+    linear-gradient(var(--braun), var(--braun)) 94% 100% / 8% 60% no-repeat;
+  -webkit-mask: linear-gradient(transparent, #000 40%); mask: linear-gradient(transparent, #000 40%);
+}
+.lock-datum { font-size: calc(var(--u) * 19); font-weight: 600; opacity: .9; position: relative; }
+.lock-zeit { font-size: calc(var(--u) * 92); font-weight: 700; line-height: 1; letter-spacing: -.02em; position: relative; margin-bottom: calc(var(--u) * 40); }
+.lock-noti {
+  position: relative; width: calc(100% - var(--u) * 24); display: flex; gap: calc(var(--u) * 10); text-align: left;
+  font: inherit; color: #111; cursor: pointer; border: 0;
+  background: rgba(255,255,255,.82); backdrop-filter: blur(14px); border-radius: calc(var(--u) * 22);
+  padding: calc(var(--u) * 12) calc(var(--u) * 14); box-shadow: 0 8px 24px rgba(0,0,0,.2);
+  animation: rein .6s cubic-bezier(.2,.9,.3,1.2) .4s both;
+}
+.lock-noti:hover { background: rgba(255,255,255,.92); }
+@keyframes rein { from { transform: translateY(-30px) scale(.96); opacity: 0; } to { transform: none; opacity: 1; } }
+.noti-icon {
+  flex: 0 0 auto; width: calc(var(--u) * 38); height: calc(var(--u) * 38); border-radius: calc(var(--u) * 9);
+  display: grid; place-items: center; color: #fff; font-weight: 800; font-size: calc(var(--u) * 18);
+}
+.noti-text { display: flex; flex-direction: column; min-width: 0; flex: 1; font-size: calc(var(--u) * 14.5); line-height: 1.3; }
+.noti-kopf { display: flex; justify-content: space-between; font-size: calc(var(--u) * 12.5); opacity: .65; text-transform: uppercase; letter-spacing: .02em; }
+.noti-titel { font-weight: 700; }
+.noti-body { color: #333; }
+.lock-hinweis {
+  position: absolute; bottom: calc(var(--u) * 40); font-size: calc(var(--u) * 14); opacity: .85;
+  animation: atmen 2s ease-in-out infinite;
+}
+@keyframes atmen { 50% { opacity: .4; } }
+@media (prefers-reduced-motion: reduce) { .lock-noti, .lock-hinweis { animation: none; } .lock { transition: none; } }
+
+/* ---------- Rollenkarte ---------- */
+.rolle p { font-size: 1.02rem; }
+.rolle .gefuehl {
+  font-weight: 700; background: #fff4d6; border: 2px solid var(--tinte); border-radius: 12px; padding: 10px 12px; margin: 4px 0 0;
+}

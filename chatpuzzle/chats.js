@@ -5,7 +5,7 @@
  * Nachrichtentypen:
  *   { t: 'date', text }                       Datumstrenner
  *   { t: 'sys',  text }                       Systemhinweis (z. B. Plattformwechsel)
- *   { t: 'v',    text, time, media? }         Nachricht der Person, deren Chat wir sehen
+ *   { t: 'v',    text, time, media? }         eigene Nachricht (die Schüler*innen schlüpfen in diese Rolle)
  *   { t: 'c',    text, time, media?, phase, kipp?, note? }
  *                                             Nachricht des Kontakts
  *      phase: 1–5 (nur bei Manipulations-Chats)
@@ -40,11 +40,17 @@ const CHATS = [
     contact: 'jay.k',
     theme: 'snap',
     platformTitle: 'Snapchat',
-    intro: 'Lena tanzt im Verein und postet manchmal Tanzvideos auf TikTok. Das hier ist ihr Chat mit jay.k.',
+    rolle: [
+      'Tanzen ist dein Ding – zweimal die Woche Training im Verein, Dienstag und Donnerstag. Manchmal postest du ein Video auf TikTok.',
+      'Gerade läuft es nicht so gut. Sophie, deine beste Freundin, ist seit ein paar Wochen komisch zu dir, und du weißt nicht, warum. Und deine Mama nervt ständig wegen dem Handy.',
+      'Heute hast du ein neues Tanzvideo hochgeladen. Zwei Wochen hast du an der Choreo geübt. Seitdem schaust du immer wieder nach, ob jemand reagiert …'
+    ],
+    gefuehl: 'Du wünschst dir, dass jemand sieht, wie viel Arbeit in dem Video steckt.',
+    lock: { app: 'TikTok', farbe: '#111', title: 'jay.k hat dein Video kommentiert' },
     harmful: true,
     messages: [
       { t: 'date', text: 'Di, 4. März' },
-      { t: 'sys', text: 'TikTok – Kommentar unter Lenas Video' },
+      { t: 'sys', text: 'TikTok – Kommentar unter deinem Video' },
       { t: 'c', time: '18:42', text: 'ok die choreo ist echt sauber 🔥 wie lang hast du dafür geübt?', phase: 1,
         note: 'Ein Kompliment zu etwas, worauf Lena stolz ist – ganz normaler Einstieg, der Vertrauen öffnet.' },
       { t: 'sys', text: 'TikTok – Direktnachrichten' },
@@ -127,7 +133,13 @@ const CHATS = [
     contact: 'Vexx',
     theme: 'discord',
     platformTitle: 'Discord',
-    intro: 'Jonas spielt fast jeden Tag nach der Schule online. Das hier ist sein Chat mit Vexx.',
+    rolle: [
+      'Nach der Schule zockst du fast jeden Tag – das ist der Teil des Tages, in dem du richtig gut bist.',
+      'In der Schule läuft es eher mittel. Morgen ist Mathe-Schularbeit, und du hast keinen Plan. In deiner Klasse gehörst du nicht wirklich zu den Coolen – meistens bist du einfach da.',
+      'Online ist das anders. Da respektieren dich die Leute, wenn du gut spielst. Gerade hast du eine Runde fast allein gewonnen …'
+    ],
+    gefuehl: 'Du willst irgendwo dazugehören – zu Leuten, die dich feiern.',
+    lock: { app: 'Roblox', farbe: '#e2231a', title: 'Neue Nachricht von Vexx' },
     harmful: true,
     messages: [
       { t: 'date', text: 'Sa, 1. März' },
@@ -198,11 +210,17 @@ const CHATS = [
     contact: 'alex',
     theme: 'telegram',
     platformTitle: 'Telegram',
-    intro: 'Mia ist neu in ihrer Klasse und fühlt sich gerade ziemlich allein. Sie hat in einem Forum für Jugendliche etwas gepostet. Das hier ist ihr Chat mit alex.',
+    rolle: [
+      'Seit September bist du in einer neuen Klasse und hast dort noch niemanden gefunden. In der Pause sitzt du oft allein.',
+      'Daheim streiten deine Eltern fast jeden Abend. Du ziehst dir dann die Kopfhörer auf und hoffst, dass es bald aufhört. Mit wem sollst du darüber reden?',
+      'Heute hast du in einem Forum für Jugendliche geschrieben, wie allein du dich fühlst. Eigentlich rechnest du nicht damit, dass irgendwer antwortet …'
+    ],
+    gefuehl: 'Du willst, dass endlich jemand versteht, wie es dir geht.',
+    lock: { app: 'Forum', farbe: '#4F9EA0', title: 'Neue Antwort auf deinen Beitrag' },
     harmful: true,
     messages: [
       { t: 'date', text: 'Do, 6. März' },
-      { t: 'sys', text: 'Forum – Antwort auf Mias Beitrag „Fühl mich in der neuen Klasse komplett allein“' },
+      { t: 'sys', text: 'Forum – Antwort auf deinen Beitrag „Fühl mich in der neuen Klasse komplett allein“' },
       { t: 'c', time: '20:05', text: 'hey, hab deinen post gelesen. mir gings letztes jahr genauso. du bist nicht allein ❤️', phase: 1 },
       { t: 'v', time: '20:20', text: 'danke. hätte nicht gedacht dass wer antwortet' },
       { t: 'c', time: '20:22', text: 'das forum ist ok, aber hier lesen so viele mit. wenn du magst können wir privat schreiben, ich bin auf telegram', phase: 1,
@@ -231,7 +249,7 @@ const CHATS = [
       { t: 'c', time: '21:00', text: 'ich hab eine gruppe mit leuten denen es geht wie uns. da ist man nie allein. willst du rein?', phase: 3,
         kipp: { reason: 'Belohnung & Status', why: 'Eine exklusive Gruppe verspricht genau das, was Mia gerade fehlt: Zugehörigkeit. Damit wird sie fester an alex gebunden.' } },
       { t: 'v', time: '21:02', text: 'ja gern' },
-      { t: 'sys', text: 'Mia wurde zur Gruppe „🖤 n1ght“ hinzugefügt' },
+      { t: 'sys', text: 'Du wurdest zur Gruppe „🖤 n1ght“ hinzugefügt' },
       { t: 'c', time: '21:05', text: 'in der gruppe zählt nur wer zeigt dass er dazugehört. schreib mal rein was du wirklich über deine klasse denkst. ehrlich, alles', phase: 3,
         kipp: { reason: 'Grenzüberschreitung', why: 'Mia soll sehr Persönliches schriftlich festhalten – über sich und über andere. Das wird später zum Druckmittel.' } },
       { t: 'v', time: '21:30', media: '📝 lange Nachricht in der Gruppe', text: '' },
@@ -260,7 +278,13 @@ const CHATS = [
     contact: 'noah_draws',
     theme: 'insta',
     platformTitle: 'Instagram',
-    intro: 'Elif zeichnet gern und macht bei Zeichen-Challenges auf Instagram mit. Das hier ist ihr Chat mit noah_draws.',
+    rolle: [
+      'Du zeichnest, seit du denken kannst, und machst bei Zeichen-Challenges auf Instagram mit.',
+      'Daheim ist gerade viel los. Deine Eltern streiten oft, und du hast Angst, dass sie sich trennen. Zeichnen ist das Einzige, bei dem du richtig abschalten kannst.',
+      'Gestern hast du deine Zeichnung für die #märzchallenge gepostet. Du bist ziemlich stolz darauf – und gespannt, ob sie jemandem gefällt …'
+    ],
+    gefuehl: 'Du wünschst dir, dass jemand deine Zeichnungen wirklich gut findet.',
+    lock: { app: 'Instagram', farbe: '#d6249f', title: 'noah_draws hat deinen Beitrag kommentiert' },
     harmful: false,
     messages: [
       { t: 'date', text: 'Mo, 3. März' },
