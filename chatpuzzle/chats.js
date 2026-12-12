@@ -14,11 +14,11 @@
  */
 
 const PHASES = [
-  { n: 1, name: 'Kontakt',      color: '#4dabf7', desc: 'Erster Kontakt über ein gemeinsames Thema, Komplimente, Wechsel auf einen privateren Kanal.' },
-  { n: 2, name: 'Vertrauen',    color: '#51cf66', desc: 'Viel Aufmerksamkeit und Verständnis („Ich versteh dich“), persönliche Dinge werden ausgetauscht.' },
-  { n: 3, name: 'Abhängigkeit', color: '#fcc419', desc: 'Geheimhaltung, Abgrenzung von Familie und Freund*innen, ständige Erreichbarkeit, erste Grenzüberschreitungen.' },
-  { n: 4, name: 'Erpressung',   color: '#ff922b', desc: 'Etwas Persönliches (Bild, Info, Geheimnis) wird zum Druckmittel – die erste Drohung.' },
-  { n: 5, name: 'Eskalation',   color: '#fa5252', desc: 'Die Forderungen steigen, es geht um reale Taten oder weitere Personen, Schweigegebot.' }
+  { n: 1, name: 'Kontakt',      color: '#7F95C2', desc: 'Erster Kontakt über ein gemeinsames Thema, Komplimente, Wechsel auf einen privateren Kanal.' },
+  { n: 2, name: 'Vertrauen',    color: '#55B077', desc: 'Viel Aufmerksamkeit und Verständnis („Ich versteh dich“), persönliche Dinge werden ausgetauscht.' },
+  { n: 3, name: 'Abhängigkeit', color: '#FFCC33', desc: 'Geheimhaltung, Abgrenzung von Familie und Freund*innen, ständige Erreichbarkeit, erste Grenzüberschreitungen.' },
+  { n: 4, name: 'Erpressung',   color: '#FF8A5B', desc: 'Etwas Persönliches (Bild, Info, Geheimnis) wird zum Druckmittel – die erste Drohung.' },
+  { n: 5, name: 'Eskalation',   color: '#FF4D6D', desc: 'Die Forderungen steigen, es geht um reale Taten oder weitere Personen, Schweigegebot.' }
 ];
 
 const REASONS = [

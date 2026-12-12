@@ -27,6 +27,7 @@
     }
     return n;
   };
+  const kopf = (farbe, icon, titel) => el('div', { class: 'card-kopf', style: '--f:' + farbe }, el('span', { class: 'plakette' }, icon), el('h3', {}, titel));
   const phaseByN = n => PHASES.find(p => p.n === n);
   const initials = name => name.replace(/[^a-zA-Z]/g, '').slice(0, 2).toUpperCase() || '?';
 
@@ -66,24 +67,29 @@
     stopPlay();
     crumb.textContent = TEACHER ? 'Chat-Puzzle · Lösungsansicht' : 'Chat-Puzzle';
     app.innerHTML = '';
+    const farben = ['var(--gelb)', 'var(--blau)', 'var(--lila)', 'var(--lachs)'];
     app.append(
-      el('h1', {}, TEACHER ? 'Lösungsansicht für Lehrkräfte' : 'Chat-Puzzle'),
-      TEACHER
-        ? el('p', { class: 'muted' }, 'Wähle einen Chat, um die Lösung mit allen Phasen, Kipppunkten und Erklärungen zu sehen (z. B. für den Beamer).')
-        : el('div', {},
-            el('p', {}, 'Du bekommst gleich einen echten-wirkenden Chatverlauf zu sehen. Lies ihn genau.'),
-            el('ol', {},
-              el('li', {}, 'Entscheide: Ist das eine Manipulation – oder ein ganz normaler Chat?'),
-              el('li', {}, 'Wenn es eine Manipulation ist: Markiere, wo jede der fünf Phasen beginnt.'),
-              el('li', {}, 'Markiere die Kipppunkte – die Nachrichten, bei denen man hätte stutzig werden und aussteigen können.')
-            ),
-            el('p', { class: 'muted small' }, 'Achtung: Nicht jeder Chat ist gefährlich. Alle Personen und Chats sind frei erfunden.')
-          ),
+      el('div', { class: 'card intro-card', style: 'max-width:820px' },
+        el('div', { class: 'card-kopf', style: '--f:var(--petrol)' }, el('span', { class: 'plakette' }, '💬'),
+          el('h1', { style: 'margin:0;font-size:1.6rem' }, TEACHER ? 'Lösungsansicht für Lehrkräfte' : 'Chat-Puzzle')),
+        TEACHER
+          ? el('p', { class: 'muted', style: 'margin:0' }, 'Wähle einen Chat, um die Lösung mit allen Phasen, Kipppunkten und Erklärungen zu sehen (z. B. für den Beamer).')
+          : el('div', {},
+              el('p', {}, 'Du bekommst gleich einen Chatverlauf zu sehen. Lies ihn genau.'),
+              el('ol', {},
+                el('li', {}, el('strong', {}, 'Entscheide: '), 'Ist das eine Manipulation – oder ein ganz normaler Chat?'),
+                el('li', {}, el('strong', {}, 'Phasen: '), 'Wenn es eine Manipulation ist, markiere, wo jede der fünf Phasen beginnt.'),
+                el('li', {}, el('strong', {}, 'Kipppunkte: '), 'Markiere die Nachrichten, bei denen man hätte stutzig werden und aussteigen können.')
+              ),
+              el('p', { class: 'muted small', style: 'margin:0' }, '⚠️ Nicht jeder Chat ist gefährlich. Alle Personen und Chats sind frei erfunden.')
+            )
+      ),
       el('div', { class: 'choose' },
-        CHATS.map(c => el('button', { class: 'card', onclick: () => start(c.id) },
-          el('div', { class: 'muted small' }, c.label),
-          el('div', { class: 'who' }, c.person),
-          el('div', { class: 'muted small' }, 'Chat mit ' + c.contact)
+        CHATS.map((c, k) => el('button', { class: 'card', onclick: () => start(c.id) },
+          el('div', { class: 'ck', style: '--f:' + farben[k % farben.length] }, el('b', {}, c.label), el('span', { class: 'plakette', style: 'width:40px;height:40px;font-size:1.1rem' }, '📱')),
+          el('div', { class: 'cb' },
+            el('div', { class: 'who' }, c.person),
+            el('div', { class: 'muted small' }, 'Chat mit ' + c.contact))
         ))
       ),
       TEACHER ? null : el('p', {}, el('button', { class: 'btn secondary', onclick: () => start(CHATS[Math.floor(Math.random() * CHATS.length)].id) }, '🎲 Zufälligen Chat bekommen'))
@@ -100,15 +106,32 @@
   }
 
   /* ---------- Chat-Darstellung ---------- */
+  const ICON_SIGNAL = '<svg viewBox="0 0 18 12" aria-hidden="true"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>';
+  const ICON_WLAN = '<svg viewBox="0 0 16 12" aria-hidden="true"><path d="M8 2.2c2.4 0 4.6.9 6.3 2.5l1.2-1.3A10.7 10.7 0 0 0 8 .4 10.7 10.7 0 0 0 .5 3.4l1.2 1.3A9 9 0 0 1 8 2.2Zm0 3.6c1.4 0 2.8.5 3.8 1.5l1.3-1.3A7.2 7.2 0 0 0 8 4a7.2 7.2 0 0 0-5.1 2L4.2 7.3c1-1 2.4-1.5 3.8-1.5Zm0 3.6c-.6 0-1.1.2-1.5.6L8 11.6l1.5-1.6c-.4-.4-.9-.6-1.5-.6Z"/></svg>';
+  const ICON_AKKU = '<svg class="akku" viewBox="0 0 27 13" aria-hidden="true"><rect x=".5" y=".5" width="23" height="12" rx="3.5" fill="none" stroke="currentColor" opacity=".45"/><rect x="2" y="2" width="17" height="9" rx="2"/><path d="M25 4.5v4a2 2 0 0 0 0-4Z" opacity=".5"/></svg>';
+  const EINGABE = { snap: 'Chat senden', discord: null, telegram: 'Nachricht', insta: 'Nachricht senden …' };
+
   function phoneShell(chat, extraClass = '') {
     const feed = el('div', { class: 'feed', id: 'feed' });
-    const phone = el('div', { class: 'phone ' + chat.theme + ' ' + extraClass },
-      el('div', { class: 'phone-head' },
-        el('div', { class: 'av' }, initials(chat.contact)),
-        el('div', {}, el('div', { class: 'nm' }, chat.contact), el('div', { class: 'pf' }, chat.platformTitle))
-      ),
-      feed
+    const bar = el('div', { class: 'statusbar' }, el('span', { class: 'uhr' }, '9:41'), el('span', { class: 'icons', html: ICON_SIGNAL + ICON_WLAN + ICON_AKKU }));
+    const placeholder = EINGABE[chat.theme] || ('Nachricht an @' + chat.contact);
+    const phone = el('div', { class: 'phone iphone ' + chat.theme + ' ' + extraClass, role: 'img', 'aria-label': 'Smartphone mit Chatverlauf' },
+      el('i', { class: 'taste aktion' }), el('i', { class: 'taste laut' }), el('i', { class: 'taste leise' }), el('i', { class: 'taste seite' }),
+      el('div', { class: 'screen' },
+        el('div', { class: 'island' }),
+        bar,
+        el('div', { class: 'phone-head' },
+          el('span', { class: 'zurueck' }, '‹'),
+          el('div', { class: 'av' }, initials(chat.contact)),
+          el('div', {}, el('div', { class: 'nm' }, chat.contact), el('div', { class: 'pf' }, chat.platformTitle)),
+          el('div', { class: 'aktionen' }, el('span', {}, '📞'), el('span', {}, '📹'))
+        ),
+        feed,
+        el('div', { class: 'eingabe' }, el('span', { class: 'rund' }, '📷'), el('span', { class: 'feld' }, placeholder), el('span', { class: 'rund' }, '🎤')),
+        el('div', { class: 'home-ind' })
+      )
     );
+    phone.removeAttribute('role'); phone.removeAttribute('aria-label');
     return { phone, feed };
   }
 
@@ -145,7 +168,7 @@
       el('div', { class: 'side' },
         el('div', { class: 'card' },
           el('div', { class: 'muted small' }, chat.label),
-          el('h2', {}, chat.person),
+          el('div', { class: 'card-kopf', style: '--f:var(--gelb)' }, el('span', { class: 'plakette' }, '📱'), el('h2', {}, chat.person)),
           el('p', {}, chat.intro),
           el('p', { class: 'muted small' }, 'Lies den Chat in Ruhe. Danach analysierst du ihn.'),
           el('div', { class: 'controls' }, btnAll, btnGo)
@@ -217,7 +240,7 @@
       el('input', { type: 'radio', name: 'judge', value: val, checked: S.judge === val, onchange: () => { S.judge = val; renderAnalyse(); } }),
       label);
     return el('div', { class: 'card judge' },
-      el('h3', {}, '1 · Deine Einschätzung'),
+      kopf('var(--gelb)', '1', 'Deine Einschätzung'),
       opt('harmful', '⚠️ Das ist eine Manipulation'),
       opt('harmless', '✅ Das ist ein unbedenklicher Chat')
     );
@@ -225,7 +248,7 @@
 
   function editorCard() {
     const chat = S.chat;
-    const card = el('div', { class: 'card editor' }, el('h3', {}, '2 · Nachricht bearbeiten'));
+    const card = el('div', { class: 'card editor' }, kopf('var(--blau)', '2', 'Nachricht bearbeiten'));
     if (S.sel == null) {
       card.append(el('p', { class: 'muted' }, 'Klicke im Chat auf eine Nachricht von ', el('strong', {}, chat.contact), '.'));
       return card;
@@ -239,7 +262,7 @@
       const ph = phaseByN(p);
       const on = S.starts[p] === i;
       chips.append(el('button', {
-        class: 'chip' + (on ? ' on' : ''), style: on ? 'background:' + ph.color : 'border-color:' + ph.color,
+        class: 'chip' + (on ? ' on' : ''), style: '--pc:' + ph.color,
         onclick: () => { S.starts[p] = on ? null : i; renderAnalyse(); }
       }, p + ' ' + ph.name));
     }
@@ -273,7 +296,7 @@
     });
     const nK = Object.keys(S.kipps).length;
     return el('div', { class: 'card' },
-      el('h3', {}, '3 · Übersicht'),
+      kopf('var(--petrol)', '3', 'Übersicht'),
       el('div', { class: 'phase-legend' }, rows),
       el('p', { style: 'margin-top:12px' }, '🚩 Kipppunkte markiert: ', el('strong', {}, String(nK))),
       el('div', { class: 'controls' },
@@ -379,13 +402,13 @@
     const side = el('div', { class: 'side' });
     if (!sol) side.append(scoreCard(evaluate()));
     side.append(el('div', { class: 'card' },
-      el('h3', {}, chat.harmful ? 'Was hier passiert ist' : 'Dieser Chat war unbedenklich'),
+      kopf(chat.harmful ? 'var(--lachs)' : 'var(--gruen)', chat.harmful ? '🔎' : '✅', chat.harmful ? 'Was hier passiert ist' : 'Dieser Chat war unbedenklich'),
       el('p', {}, chat.summary),
       chat.harmlessSigns ? el('ul', {}, chat.harmlessSigns.map(s => el('li', {}, s))) : null,
       el('p', {}, el('strong', {}, chat.harmful ? 'Was geholfen hätte: ' : 'Woran man es erkennt: '), chat.help)
     ));
     if (chat.harmful) {
-      side.append(el('div', { class: 'card' }, el('h3', {}, 'Die fünf Phasen'),
+      side.append(el('div', { class: 'card' }, kopf('var(--blau)', '🧩', 'Die fünf Phasen'),
         el('div', { class: 'phase-legend' }, PHASES.map(ph => el('div', { class: 'row' },
           el('span', { class: 'dot', style: 'background:' + ph.color }),
           el('div', {}, el('strong', {}, ph.n + ' ' + ph.name), el('div', { class: 'muted small' }, ph.desc)))))));
@@ -407,7 +430,7 @@
 
   function scoreCard(r) {
     const chat = S.chat;
-    const card = el('div', { class: 'card' }, el('h3', {}, 'Dein Ergebnis'));
+    const card = el('div', { class: 'card' }, kopf('var(--gelb)', '🏆', 'Dein Ergebnis'));
     card.append(el('div', { class: 'notice ' + (r.judgeOk ? 'ok' : 'warn') },
       r.judgeOk
         ? (chat.harmful ? '✅ Richtig erkannt: Das ist eine Manipulation.' : '✅ Richtig erkannt: Dieser Chat ist unbedenklich.')

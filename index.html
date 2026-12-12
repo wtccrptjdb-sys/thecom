@@ -3,43 +3,61 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Online sicher – Workshop</title>
+  <title>Online sicher – Wenn aus Online-Freundschaft Kontrolle wird</title>
   <link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
   <header class="topbar">
-    <a class="home" href="./">🛡️ Online sicher</a>
-    <a class="help-link" href="hilfe/">Hilfe holen</a>
+    <a class="home" href="./"><span class="marke" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>Online sicher</a>
+    <span class="crumb" id="crumb">Workshop</span>
+    <a class="help-link" href="hilfe/">🆘 Hilfe holen</a>
   </header>
 
   <main class="wrap">
-    <h1>Wenn aus Online-Freundschaft Kontrolle wird</h1>
-    <p class="muted">Workshop zu Manipulation, Erpressung und Sicherheit im Netz</p>
+    <section class="hero">
+      <div>
+        <span class="kicker">Workshop · Prävention</span>
+        <h1>Wenn aus <mark>Online-Freundschaft</mark> Kontrolle wird</h1>
+        <p class="lead">Wie Täter*innen online Vertrauen aufbauen, Druck machen und erpressen – und wie du Warnsignale erkennst, deine Konten schützt und dir Hilfe holst.</p>
+        <p class="muted small">🔒 Diese Seiten speichern nichts. Alles, was du eingibst, bleibt nur in deinem Browserfenster.</p>
+      </div>
+      <figure class="hero-bild" style="margin:0">
+        <img src="assets/titelbild.webp" alt="Gezeichnetes Schulgebäude vor farbigen Säulen" width="800" height="665">
+      </figure>
+    </section>
 
-    <div class="grid cols-3" style="margin-top:24px">
+    <div class="grid cols-3">
       <a class="card tile" href="chatpuzzle/">
-        <div class="emoji">💬</div>
-        <h2>Chat-Puzzle</h2>
-        <p class="muted">Lies einen Chatverlauf, erkenne die Phasen und markiere die Kipppunkte.</p>
+        <div class="tile-kopf" style="--f:var(--petrol)"><span class="plakette">💬</span><span class="tile-nr">01</span></div>
+        <div class="tile-body">
+          <h2>Chat-Puzzle</h2>
+          <p class="muted">Lies einen Chatverlauf, erkenne die fünf Phasen und markiere die Kipppunkte.</p>
+          <span class="los">Los geht's →</span>
+        </div>
       </a>
       <a class="card tile" href="it-check/">
-        <div class="emoji">🔍</div>
-        <h2>IT-Sicherheitscheck</h2>
-        <p class="muted">Was kann man online über dich herausfinden – und was kannst du dagegen tun?</p>
+        <div class="tile-kopf" style="--f:var(--lila)"><span class="plakette">🔍</span><span class="tile-nr">02</span></div>
+        <div class="tile-body">
+          <h2>IT-Sicherheitscheck</h2>
+          <p class="muted">Was kann man online über dich herausfinden – und wie schützt du dich?</p>
+          <span class="los">Los geht's →</span>
+        </div>
       </a>
       <a class="card tile" href="hilfe/">
-        <div class="emoji">🆘</div>
-        <h2>Hilfe &amp; Notfall</h2>
-        <p class="muted">Wo du Hilfe bekommst – anonym, kostenlos, rund um die Uhr.</p>
+        <div class="tile-kopf" style="--f:var(--rot)"><span class="plakette">🆘</span><span class="tile-nr">03</span></div>
+        <div class="tile-body">
+          <h2>Hilfe &amp; Notfall</h2>
+          <p class="muted">Wo du Hilfe bekommst – anonym, kostenlos, rund um die Uhr.</p>
+          <span class="los">Ansehen →</span>
+        </div>
       </a>
-    </div>
-
-    <div class="notice" style="margin-top:28px">
-      <strong>Datenschutz:</strong> Diese Seiten speichern nichts. Alles, was du eingibst, bleibt nur in diesem Browserfenster
-      und ist weg, sobald du die Seite schließt oder neu lädst.
     </div>
   </main>
 
-  <footer class="site">Workshop „Online sicher“ · Prävention an Schulen</footer>
+  <footer class="site">
+    <div class="saeulen" aria-hidden="true"></div>
+    Workshop „Online sicher“ · <a href="impressum.html">Impressum</a>
+  </footer>
+  <script src="assets/saeulen.js"></script>
 </body>
 </html>

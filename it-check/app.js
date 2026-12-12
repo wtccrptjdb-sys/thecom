@@ -85,13 +85,11 @@
       el('h2', { style: 'margin-top:24px' }, 'Wie machst du mit?'),
       el('div', { class: 'mode-grid' },
         el('button', { class: 'card', onclick: () => { S.mode = 'real'; S.dirty = true; go(1); } },
-          el('div', { style: 'font-size:1.6rem' }, '🤝'),
-          el('h3', {}, 'Gegenseitige Recherche'),
-          el('p', { class: 'muted' }, 'Ich habe zugestimmt mitzumachen und eine Person aus der Klasse gezogen.')),
+          el('div', { class: 'mk', style: '--f:var(--lila)' }, el('span', { class: 'plakette' }, '🤝'), el('h3', {}, 'Gegenseitige Recherche')),
+          el('div', { class: 'mb' }, el('p', { class: 'muted', style: 'margin:0' }, 'Ich habe zugestimmt mitzumachen und eine Person aus der Klasse gezogen.'))),
         el('button', { class: 'card', onclick: () => { S.mode = 'practice'; S.dirty = true; PRACTICE.platforms.forEach(p => S.drawn.add(p)); go(1); } },
-          el('div', { style: 'font-size:1.6rem' }, '🧪'),
-          el('h3', {}, 'Übungsprofil'),
-          el('p', { class: 'muted' }, 'Ich untersuche ein erfundenes Profil. Die Schritte sind genau dieselben.'))
+          el('div', { class: 'mk', style: '--f:var(--oliv)' }, el('span', { class: 'plakette' }, '🧪'), el('h3', {}, 'Übungsprofil')),
+          el('div', { class: 'mb' }, el('p', { class: 'muted', style: 'margin:0' }, 'Ich untersuche ein erfundenes Profil. Die Schritte sind genau dieselben.')))
       ),
       el('p', { class: 'muted small' }, '🔒 Diese Seite speichert nichts. Alles bleibt in diesem Browserfenster und ist weg, sobald du es schließt.')
     );
@@ -219,7 +217,8 @@
     app.append(el('div', { class: 'misuse' }, list.map(id => {
       const c = C(id); const where = S.found[id] ? [...S.found[id]].map(p => P(p).name).join(', ') : '';
       return el('div', { class: 'card' },
-        el('h3', {}, c.icon + ' ' + c.label + (where ? ' ' : ''), where ? el('span', { class: 'muted small' }, '(gefunden auf: ' + where + ')') : null),
+        el('div', { class: 'card-kopf', style: '--f:var(--lachs);margin:-16px -18px 12px' }, el('span', { class: 'plakette', style: 'width:42px;height:42px;font-size:1.2rem' }, c.icon), el('h3', {}, c.label)),
+        where ? el('p', { class: 'muted small', style: 'margin:0 0 6px' }, 'Gefunden auf: ' + where) : null,
         el('p', { style: 'margin:0' }, c.misuse),
         el('div', { class: 'q' }, c.quote));
     })));
@@ -283,14 +282,15 @@
       el('p', { class: 'muted small' }, 'Hinweis: Die Menüs der Apps ändern sich manchmal. Wenn du eine Einstellung nicht findest, such in den Einstellungen nach „Privatsphäre“ oder „Datenschutz“.'));
 
     if (S.about.size) {
-      app.append(el('div', { class: 'card', style: 'margin-bottom:16px' },
-        el('h2', {}, '🎯 Weil das ' + (practice() ? 'über Sarah' : 'über dich') + ' zu finden war'),
+      app.append(el('div', { class: 'card', style: 'margin-bottom:20px' },
+        el('div', { class: 'card-kopf', style: '--f:var(--gelb)' }, el('span', { class: 'plakette' }, '🎯'), el('h2', {}, 'Weil das ' + (practice() ? 'über Sarah' : 'über dich') + ' zu finden war')),
         [...S.about].map(id => taskRow('cat:' + id, el('span', {}, el('strong', {}, C(id).icon + ' ' + C(id).label + ': '), C(id).fix)))));
     }
     const plats = PLATFORMS.filter(p => S.myPlatforms.has(p.id));
     if (!plats.length) app.append(el('div', { class: 'notice' }, 'Wähle im vorigen Schritt deine Plattformen aus, dann siehst du hier die passenden Einstellungen.'));
-    plats.forEach(p => app.append(el('div', { class: 'card', style: 'margin-bottom:16px' },
-      el('h2', {}, p.icon + ' ' + p.name),
+    const pf = ['var(--blau)', 'var(--petrol)', 'var(--lila)', 'var(--gruen)', 'var(--braun)', 'var(--oliv)', 'var(--lachs)', 'var(--gelb)', 'var(--rot)'];
+    plats.forEach((p, k) => app.append(el('div', { class: 'card', style: 'margin-bottom:20px' },
+      el('div', { class: 'card-kopf', style: '--f:' + pf[k % pf.length] }, el('span', { class: 'plakette' }, p.icon), el('h2', {}, p.name)),
       SECURE_STEPS[p.id].map((t, n) => taskRow('pl:' + p.id + ':' + n, t)))));
     app.append(navRow(4, 6, 'Zur Notfallkarte →'));
   }
@@ -309,7 +309,7 @@
       el('div', { class: 'no-print' }, el('h1', {}, 'Deine Notfallkarte'),
         el('p', {}, 'Speichere die Karte als PDF oder druck sie aus. Danach kannst du alles löschen.')),
       el('div', { class: 'ecard' },
-        el('h2', {}, '🛡️ Meine Notfallkarte'),
+        el('div', { class: 'ek' }, el('span', { class: 'plakette' }, '🛡️'), el('h2', {}, 'Meine Notfallkarte')),
         el('div', { class: 'cols' },
           el('div', {},
             el('h3', {}, '📌 Mein Plan'),

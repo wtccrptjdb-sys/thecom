@@ -22,8 +22,9 @@
 </head>
 <body>
   <header class="topbar no-print">
-    <a class="home" href="../">🛡️ Online sicher</a>
-    <a class="help-link" href="./">Hilfe holen</a>
+    <a class="home" href=".././"><span class="marke" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>Online sicher</a>
+    <span class="crumb" id="crumb">Hilfekarte</span>
+    <a class="help-link" href="../hilfe/">🆘 Hilfe holen</a>
   </header>
   <div class="wrap no-print">
     <h1>Hilfekarte (Scheckkartenformat)</h1>
@@ -52,5 +53,10 @@
     const tpl = document.getElementById('card');
     for (let i = 0; i < 8; i++) sheet.appendChild(tpl.content.cloneNode(true));
   </script>
+  <footer class="site">
+    <div class="saeulen" aria-hidden="true"></div>
+    Workshop „Online sicher“ · <a href="../impressum.html">Impressum</a>
+  </footer>
+  <script src="../assets/saeulen.js"></script>
 </body>
 </html>

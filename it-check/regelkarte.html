@@ -7,22 +7,24 @@
   <link rel="stylesheet" href="../assets/style.css">
   <style>
     @page { size: A4; margin: 15mm; }
-    .sheet { max-width: 180mm; margin: 0 auto; background: #fff; padding: 10mm; border: 1px solid var(--line); }
+    .sheet { max-width: 180mm; margin: 0 auto; background: #fff; padding: 10mm; border: var(--rand); border-radius: 18px; box-shadow: var(--schatten); }
     .sheet h1 { font-size: 20pt; }
-    .face { border: 3px solid var(--bad); background: var(--bad-soft); border-radius: 8px; padding: 10px 14px; margin: 14px 0; font-size: 13pt; }
+    .face { border: var(--rand); background: var(--bad-soft); border-radius: 12px; padding: 10px 14px; margin: 14px 0; font-size: 13pt; }
     .face strong { color: var(--bad); }
     .sheet ol li { margin-bottom: 7px; font-size: 12pt; }
     .sign { display: grid; grid-template-columns: 1fr 1fr; gap: 20mm; margin-top: 18mm; }
     .sign div { border-top: 1px solid #333; padding-top: 4px; font-size: 10pt; color: #444; }
-    @media print { .sheet { border: 0; padding: 0; } }
+    @media print { .sheet { border: 0; padding: 0; box-shadow: none; } }
   </style>
 </head>
 <body>
   <header class="topbar no-print">
-    <a class="home" href="../">🛡️ Online sicher</a>
-    <button class="btn small" onclick="window.print()">🖨️ Drucken</button>
+    <a class="home" href=".././"><span class="marke" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>Online sicher</a>
+    <span class="crumb" id="crumb">Regelkarte</span>
+    <a class="help-link" href="../hilfe/">🆘 Hilfe holen</a>
   </header>
   <div class="wrap">
+    <p class="no-print" style="text-align:center"><button class="btn" onclick="window.print()">🖨️ Regelkarte drucken</button></p>
     <div class="sheet">
       <h1>🔍 IT-Sicherheitscheck – unsere Regeln</h1>
       <p>Wir suchen gegenseitig, was man online über uns finden kann – damit wir lernen, uns zu schützen. Dafür gelten diese Regeln:</p>
@@ -47,5 +49,10 @@
       </div>
     </div>
   </div>
+  <footer class="site">
+    <div class="saeulen" aria-hidden="true"></div>
+    Workshop „Online sicher“ · <a href="../impressum.html">Impressum</a>
+  </footer>
+  <script src="../assets/saeulen.js"></script>
 </body>
 </html>

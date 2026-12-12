@@ -15,6 +15,7 @@ Alles läuft als statische Webseite im Browser – **ohne Server, ohne Datenbank
 | Hilfe | `hilfe/` | Hilfsangebote in Österreich, Verhalten bei Erpressung |
 | Hilfekarte | `hilfe/karte.html` | Scheckkartenformat, 8 pro A4 |
 | Für Lehrkräfte | `lehrkraefte.html` | Lösungsansicht, Direktlinks, Ablauf |
+| Impressum | `impressum.html` | Offenlegung, Datenschutz, Haftung |
 
 ## Nützliche Links
 
