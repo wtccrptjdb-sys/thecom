@@ -120,7 +120,7 @@ const CHATS = [
       { t: 'c', time: '22:37', text: 'ganz ehrlich, das klingt als wär sie eifersüchtig auf dich. du bist halt besser 🤷', phase: 2,
         kipp: { reason: 'Isolation', why: 'Er stellt sich auf Patrizias Seite – gegen ihre beste Freundin. Das wirkt unterstützend, entfernt Patrizia aber Schritt für Schritt von ihrem echten Umfeld.' } },
       { t: 'v', time: '22:39', text: 'meinst du? 🥲' },
-      { t: 'c', time: '22:40', text: 'ich kenn das. bei mir wars mit meinem besten freund genauso. ich red mit dir echt anders als mit den leuten hier, keine ahnung warum', phase: 2,
+      { t: 'c', time: '22:40', text: 'ich kenn das. bei mir wars mit daniel genauso, das war mein bester freund. ich red mit dir echt anders als mit den leuten hier, keine ahnung warum', phase: 2,
         note: 'Er erzählt angeblich selbst etwas Persönliches. Dadurch fühlt sich Patrizia verbunden – und verpflichtet, auch offen zu sein.' },
       { t: 'c', time: '22:41', text: 'meine mama sagt eh dauernd ich soll weniger am handy hängen 🙄 als ob', phase: 2,
         note: 'Er bringt das Thema Mama selbst auf – ganz beiläufig. So wirkt es später nicht komisch, wenn er mehr über Patrizias Mutter wissen will.' },
