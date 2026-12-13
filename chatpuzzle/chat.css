@@ -341,3 +341,46 @@ select.reason { font: inherit; padding: 8px 10px; border-radius: 10px; border: 2
 .spick-liste .sp { display: flex; gap: 10px; padding: 8px 12px; border-top: 1px solid #e3e3e3; }
 .spick-liste .sp .gi { font-size: 1.4rem; }
 .tipps p { background: #fff6d6; border: 2px solid var(--tinte); border-radius: 12px; padding: 8px 12px; margin: 6px 0; font-size: .92rem; }
+
+/* ---------- Plattform-Abschnitte (z. B. erst TikTok, dann Snapchat) ---------- */
+.seg { margin: 0 calc(var(--u) * -10); padding: 0 calc(var(--u) * 10); }
+.seg:first-child { margin-top: calc(var(--u) * -10); padding-top: calc(var(--u) * 10); }
+.seg:last-child { margin-bottom: calc(var(--u) * -14); padding-bottom: calc(var(--u) * 14); min-height: 100%; }
+.seg + .seg { border-top: 2px dashed #f23c57; }
+
+/* TikTok-ähnlich (dunkel, ohne Logos) */
+.phone.tiktok .screen { background: #121212; color: #f1f1f2; }
+.phone.tiktok .statusbar { color: #fff; }
+.phone.tiktok .phone-head { border-color: rgba(255,255,255,.1); color: #fff; }
+.phone.tiktok .phone-head .av { background: linear-gradient(135deg, #25f4ee, #fe2c55); }
+.phone.tiktok .eingabe { border-color: rgba(255,255,255,.08); }
+.phone.tiktok .eingabe .feld, .phone.tiktok .eingabe .rund { background: #2a2a2a; color: #8a8b91; }
+.phone.tiktok .home-ind { background: #fff; }
+.phone .seg-tiktok { background: #121212; color: #f1f1f2; }
+.phone .seg-tiktok .m { flex-direction: row; align-items: flex-end; }
+.phone .seg-tiktok .m.v { justify-content: flex-end; }
+.phone .seg-tiktok .m .who { display: none; }
+.phone .seg-tiktok .m.c .b { background: #2f2f2f; color: #f1f1f2; border: 0; border-radius: 18px 18px 18px 5px; }
+.phone .seg-tiktok .m.v .b { background: #fe2c55; color: #fff; border: 0; border-radius: 18px 18px 5px 18px; }
+.phone .seg-tiktok .m .media { background: rgba(255,255,255,.12); }
+.phone .seg-tiktok .date span { background: #2a2a2a; color: #a8a8ad; }
+.phone .seg-tiktok .sys { color: #8a8b91; }
+.phone .seg-tiktok .typing .b { background: #2f2f2f; }
+.phone .seg-tiktok .typing .dots span { background: #a8a8ad; }
+.phone .seg-tiktok .explain { color: #1a1a1a; }
+
+/* TikTok-Kommentar unter dem Video */
+.phone .m.kommentar .b {
+  display: flex; gap: 10px; align-items: flex-start; max-width: 100%; width: 100%;
+  background: #1e1e1e !important; border-radius: 12px !important; padding: 10px 12px;
+}
+.m.kommentar .k-av { flex: 0 0 auto; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-size: .7em; font-weight: 700; color: #fff; background: linear-gradient(135deg, #25f4ee, #fe2c55); }
+.m.kommentar .k-body { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.m.kommentar .k-name { font-size: .78em; color: #a8a8ad; font-weight: 600; }
+.m.kommentar .k-name .tm { float: none; margin: 0 0 0 8px; }
+.m.kommentar .k-meta { font-size: .72em; color: #8a8b91; font-weight: 600; margin-top: 2px; }
+.m.kommentar .k-herz { color: #a8a8ad; font-size: 1.1em; }
+
+/* Wechsel-Banner */
+.sys.wechsel { font-style: normal; margin: 14px 0 10px; }
+.sys.wechsel span { display: inline-block; background: #fffc00; color: #111; font-weight: 800; padding: 5px 12px; border-radius: 999px; font-size: 1.05em; box-shadow: 0 1px 0 rgba(0,0,0,.15); }

@@ -109,7 +109,32 @@
   const ICON_SIGNAL = '<svg viewBox="0 0 18 12" aria-hidden="true"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>';
   const ICON_WLAN = '<svg viewBox="0 0 16 12" aria-hidden="true"><path d="M8 2.2c2.4 0 4.6.9 6.3 2.5l1.2-1.3A10.7 10.7 0 0 0 8 .4 10.7 10.7 0 0 0 .5 3.4l1.2 1.3A9 9 0 0 1 8 2.2Zm0 3.6c1.4 0 2.8.5 3.8 1.5l1.3-1.3A7.2 7.2 0 0 0 8 4a7.2 7.2 0 0 0-5.1 2L4.2 7.3c1-1 2.4-1.5 3.8-1.5Zm0 3.6c-.6 0-1.1.2-1.5.6L8 11.6l1.5-1.6c-.4-.4-.9-.6-1.5-.6Z"/></svg>';
   const ICON_AKKU = '<svg class="akku" viewBox="0 0 27 13" aria-hidden="true"><rect x=".5" y=".5" width="23" height="12" rx="3.5" fill="none" stroke="currentColor" opacity=".45"/><rect x="2" y="2" width="17" height="9" rx="2"/><path d="M25 4.5v4a2 2 0 0 0 0-4Z" opacity=".5"/></svg>';
-  const EINGABE = { snap: 'Chat senden', discord: null, telegram: 'Nachricht', insta: 'Nachricht senden …' };
+  const EINGABE = { tiktok: 'Nachricht senden …', snap: 'Chat senden', discord: null, telegram: 'Nachricht', insta: 'Nachricht senden …' };
+
+  /* Plattform je Nachricht: chat.start = früherer Kanal (z. B. TikTok), eine Nachricht mit „wechsel“ schaltet um */
+  const PLATTFORM = { tiktok: 'TikTok', snap: 'Snapchat', discord: 'Discord', telegram: 'Telegram', insta: 'Instagram' };
+  function themeAt(chat, i) {
+    let th = chat.start ? chat.start.theme : chat.theme;
+    for (let k = 0; k <= i && k < chat.messages.length; k++) if (chat.messages[k].wechsel) th = chat.messages[k].wechsel;
+    return th;
+  }
+  // Container für Nachricht i: jede Plattform bekommt einen eigenen optischen Abschnitt
+  function seg(feed, chat, i) {
+    const th = themeAt(chat, i);
+    let last = feed.lastElementChild;
+    if (!last || !last.classList.contains('seg') || last.dataset.th !== th) {
+      last = el('div', { class: 'seg seg-' + th, 'data-th': th });
+      feed.appendChild(last);
+    }
+    return last;
+  }
+  // Kopfzeile, Eingabe und Farben des Handys auf eine Plattform umstellen
+  function setPlattform(phone, chat, th) {
+    for (const t of Object.keys(PLATTFORM)) phone.classList.remove(t);
+    phone.classList.add(th);
+    phone.querySelector('.pf').textContent = PLATTFORM[th] || chat.platformTitle;
+    phone.querySelector('.eingabe .feld').textContent = EINGABE[th] || ('Nachricht an @' + chat.contact);
+  }
 
   function phoneShell(chat, extraClass = '') {
     const feed = el('div', { class: 'feed', id: 'feed' });
@@ -137,10 +162,20 @@
 
   function msgNode(chat, m, i) {
     if (m.t === 'date') return el('div', { class: 'date' }, el('span', {}, m.text));
+    if (m.t === 'sys' && m.wechsel) return el('div', { class: 'sys wechsel' }, el('span', {}, '🔀 ' + m.text));
     if (m.t === 'sys') return el('div', { class: 'sys' }, m.text);
     const isC = m.t === 'c';
-    const who = isC ? chat.contact : (chat.theme === 'snap' ? 'Ich' : chat.person.split(',')[0].toLowerCase());
-    const showWho = chat.theme === 'snap' || chat.theme === 'discord';
+    const th = themeAt(chat, i);
+    if (m.kommentar) return el('div', { class: 'm ' + m.t + ' kommentar', 'data-i': i },
+      el('div', { class: 'b' },
+        el('span', { class: 'k-av' }, initials(chat.contact)),
+        el('span', { class: 'k-body' },
+          el('span', { class: 'k-name' }, chat.contact, el('span', { class: 'tm' }, m.time || '')),
+          el('span', { class: 'txt' }, m.text),
+          el('span', { class: 'k-meta' }, 'Antworten')),
+        el('span', { class: 'k-herz', 'aria-hidden': 'true' }, '♡')));
+    const who = isC ? chat.contact : (th === 'snap' ? 'Ich' : chat.person.split(',')[0].toLowerCase());
+    const showWho = th === 'snap' || th === 'discord';
     const bubble = el('div', { class: 'b' },
       m.img ? el('span', { class: 'foto' + (/Video/.test(m.media || '') ? ' video' : '') },
         el('img', { src: m.img, alt: (m.media || 'Bild').replace(/^\S+\s/, ''), loading: 'lazy' })) :
@@ -150,7 +185,7 @@
       el('span', { class: 'tm' }, m.time || '')
     );
     return el('div', { class: 'm ' + m.t, 'data-i': i },
-      showWho ? el('div', { class: 'who' }, (chat.theme === 'snap' ? who.toUpperCase() : who)) : null,
+      showWho ? el('div', { class: 'who' }, (th === 'snap' ? who.toUpperCase() : who)) : null,
       bubble
     );
   }
@@ -229,7 +264,11 @@
 
     let i = 0;
     const msgs = chat.messages;
-    const zeige = (m, k) => { feed.appendChild(msgNode(chat, m, k)); if (m.time) uhr.textContent = m.time; feed.scrollTop = feed.scrollHeight; };
+    if (chat.start) setPlattform(phone, chat, chat.start.theme);
+    const zeige = (m, k) => {
+      if (m.wechsel) setPlattform(phone, chat, m.wechsel);
+      seg(feed, chat, k).appendChild(msgNode(chat, m, k)); if (m.time) uhr.textContent = m.time; feed.scrollTop = feed.scrollHeight;
+    };
     // Lesezeit: ca. 55 ms pro Zeichen, mindestens 1,6 s; Bilder bekommen extra Zeit zum Anschauen
     const lesezeit = m => Math.max(1600, (m.text || '').length * 55) + (m.img ? 2800 : m.snap ? 1200 : 0);
     const next = () => {
@@ -238,7 +277,7 @@
       const idx = i++;
       if (m.t === 'c') {
         const typing = el('div', { class: 'm c typing' }, el('div', { class: 'b' }, el('span', { class: 'dots' }, el('span'), el('span'), el('span'))));
-        feed.appendChild(typing); feed.scrollTop = feed.scrollHeight; tippt = { typing, idx };
+        seg(feed, chat, idx).appendChild(typing); feed.scrollTop = feed.scrollHeight; tippt = { typing, idx };
         const d = Math.min(3200, 1300 + (m.text || '').length * 22);
         playTimer = setTimeout(() => { typing.remove(); tippt = null; zeige(m, idx); playTimer = setTimeout(next, lesezeit(m)); }, d);
       } else {
@@ -280,12 +319,13 @@
     const { phone, feed } = phoneShell(chat, 'analyse');
 
     chat.messages.forEach((m, i) => {
+      const box = seg(feed, chat, i);
       // Phasen-Startlinie (eigene Markierung)
       if (m.t === 'c') {
         for (const p of [2, 3, 4, 5]) {
           if (S.starts[p] === i) {
             const ph = phaseByN(p);
-            feed.appendChild(el('div', { class: 'phase-start mine', style: 'color:' + ph.color },
+            box.appendChild(el('div', { class: 'phase-start mine', style: 'color:' + ph.color },
               el('span', { class: 'tag', style: 'background:' + ph.color }, 'Phase ' + p + ': ' + ph.name)));
           }
         }
@@ -297,7 +337,7 @@
         if (S.sel === i) node.classList.add('sel');
         node.addEventListener('click', () => { S.sel = i; renderAnalyse(); });
       }
-      feed.appendChild(node);
+      box.appendChild(node);
     });
 
     app.append(el('div', { class: 'puzzle' }, phone, el('div', { class: 'side' }, judgeCard(), editorCard(), spickCard(), overviewCard())));
@@ -491,15 +531,16 @@
     const { phone, feed } = phoneShell(chat);
 
     chat.messages.forEach((m, i) => {
+      const box = seg(feed, chat, i);
       if (m.t === 'c' && chat.harmful) {
         for (const p of [2, 3, 4, 5]) {
           const ph = phaseByN(p);
           if (S.solStarts[p] === i) {
-            feed.appendChild(el('div', { class: 'phase-start sol', style: 'color:' + ph.color },
+            box.appendChild(el('div', { class: 'phase-start sol', style: 'color:' + ph.color },
               el('span', { class: 'tag', style: 'background:' + ph.color }, 'Lösung · Phase ' + p + ': ' + ph.name)));
           }
           if (!sol && S.starts[p] === i && S.solStarts[p] !== i) {
-            feed.appendChild(el('div', { class: 'phase-start mine', style: 'color:#868e96' },
+            box.appendChild(el('div', { class: 'phase-start mine', style: 'color:#868e96' },
               el('span', { class: 'tag', style: 'background:#868e96' }, 'deine Markierung · Phase ' + p)));
           }
         }
@@ -507,7 +548,7 @@
       const node = msgNode(chat, m, i);
       if (m.t === 'c' && chat.harmful) { node.dataset.phasecolor = '1'; node.style.setProperty('--pc', phaseByN(m.phase).color); }
       if (m.t === 'c' && !sol && (i in S.kipps)) node.appendChild(el('span', { class: 'flag' }, '🚩'));
-      feed.appendChild(node);
+      box.appendChild(node);
 
       // Erklärungen
       if (m.kipp) {
@@ -517,13 +558,13 @@
           cls = 'kipp-found';
           head = '✅ Gefunden · ' + m.kipp.reason + (S.kipps[i] === m.kipp.reason ? ' (Grund richtig)' : S.kipps[i] ? ' (dein Grund: ' + S.kipps[i] + ')' : '');
         } else head = '⭕ Übersehen · ' + m.kipp.reason;
-        feed.appendChild(el('div', { class: 'explain ' + cls }, el('b', {}, head), m.kipp.why));
+        box.appendChild(el('div', { class: 'explain ' + cls }, el('b', {}, head), m.kipp.why));
       } else if (!sol && (i in S.kipps)) {
-        feed.appendChild(el('div', { class: 'explain kipp-extra' },
+        box.appendChild(el('div', { class: 'explain kipp-extra' },
           el('b', {}, chat.harmful ? '➕ Hier war kein Kipppunkt geplant' : '➕ Hier war nichts Bedrohliches'),
           m.note || (chat.harmful ? 'Gut, dass du aufmerksam bist – aber diese Nachricht ist noch nicht der entscheidende Moment.' : 'Diese Nachricht ist unbedenklich.')));
       } else if (m.note) {
-        feed.appendChild(el('div', { class: 'explain note' }, el('b', {}, '💡 Hintergrund'), m.note));
+        box.appendChild(el('div', { class: 'explain note' }, el('b', {}, '💡 Hintergrund'), m.note));
       }
     });
 

@@ -4,7 +4,9 @@
  *
  * Nachrichtentypen:
  *   { t: 'date', text }                       Datumstrenner
- *   { t: 'sys',  text }                       Systemhinweis (z. B. Plattformwechsel)
+ *   { t: 'sys',  text, wechsel? }             Systemhinweis; wechsel: 'snap' o. Ä. schaltet die Optik auf diese App um
+ *   chat.start: { theme: 'tiktok' }           Optik am Anfang, bis zum ersten „wechsel“ (sonst chat.theme)
+ *   kommentar: true                           erste Nachricht als Kommentar unter einem Video darstellen
  *   { t: 'v',    text, time, media?, img?, snap? }   img = Bild im Chat, snap = Snapchat-Hinweis ohne Bild         eigene Nachricht (die Schüler*innen schlüpfen in diese Rolle)
  *   { t: 'c',    text, time, media?, phase, kipp?, note? }
  *                                             Nachricht des Kontakts
@@ -72,6 +74,7 @@ const CHATS = [
     contact: 'jay.k',
     theme: 'snap',
     platformTitle: 'Snapchat',
+    start: { theme: 'tiktok' },   // beginnt auf TikTok, wechselt dann zu Snapchat
     rolle: [
       'Tanzen ist dein Ding – zweimal die Woche Training im Verein, Dienstag und Donnerstag. Manchmal postest du ein Video auf TikTok.',
       'Gerade läuft es nicht so gut. Sophie, deine beste Freundin, ist seit ein paar Wochen komisch zu dir, und du weißt nicht, warum. Und deine Mama nervt ständig wegen dem Handy.',
@@ -83,7 +86,7 @@ const CHATS = [
     messages: [
       { t: 'date', text: 'Di, 4. März' },
       { t: 'sys', text: 'TikTok – Kommentar unter deinem Video' },
-      { t: 'c', time: '18:42', text: 'ok die choreo ist echt sauber 🔥 wie lang hast du dafür geübt?', phase: 1,
+      { t: 'c', time: '18:42', kommentar: true, text: 'ok die choreo ist echt sauber 🔥 wie lang hast du dafür geübt?', phase: 1,
         note: 'Ein Kompliment zu etwas, worauf Patrizia stolz ist – ganz normaler Einstieg, der Vertrauen öffnet.' },
       { t: 'sys', text: 'TikTok – Direktnachrichten' },
       { t: 'v', time: '18:50', text: 'danke 😅 so 2 wochen ca' },
@@ -95,8 +98,9 @@ const CHATS = [
       { t: 'c', time: '21:10', text: 'tiktok dms sind so mühsam 😩 hast du snap? dann schick ich dir mal ein video vom training', phase: 1,
         kipp: { reason: 'Plattformwechsel', why: 'Wechsel auf eine Plattform, auf der Nachrichten verschwinden. Der Grund klingt harmlos – aber dort gibt es weniger Spuren und weniger Kontrolle.' } },
       { t: 'v', time: '21:12', text: 'ja, patrizia.tanzt' },
-      { t: 'sys', text: 'ab hier: Snapchat' },
+      { t: 'sys', text: 'Wechsel zu Snapchat', wechsel: 'snap' },
       { t: 'c', time: '21:14', text: 'hab dich geaddet 👋', phase: 1 },
+      { t: 'c', time: '21:14', snap: 'Snap · geöffnet', text: '', phase: 1 },
       { t: 'c', time: '21:15', media: '🎥 Video', img: 'bilder/training-video.svg', text: 'das ist der move den ich nicht hinbekomm 😂', phase: 1 },
       { t: 'v', time: '21:20', text: 'hahaha sieht eh gut aus' },
       { t: 'c', time: '21:22', text: 'wir haben immer di und do training, danach bin ich komplett tot 💀', phase: 1,
@@ -105,7 +109,7 @@ const CHATS = [
       { t: 'c', time: '21:24', text: 'lol wie witzig, gleiche tage 😄', phase: 1,
         note: 'Jetzt kennt er Patrizias Trainingszeiten. Ihr fällt das nicht auf – er hat ja selbst zuerst erzählt. Diese Info taucht am Ende wieder auf.' },
       { t: 'date', text: 'Di, 11. März' },
-      { t: 'c', time: '19:05', media: '📷 Foto · Bushaltestelle, dunkel', text: 'heimweg vom training. arschkalt 🥶', phase: 2,
+      { t: 'c', time: '19:05', media: '📸 Snap · Bushaltestelle, dunkel', text: 'heimweg vom training. arschkalt 🥶', phase: 2,
         note: 'Er nimmt Patrizia in seinen Alltag mit. Das macht ihn greifbar und „echt“ – prüfen kann sie davon nichts. Solche Fotos lassen sich leicht aus dem Internet holen.' },
       { t: 'c', time: '22:31', text: 'und wie wars bei dir heute beim training?', phase: 2,
         note: 'Er merkt sich Details aus Patrizias Leben. Das fühlt sich nach echtem Interesse an.' },
@@ -130,7 +134,7 @@ const CHATS = [
         kipp: { reason: 'Grenzüberschreitung', why: 'Die Handynummer ist ein persönliches Datum. Damit sieht er Patrizias WhatsApp-Profilbild, ihren Status und oft ihren echten Namen – und kann sie über mehrere Apps erreichen. Auf einer App blockieren reicht dann nicht mehr.' } },
       { t: 'v', time: '23:55', media: '👤 Kontakt geteilt · Patrizia', text: 'aber nicht anrufen, meine mama hört das' },
       { t: 'c', time: '23:55', text: 'versprochen 🤐', phase: 2 },
-      { t: 'c', time: '23:56', media: '📷 Foto · Zimmer mit schlafendem Hund', text: 'mein zimmer grad, chaos 😅 und das ist luna, die schläft immer bei mir', phase: 2 },
+      { t: 'c', time: '23:56', media: '📸 Snap · Zimmer mit schlafendem Hund', text: 'mein zimmer grad, chaos 😅 und das ist luna, die schläft immer bei mir', phase: 2 },
       { t: 'v', time: '23:57', text: 'awww sooo süß 🥹' },
       { t: 'date', text: 'Sa, 15. März' },
       { t: 'v', time: '13:58', text: 'meine mama hat heute voll rumgestresst wegen dem handy 🙄' },
@@ -155,7 +159,7 @@ const CHATS = [
       { t: 'c', time: '22:20', text: 'schon gut 🙂 ich mag dich halt echt. du bist die einzige mit der ich so reden kann', phase: 3 },
       { t: 'c', time: '22:24', text: 'zeig mal dein outfit von heute, du hast gesagt du hast was neues gekauft 👀', phase: 3,
         kipp: { reason: 'Grenzüberschreitung', why: 'Eine harmlos wirkende Bitte um ein Foto. Sie testet, wie bereitwillig Patrizia Bilder von sich schickt.' } },
-      { t: 'v', time: '22:26', media: '📷 Foto', img: 'bilder/outfit.svg', text: '' },
+      { t: 'v', time: '22:26', media: '📸 Snap', img: 'bilder/outfit.svg', text: '' },
       { t: 'c', time: '22:26', text: 'wow 😍 echt schön', phase: 3 },
       { t: 'date', text: 'Fr, 21. März' },
       { t: 'c', time: '23:57', text: 'darf ich dich was fragen? aber nicht komisch finden', phase: 3,
