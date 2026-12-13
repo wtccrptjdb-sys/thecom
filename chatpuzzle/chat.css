@@ -554,3 +554,8 @@ select.reason { font: inherit; padding: 8px 10px; border-radius: 10px; border: 2
 .spiel.gedimmt { opacity: .35; filter: blur(1.5px) saturate(.6); }
 .spiel.gedimmt *, .spiel.gedimmt *::after { animation-play-state: paused !important; }
 .spiel.gedimmt .sp-konfetti { display: none; }
+/* mehrere Reaktionen mit Anzahl (Discord) */
+.m .reakt-reihe { display: flex; gap: 4px; flex-wrap: wrap; margin: 4px 6px 2px; }
+.m.v .reakt-reihe { justify-content: flex-end; }
+.m .reakt-reihe .reakt { margin: 0; font-size: 13px; padding: 3px 8px; }
+.phone.discord .reakt-reihe .reakt, .seg-discord .reakt-reihe .reakt { background: #2b2d31; color: #dbdee1; box-shadow: inset 0 0 0 1px #5865f2; }

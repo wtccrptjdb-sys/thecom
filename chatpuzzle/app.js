@@ -246,6 +246,7 @@
     return el('div', { class: isO ? 'm c o' : 'm ' + m.t, 'data-i': i },
       showWho ? el('div', { class: 'who' }, (th === 'snap' ? who.toUpperCase() : who)) : null,
       bubble,
+      Array.isArray(m.reakt) ? el('div', { class: 'reakt-reihe' }, m.reakt.map(r => el('span', { class: 'reakt' }, r))) :
       m.reakt ? el('div', { class: 'reakt', title: 'Reaktion von ' + (isC ? vorname(chat) : chat.contact) }, m.reakt) : null
     );
   }

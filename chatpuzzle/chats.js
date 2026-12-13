@@ -392,10 +392,11 @@ const CHATS = [
       { t: 'o', von: 'n0ob_kev', time: '17:33', text: 'schade 😕 wird trotzdem lit' },
 
       { t: 'date', text: 'Sa, 25. Jänner' },
-      { t: 'c', time: '14:05', text: 'quest 1: jeder kauft sich einen döner und zahlt nur mit centmünzen. filmen 😂', phase: 3,
+      { t: 'c', time: '14:05', text: 'quest 1: jeder kauft sich einen döner und zahlt nur mit 1-cent-münzen. filmen 😂', phase: 3,
         note: 'Ein harmloser Spaß zum Aufwärmen. Die Burschen gewöhnen sich daran, Aufgaben in der Öffentlichkeit zu erfüllen und alles zu filmen.' },
       { t: 'o', von: 'n0ob_kev', time: '14:18', media: '🎥 Video · Döner, Centmünzen', text: '' },
-      { t: 'v', time: '14:19', media: '🎥 Video · Döner, Centmünzen', text: 'der dönermann hat nur gelacht 😂' },
+      { t: 'v', time: '14:19', media: '🎥 Video · Döner, Centmünzen', text: '2370 einzelne 1-cent-münzen für 3 döner 😂 der dönermann hat 5 min gezählt',
+        reakt: ['😂 3', '🤣 2', '💀 2'] },
       { t: 'c', time: '14:20', text: 'legendär 😂 +10 für alle', phase: 3 },
       { t: 'c', time: '14:30', text: 'quest 2: gruppenfoto beim brunnen vor dem café glockenspiel. coole posen, sonnenbrillen 😎', phase: 3 },
       { t: 'v', time: '14:36', media: '📷 Foto · Gruppenfoto beim Brunnen, drei Burschen in coolen Posen', text: '' },
