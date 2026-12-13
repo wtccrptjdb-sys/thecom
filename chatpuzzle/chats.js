@@ -94,7 +94,7 @@ const CHATS = [
       { t: 'sys', text: 'TikTok – Direktnachrichten' },
       { t: 'v', time: '18:50', text: 'danke 😅 so 2 wochen ca' },
       { t: 'c', time: '18:51', text: 'merkt man. tanzt du im verein oder nur so?', phase: 1 },
-      { t: 'v', time: '18:53', text: 'im verein. früher hab ich auch wettkämpfe getanzt, aber jetzt nur mehr hobby. jeden tag training geht sich mit der schule einfach nicht mehr aus' },
+      { t: 'v', time: '18:53', text: 'früher hab ich richtig professionell getanzt, mit wettkämpfen und jeden tag training. jetzt nur mehr hobbymäßig im verein, geht sich mit der schule einfach nicht mehr aus' },
       { t: 'c', time: '18:54', text: 'wettkämpfe, respekt 😳 ich mach seit 3 jahren breakdance, bin aber nicht annähernd so gut wie du lol', phase: 1,
         note: 'Gemeinsames Interesse + Selbstabwertung: wirkt sympathisch und auf Augenhöhe. Und er weiß jetzt: Patrizia hat Wettkämpfe getanzt – deren Ergebnislisten stehen oft im Internet.' },
       { t: 'date', text: 'Do, 6. März' },
