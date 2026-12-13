@@ -6,6 +6,7 @@
  *   { t: 'date', text }                       Datumstrenner
  *   { t: 'sys',  text, wechsel? }             Systemhinweis; wechsel: 'snap' o. Ä. schaltet die Optik auf diese App um
  *   chat.start: { theme: 'tiktok' }           Optik am Anfang, bis zum ersten „wechsel“ (sonst chat.theme)
+ *   { t: 'noti', app, farbe, title, time, text }  Push-Benachrichtigung einer anderen App (erscheint oben am Bildschirm)
  *   kommentar: true                           erste Nachricht als Kommentar unter einem Video darstellen
  *   { t: 'v',    text, time, media?, img?, snap? }   img = Bild im Chat, snap = Snapchat-Hinweis ohne Bild         eigene Nachricht (die Schüler*innen schlüpfen in diese Rolle)
  *   { t: 'c',    text, time, media?, phase, kipp?, note? }
@@ -152,11 +153,17 @@ const CHATS = [
       { t: 'v', time: '14:06', text: 'ja eh. sie würd das eh nicht verstehen' },
       { t: 'c', time: '14:06', text: 'genau. das ist unser ding 🤝', phase: 3 },
       { t: 'date', text: 'Di, 18. März' },
-      { t: 'sys', text: 'WhatsApp: 4 Nachrichten und 2 verpasste Anrufe von jay.k' },
+      { t: 'noti', app: 'WhatsApp', farbe: '#25d366', title: 'Jay', time: '19:04', text: 'hey 🙂 wie wars heute?' },
+      { t: 'noti', app: 'WhatsApp', farbe: '#25d366', title: 'Jay', time: '19:41', text: 'bist du da?' },
+      { t: 'noti', app: 'WhatsApp', farbe: '#25d366', title: 'Jay', time: '20:12', text: '📞 Verpasster Anruf' },
+      { t: 'noti', app: 'WhatsApp', farbe: '#25d366', title: 'Jay', time: '20:47', text: '??' },
+      { t: 'noti', app: 'WhatsApp', farbe: '#25d366', title: 'Jay', time: '21:20', text: '📞 Verpasster Anruf' },
+      { t: 'noti', app: 'WhatsApp', farbe: '#25d366', title: 'Jay', time: '21:58', text: 'hallo?? warum antwortest du nicht' },
       { t: 'c', time: '22:15', text: 'hab dir auf whatsapp geschrieben und dich 2x angerufen, du gehst nicht ran. du warst heute so still. alles ok? ich mach mir halt sorgen wenn du nicht schreibst', phase: 3,
-        kipp: { reason: 'Schuldgefühl / Druck', why: 'Er erreicht Patrizia auf WhatsApp nicht und schreibt deshalb sofort auf Snapchat weiter. Seine „Sorge“ macht Druck: Patrizia soll sich schuldig fühlen, wenn sie nicht überall ständig erreichbar ist.' } },
+        kipp: { reason: 'Schuldgefühl / Druck', why: 'Sechs WhatsApp-Benachrichtigungen in drei Stunden, zwei Anrufe – und weil Patrizia nicht reagiert, schreibt er sofort auf Snapchat weiter. Seine „Sorge“ macht Druck: Patrizia soll sich schuldig fühlen, wenn sie nicht überall ständig erreichbar ist.' } },
       { t: 'v', time: '22:20', text: 'sorry war bei oma' },
-      { t: 'c', time: '22:20', text: 'schon gut 🙂 ich mag dich halt echt. du bist die einzige mit der ich so reden kann', phase: 3 },
+      { t: 'c', time: '22:20', text: 'schon gut 🙂 ich mag dich halt echt. du bist die einzige mit der ich so reden kann', phase: 3,
+        note: 'Love Bombing: erst eine Flut an Nachrichten und Anrufen, dann sofort wieder ganz viel Zuneigung. So wirkt seine Kontrolle wie Fürsorge – und Patrizia entschuldigt sich, obwohl sie nichts falsch gemacht hat.' },
       { t: 'c', time: '22:24', text: 'zeig mal dein outfit von heute, du hast gesagt du hast was neues gekauft 👀', phase: 3,
         kipp: { reason: 'Grenzüberschreitung', why: 'Eine harmlos wirkende Bitte um ein Foto. Sie testet, wie bereitwillig Patrizia Bilder von sich schickt.' } },
       { t: 'v', time: '22:26', media: '📸 Snap', img: 'bilder/outfit.svg', text: '' },

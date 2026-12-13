@@ -160,10 +160,21 @@
     return { phone, feed };
   }
 
+  // Push-Benachrichtigung (z. B. WhatsApp), im Verlauf als kleine Karte, beim Abspielen zusätzlich oben am Bildschirm
+  function notiNode(m, cls) {
+    return el('div', { class: 'noti ' + cls },
+      el('span', { class: 'noti-icon', style: 'background:' + m.farbe }, m.app[0]),
+      el('span', { class: 'noti-text' },
+        el('span', { class: 'noti-kopf' }, el('b', {}, m.app), el('span', {}, m.time || 'jetzt')),
+        el('span', { class: 'noti-titel' }, m.title),
+        el('span', { class: 'noti-body' }, m.text)));
+  }
+
   function msgNode(chat, m, i) {
     if (m.t === 'date') return el('div', { class: 'date' }, el('span', {}, m.text));
     if (m.t === 'sys' && m.wechsel) return el('div', { class: 'sys wechsel' }, el('span', {}, '🔀 ' + m.text));
     if (m.t === 'sys') return el('div', { class: 'sys' }, m.text);
+    if (m.t === 'noti') return notiNode(m, 'noti-feed');
     const isC = m.t === 'c';
     const th = themeAt(chat, i);
     if (m.kommentar) return el('div', { class: 'm ' + m.t + ' kommentar', 'data-i': i },
@@ -265,8 +276,16 @@
     let i = 0;
     const msgs = chat.messages;
     if (chat.start) setPlattform(phone, chat, chat.start.theme);
+    let alleSofort = false;
     const zeige = (m, k) => {
       if (m.wechsel) setPlattform(phone, chat, m.wechsel);
+      if (m.t === 'noti' && !alleSofort) {
+        screen.querySelectorAll('.noti-banner').forEach(n => n.remove());
+        const ban = notiNode(m, 'noti-banner');
+        screen.appendChild(ban);
+        setTimeout(() => ban.classList.add('weg'), 2300);
+        setTimeout(() => ban.remove(), 2800);
+      }
       seg(feed, chat, k).appendChild(msgNode(chat, m, k)); if (m.time) uhr.textContent = m.time; feed.scrollTop = feed.scrollHeight;
     };
     // Lesezeit: ca. 55 ms pro Zeichen, mindestens 1,6 s; Bilder bekommen extra Zeit zum Anschauen
@@ -282,11 +301,12 @@
         playTimer = setTimeout(() => { typing.remove(); tippt = null; zeige(m, idx); playTimer = setTimeout(next, lesezeit(m)); }, d);
       } else {
         zeige(m, idx);
-        playTimer = setTimeout(next, m.t === 'date' ? 1600 : m.t === 'sys' ? 2200 : lesezeit(m));
+        playTimer = setTimeout(next, m.t === 'date' ? 1600 : m.t === 'sys' ? 2200 : m.t === 'noti' ? 2700 : lesezeit(m));
       }
     };
     const showAll = () => {
-      stopPlay(); feed.innerHTML = '';
+      stopPlay(); feed.innerHTML = ''; alleSofort = true;
+      screen.querySelectorAll('.noti-banner').forEach(n => n.remove());
       msgs.forEach((m, k) => zeige(m, k));
       done();
     };
