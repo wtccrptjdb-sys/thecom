@@ -127,7 +127,7 @@ const CHATS = [
       { t: 'c', time: '22:43', text: 'meine mama sagt eh dauernd ich soll weniger am handy hängen 🙄 als ob', phase: 2,
         note: 'Er bringt das Thema Mama selbst auf – ganz beiläufig. So wirkt es später nicht komisch, wenn er mehr über Patrizias Mutter wissen will.' },
       { t: 'v', time: '22:44', text: 'omg meine auch!! die ist sooo streng mit dem handy' },
-      { t: 'c', time: '22:44', text: 'haha wir sind echt gleich 😂', phase: 2 },
+      { t: 'c', time: '22:44', text: 'lol die sprechen sich sicher ab 😂', phase: 2 },
       { t: 'date', text: 'Mi, 12. März' },
       { t: 'c', time: '23:48', text: 'schläfst du schon? 🌙', phase: 2 },
       { t: 'v', time: '23:50', text: 'nein kann nicht schlafen' },
