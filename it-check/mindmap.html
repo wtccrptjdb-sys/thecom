@@ -20,7 +20,7 @@
     .kopf .logo { font-weight: 900; font-size: 26px; letter-spacing: -.02em; }
     .kopf .logo b { color: var(--rot); }
     .kopf .titel { font-weight: 800; font-size: 26px; padding: 4px 14px; background: var(--gelb); border: var(--rand); border-radius: 999px; box-shadow: var(--schatten-klein); }
-    .fiktiv { position: absolute; left: 30px; top: 70px; font-size: 15px; color: var(--grau); z-index: 5; }
+    .fiktiv { position: absolute; left: 480px; top: 24px; font-size: 15px; color: var(--grau); z-index: 5; }
 
     /* Mindmap */
     svg#linien { position: absolute; left: 0; top: 0; width: 1000px; height: 900px; overflow: visible; }
@@ -40,23 +40,24 @@
     .zentrum strong { display: block; font-size: 22px; line-height: 1.1; }
     .zentrum small { font-size: 15px; color: var(--grau); }
     .glas .zentrum {
-      width: 190px; height: 190px; background: rgba(255,255,255,.35); border-color: rgba(21,21,21,.35);
+      width: 166px; height: 166px; background: rgba(255,255,255,.35); border-color: rgba(21,21,21,.35);
       box-shadow: 0 0 0 10px rgba(255,255,255,.35), 0 0 60px 10px rgba(127,149,194,.55); backdrop-filter: blur(2px);
     }
-    .glas .zentrum .figur { width: 100px; height: 100px; }
+    .glas .zentrum .figur { width: 84px; height: 84px; }
     .glas .zentrum .figur path, .glas .zentrum .figur circle { fill: rgba(127,149,194,.35); stroke: rgba(21,21,21,.55); stroke-width: 1.5; }
     .glaslabel { position: absolute; left: 500px; top: 600px; transform: translate(-50%, 0) scale(.6); opacity: 0; z-index: 4;
       font-weight: 900; font-size: 24px; background: var(--tinte); color: #fff; padding: 6px 16px; border-radius: 999px; transition: all .6s .5s; white-space: nowrap; }
     .glas .glaslabel { opacity: 1; transform: translate(-50%, 0) scale(1); }
 
     .hubk {
-      position: absolute; transform: translate(-50%, -50%) scale(.2); opacity: 0; z-index: 2;
-      display: flex; flex-direction: column; align-items: center; gap: 4px; transition: transform .5s cubic-bezier(.2,.9,.25,1.3), opacity .4s;
-      transition-delay: var(--d, 0s);
+      position: absolute; transform: translate(-50%, -50%) scale(.2); opacity: 0; z-index: 3; white-space: nowrap;
+      display: flex; align-items: center; gap: 8px; padding: 5px 16px 5px 6px; border: 3px solid var(--tinte); border-radius: 999px;
+      background: var(--hf); box-shadow: var(--schatten-klein);
+      transition: transform .5s cubic-bezier(.2,.9,.25,1.3), opacity .4s; transition-delay: var(--d, 0s);
     }
     .hubk.an { transform: translate(-50%, -50%) scale(1); opacity: 1; }
-    .hubk .kreis { width: 74px; height: 74px; border-radius: 50%; border: 3px solid var(--tinte); background: var(--hf); display: grid; place-items: center; font-size: 34px; box-shadow: var(--schatten-klein); }
-    .hubk span { font-weight: 800; font-size: 16px; background: #fff; border: 2px solid var(--tinte); border-radius: 999px; padding: 1px 10px; white-space: nowrap; }
+    .hubk .kreis { width: 40px; height: 40px; border-radius: 50%; border: 2px solid var(--tinte); background: #fff; display: grid; place-items: center; font-size: 22px; }
+    .hubk span { font-weight: 800; font-size: 17px; }
 
     .blatt {
       position: absolute; width: 178px; transform: translate(calc(-50% + var(--fx, 0px)), calc(-50% + var(--fy, 0px))) scale(.3); opacity: 0;
@@ -71,11 +72,8 @@
     .schutz .blatt.an { background: #eef8f1; border-color: #9cc9a9; border-left-color: var(--gruen); color: #6f8a77; box-shadow: none; }
     .schutz .blatt.an .zu { display: block; }
     .schutz .blatt.an .quelle { display: none; }
-    .schutz .blatt.an::after { content: '✓'; position: absolute; right: -12px; top: -12px; width: 26px; height: 26px; border-radius: 50%;
-      background: var(--gruen); color: #fff; display: grid; place-items: center; font-weight: 900; border: 2px solid var(--tinte); }
-    .blatt.bleibt { }
-    .schutz .blatt.bleibt.an { background: #fff3f5; border-left-color: var(--rot); color: var(--tinte); }
-    .schutz .blatt.bleibt.an::after { content: '!'; background: var(--rot); }
+    .schutz .blatt.bleibt.an { background: #fff3f5; border-color: var(--tinte); border-left-color: var(--rot); color: var(--tinte); box-shadow: var(--schatten-klein); }
+    .schutz .blatt.bleibt.an .zu { color: var(--rot); }
 
     /* Statistik */
     .stats { display: flex; gap: 10px; margin-top: auto; justify-content: center; animation: rein .6s ease both; animation-delay: var(--d, 0s); }
@@ -92,12 +90,12 @@
     .panel .pk .pi { width: 46px; height: 46px; border-radius: 50%; background: #fff; border: 3px solid var(--tinte); display: grid; place-items: center; font-size: 24px; flex: none; }
     .panel .pk strong { font-size: 21px; display: block; line-height: 1.15; }
     .panel .pk small { font-size: 14px; }
-    .panel .inhalt { flex: 1; padding: 14px 18px; overflow: hidden; display: flex; flex-direction: column; gap: 8px; }
+    .panel .inhalt { flex: 1; padding: 12px 18px; overflow: hidden; display: flex; flex-direction: column; gap: 7px; }
     .panel.dunkel { background: #1e1f24; color: #e9e9ee; }
     .panel.dunkel .pk { background: #111216; color: #fff; border-bottom-color: #000; }
     .panel.dunkel .pk .pi { background: #2b2d33; border-color: #000; }
 
-    .bubble { max-width: 82%; padding: 8px 12px; border-radius: 16px; font-size: 17px; line-height: 1.3; animation: rein .5s ease both; animation-delay: var(--d, 0s); }
+    .bubble { max-width: 82%; padding: 6px 12px; border-radius: 16px; font-size: 16.5px; line-height: 1.3; animation: rein .5s ease both; animation-delay: var(--d, 0s); }
     .bubble.ich { align-self: flex-end; background: #ffe0e6; border-right: 4px solid var(--rot); }
     .bubble.er { align-self: flex-start; background: #e6f1fc; border-left: 4px solid #2e9bf0; }
     .bubble .wer { display: block; font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; margin-bottom: 2px; color: #2e9bf0; }
@@ -125,9 +123,9 @@
     .akte .doc { font-size: 34px; }
     .akte b { font-size: 18px; }
     .zaehler { font-size: 44px; font-weight: 900; color: var(--gelb); line-height: 1; }
-    .flug { position: absolute; font-size: 38px; z-index: 9; left: 1200px; top: 520px; animation: flug 2.2s ease-in forwards; animation-delay: var(--d, 0s); opacity: 0; }
-    @keyframes flug { 0% { opacity: 0; transform: translate(0,0) scale(.6); } 15% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--zx), var(--zy)) scale(1.1) rotate(20deg); } }
 
+    .gmsg .av.weiter { animation: schick 1.4s ease-in-out infinite; animation-delay: inherit; }
+    @keyframes schick { 0%,100% { transform: none; } 50% { transform: translateX(6px) rotate(8deg); } }
     .tipps li { font-size: 17px; margin: 6px 0; }
     .tipps { margin: 0; padding-left: 22px; }
 
@@ -144,16 +142,16 @@
 
     .notizen { position: fixed; left: 12px; right: 12px; bottom: 12px; background: #fffbe6; border: var(--rand); border-radius: 14px; padding: 12px 16px; font-size: 16px; z-index: 50; display: none; max-height: 40vh; overflow: auto; }
     .notizen.offen { display: block; }
-    .hinweis { position: fixed; right: 12px; top: 10px; color: #9aa3ad; font-size: 13px; z-index: 40; }
+    .hinweis { position: absolute; left: 480px; top: 54px; color: #8a96a0; font-size: 14px; z-index: 5; }
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: .01s !important; animation-duration: .01s !important; } }
   </style>
 </head>
 <body>
-  <div class="hinweis">→ / Leertaste: weiter · ← zurück · F: Vollbild · N: Notizen</div>
   <div id="rahmen">
     <div id="buehne">
       <div class="kopf"><span class="logo">the<b>COM</b></span><span class="titel">Der gläserne Mensch</span></div>
-      <div class="fiktiv">Sarah K., 14 – frei erfunden. Alle Daten, Namen und Konten sind ausgedacht.</div>
+      <div class="hinweis">→ / Leertaste: weiter · ← zurück · F: Vollbild · N: Notizen</div>
+      <div class="fiktiv">Sarah K., 14 – frei erfunden, genauso wie alle Daten und Konten.</div>
       <svg id="linien" viewBox="0 0 1000 900"></svg>
       <div class="zentrum" id="zentrum">
         <div>
@@ -185,32 +183,32 @@
     };
     var HUBS = {
       gef: { label: 'Gefühle & Sorgen',  icon: '💭', x: 500, y: 262, farbe: '#FF8A5B' },
-      sch: { label: 'Schule & Verein',   icon: '🏫', x: 715, y: 330, farbe: '#FFCC33' },
-      ort: { label: 'Orte & Zeiten',     icon: '📍', x: 715, y: 585, farbe: '#FF4D6D' },
-      fam: { label: 'Familie & Freunde', icon: '👨‍👩‍👦', x: 500, y: 625, farbe: '#55B077' },
-      kon: { label: 'Online-Konten',     icon: '📱', x: 285, y: 585, farbe: '#9AA66E' },
-      ide: { label: 'Wer sie ist',       icon: '🪪', x: 285, y: 330, farbe: '#D4917A' }
+      sch: { label: 'Schule & Verein',   icon: '🏫', x: 695, y: 330, farbe: '#FFCC33' },
+      ort: { label: 'Orte & Zeiten',     icon: '📍', x: 695, y: 570, farbe: '#FF4D6D' },
+      fam: { label: 'Familie & Freunde', icon: '👨‍👩‍👦', x: 500, y: 650, farbe: '#55B077' },
+      kon: { label: 'Online-Konten',     icon: '📱', x: 305, y: 570, farbe: '#9AA66E' },
+      ide: { label: 'Wer sie ist',       icon: '🪪', x: 305, y: 330, farbe: '#D4917A' }
     };
     // hub, x, y, wer, quelle, text, schritt, wie man es schließen kann (null = lässt sich nicht zurückholen)
     var BL = [
-      ['gef', 318, 140, 'luca',  'Snapchat-Chat', 'streitet oft mit Mama', 1, null],
-      ['gef', 500, 140, 'luca',  'Snapchat-Chat', 'fühlt sich allein in der Klasse', 1, null],
-      ['gef', 682, 140, 'luca',  'Snapchat-Chat', 'Angst, aus dem Team zu fliegen', 1, null],
-      ['ide', 108, 140, 'gh0st', 'Google', 'Sarah Kranzl', 3, 'Verein: nur Vornamen online'],
-      ['sch', 892, 140, 'gh0st', 'Google', 'Schule am Fluss · 4B', 3, 'Schule bittet um Kürzel'],
-      ['sch', 892, 252, 'gh0st', 'Google', 'Volleyball VC Donaupark', 3, 'Vereinsseite ohne Nachnamen'],
-      ['ide', 108, 364, 'gh0st', 'Google-Bilder (Name)', 'Gesicht: Teamfoto', 3, 'Bildtext ändern lassen'],
-      ['ide', 108, 252, 'n1ght', 'Instagram-Bio', '14 · Geburtstag 14.05.', 4, 'Geburtstag raus aus der Bio'],
-      ['sch', 892, 364, 'n1ght', 'Insta-Story', 'Training Di + Do 17:00', 4, 'keine fixen Zeiten posten'],
-      ['ort', 892, 486, 'n1ght', 'TikTok Room Tour', 'wohnt in Urfahr', 4, 'nicht aus dem Fenster filmen'],
-      ['ort', 892, 598, 'n1ght', 'TikTok GRWM', 'Bus 33 um 7:15', 4, 'keine Routen & Uhrzeiten'],
-      ['ort', 892, 710, 'n1ght', 'Instagram-Standort', 'Freibad Urfahr', 4, 'Standort nie markieren'],
-      ['fam', 318, 752, 'n1ght', 'Instagram-Markierung', 'beste Freundin Lisa Mayr', 4, 'Markieren nur mit Freigabe'],
-      ['kon', 108, 486, 'n1ght', 'Instagram', 'Insta @sarah.kr_2012', 4, 'Profil auf privat'],
-      ['fam', 500, 752, 'zer0',  'Facebook der Mutter', 'Mama Andrea Kranzl', 5, 'Mama verbirgt den Beitrag'],
-      ['fam', 682, 752, 'zer0',  'Facebook der Mutter', 'Bruder Max, 9', 5, 'Fotos von Max nur privat'],
-      ['kon', 108, 598, 'zer0',  'Insta-Bio', 'Snap sarah.kr_2012', 5, 'Snapname raus aus der Bio'],
-      ['kon', 108, 710, 'zer0',  'Roblox', 'Roblox sarahkr_2012', 5, 'überall andere Namen']
+      ['gef', 310, 152, 'luca',  'Snapchat-Chat', 'streitet oft mit Mama', 1, null],
+      ['gef', 500, 152, 'luca',  'Snapchat-Chat', 'fühlt sich allein in der Klasse', 1, null],
+      ['gef', 690, 152, 'luca',  'Snapchat-Chat', 'Angst, aus dem Team zu fliegen', 1, null],
+      ['ide', 100, 152, 'gh0st', 'Google', 'Sarah Kranzl', 3, 'Verein: nur Vornamen online'],
+      ['sch', 900, 152, 'gh0st', 'Google', 'Schule am Fluss · 4B', 3, 'Schule bittet um Kürzel'],
+      ['sch', 900, 262, 'gh0st', 'Google', 'Volleyball VC Donaupark', 3, 'Vereinsseite ohne Nachnamen'],
+      ['ide', 100, 372, 'gh0st', 'Google-Bilder (Name)', 'Gesicht: Teamfoto', 3, 'Bildtext ändern lassen'],
+      ['ide', 100, 262, 'n1ght', 'Instagram-Bio', '14 · Geburtstag 14.05.', 4, 'Geburtstag raus aus der Bio'],
+      ['sch', 900, 372, 'n1ght', 'Insta-Story', 'Training Di + Do 17:00', 4, 'keine fixen Zeiten posten'],
+      ['ort', 900, 482, 'n1ght', 'TikTok Room Tour', 'wohnt in Urfahr', 4, 'nicht aus dem Fenster filmen'],
+      ['ort', 900, 592, 'n1ght', 'TikTok GRWM', 'Bus 33 um 7:15', 4, 'keine Routen & Uhrzeiten'],
+      ['ort', 900, 702, 'n1ght', 'Instagram-Standort', 'Freibad Urfahr', 4, 'Standort nie markieren'],
+      ['fam', 310, 765, 'n1ght', 'Instagram-Markierung', 'beste Freundin Lisa Mayr', 4, 'Markieren nur mit Freigabe'],
+      ['kon', 100, 482, 'n1ght', 'Instagram', 'Insta @sarah.kr_2012', 4, 'Profil auf privat'],
+      ['fam', 500, 765, 'zer0',  'Facebook der Mutter', 'Mama Andrea Kranzl', 5, 'Mama verbirgt den Beitrag'],
+      ['fam', 690, 765, 'zer0',  'Facebook der Mutter', 'Bruder Max, 9', 5, 'Fotos von Max nur privat'],
+      ['kon', 100, 592, 'zer0',  'Insta-Bio', 'Snap sarah.kr_2012', 5, 'Snapname raus aus der Bio'],
+      ['kon', 100, 702, 'zer0',  'Roblox', 'Roblox sarahkr_2012', 5, 'überall andere Namen']
     ];
 
     var SCHRITTE = [
@@ -241,6 +239,11 @@
     var NS = 'http://www.w3.org/2000/svg';
     var PANEL_X = 1300, PANEL_Y = 450;   // Herkunft der fliegenden Daten
 
+    function gerade(x1, y1, x2, y2) { return 'M' + x1 + ' ' + y1 + ' L' + x2 + ' ' + y2; }
+    function skurve(x1, y1, x2, y2, senkrecht) {
+      if (senkrecht) { var my = (y1 + y2) / 2; return 'M' + x1 + ' ' + y1 + ' C' + x1 + ' ' + my + ' ' + x2 + ' ' + my + ' ' + x2 + ' ' + y2; }
+      var mx = (x1 + x2) / 2; return 'M' + x1 + ' ' + y1 + ' C' + mx + ' ' + y1 + ' ' + mx + ' ' + y2 + ' ' + x2 + ' ' + y2;
+    }
     function kurve(x1, y1, x2, y2) {
       var mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
       return 'M' + x1 + ' ' + y1 + ' Q' + (mx + (y2 - y1) * .12) + ' ' + (my - (x2 - x1) * .12) + ' ' + x2 + ' ' + y2;
@@ -259,7 +262,7 @@
 
     Object.keys(HUBS).forEach(function (k) {
       var h = HUBS[k], s = hubSchritt[k];
-      pfad(kurve(C.x, C.y, h.x, h.y), 'hub', null, s, 0);
+      pfad(gerade(C.x, C.y, h.x, h.y), 'hub', null, s, 0);
       var d = document.createElement('div');
       d.className = 'hubk'; d.dataset.s = s;
       d.style.left = h.x + 'px'; d.style.top = h.y + 'px'; d.style.setProperty('--hf', h.farbe); d.style.setProperty('--d', '.3s');
@@ -272,7 +275,7 @@
       var h = HUBS[b[0]], m = M[b[3]], s = b[6];
       var n = zaehlerJeSchritt[s] = (zaehlerJeSchritt[s] || 0) + 1;
       var verz = .5 + (n - 1) * .45;
-      pfad(kurve(h.x, h.y, b[1], b[2]), '', m.farbe, s, verz + .4);
+      var lin = pfad('', '', m.farbe, s, verz + .4);
       var d = document.createElement('div');
       d.className = 'blatt' + (b[7] ? '' : ' bleibt'); d.dataset.s = s;
       d.style.left = b[1] + 'px'; d.style.top = b[2] + 'px';
@@ -281,7 +284,17 @@
       d.innerHTML = b[5] + '<span class="quelle"><i>' + m.icon + ' ' + m.name + '</i> · ' + b[4] + '</span>' +
         '<span class="zu">' + (b[7] ? '✓ ' + b[7] : '✗ lässt sich nicht zurückholen') + '</span>';
       karte.appendChild(d);
+      d._lin = lin; d._hub = b[0];
     });
+    // Linie endet an der Kante des Kästchens, die zum Hub zeigt – so kreuzt sie kein anderes Kästchen
+    function linienSetzen() {
+      document.querySelectorAll('.blatt').forEach(function (d) {
+        var h = HUBS[d._hub], x = parseFloat(d.style.left), y = parseFloat(d.style.top), w = d.offsetWidth / 2, hh = d.offsetHeight / 2, k = d._hub;
+        var pfadD = k === 'gef' ? skurve(h.x, h.y, x, y + hh, true) : k === 'fam' ? skurve(h.x, h.y, x, y - hh, true)
+          : (k === 'ide' || k === 'kon') ? skurve(h.x, h.y, x + w, y) : skurve(h.x, h.y, x - w, y);
+        d._lin.setAttribute('d', pfadD);
+      });
+    }
 
     /* ---------------- rechte Seite ---------------- */
     var panel = document.getElementById('panel');
@@ -348,7 +361,7 @@
       h += '<div class="akte"><span class="doc">📁</span><div><b>akte_sarah_k</b><br><small>18 Einträge · Fotos · Chats</small></div></div>';
       var ziele = [['🔒 #vault', 'anderer Server'], ['🖤 n1ght-crew', 'Telegram-Gruppe'], ['💀 rank-up', 'Discord-Server'], ['🛒 „Angebot“', 'gegen Geld']];
       ziele.forEach(function (z, i) {
-        h += '<div class="gmsg" style="--mf:#555;--d:' + (neu ? .6 + i * .6 : 0) + 's"><span class="av">↗</span><div><b style="color:#ddd">' + z[0] + '</b><p>' + z[1] + ' · Akte weitergeleitet</p></div></div>';
+        h += '<div class="gmsg" style="--mf:#555;--d:' + (neu ? .6 + i * .6 : 0) + 's"><span class="av weiter">📁</span><div><b style="color:#ddd">' + z[0] + '</b><p>' + z[1] + ' · Akte weitergeleitet</p></div></div>';
       });
       h += '<div style="margin-top:auto;text-align:center"><div class="zaehler" id="zaehler">1</div><small>Menschen haben Sarahs Akte</small></div>';
       return h + '</div>';
@@ -382,12 +395,7 @@
       z.textContent = ziel[i];
       if (!neu) return;
       zaehlTimer = setInterval(function () { i++; if (i >= ziel.length) { clearInterval(zaehlTimer); return; } z.textContent = ziel[i]; }, 650);
-      // fliegende Akten
-      [[-420, -520], [520, -300], [520, 380], [-300, 420]].forEach(function (z, k) {
-        var f = document.createElement('div'); f.className = 'flug'; f.textContent = '📁';
-        f.style.setProperty('--zx', z[0] + 'px'); f.style.setProperty('--zy', z[1] + 'px'); f.style.setProperty('--d', (.6 + k * .6) + 's');
-        buehne.appendChild(f); setTimeout(function () { f.remove(); }, 4000 + k * 600);
-      });
+    });
     }
 
     /* ---------------- Steuerung ---------------- */
@@ -407,6 +415,7 @@
       });
       buehne.classList.toggle('glas', s >= 6 && s <= 7);
       buehne.classList.toggle('schutz', s === 8);
+      linienSetzen();
       zeigePanel(s, neu);
       nrEl.textContent = (s + 1) + '/' + SCHRITTE.length;
       textEl.textContent = SCHRITTE[s].text;
