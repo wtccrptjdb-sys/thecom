@@ -173,7 +173,10 @@
     phone.querySelector('.eingabe .feld').textContent = EINGABE[th] || ('Nachricht an @' + chat.contact);
   }
 
-  function phoneShell(chat, extraClass = '') {
+  function phoneShell(chat, extraClass = '', amEnde = true) {
+    // Kopfzeile: kann sich im Chat ändern (m.kopf = { img, name }); außerhalb des Abspielens gilt der Endstand
+    let kopf = { img: chat.contactImg, name: chat.contact };
+    if (amEnde) chat.messages.forEach(m => { if (m.kopf) kopf = Object.assign({}, kopf, m.kopf); });
     const feed = el('div', { class: 'feed', id: 'feed' });
     // Höhe des sichtbaren Chatbereichs: die Spielszene bleibt beim Scrollen stehen
     if ('ResizeObserver' in window) new ResizeObserver(() => feed.style.setProperty('--feedh', feed.clientHeight + 'px')).observe(feed);
@@ -186,8 +189,8 @@
         bar,
         el('div', { class: 'phone-head' },
           el('span', { class: 'zurueck' }, '‹'),
-          el('div', { class: 'av' }, chat.contactImg ? el('img', { src: chat.contactImg, alt: '' }) : initials(chat.contact)),
-          el('div', {}, el('div', { class: 'nm' }, chat.contact), el('div', { class: 'pf' }, chat.platformTitle)),
+          el('div', { class: 'av' }, kopf.img ? el('img', { src: kopf.img, alt: '' }) : initials(kopf.name)),
+          el('div', {}, el('div', { class: 'nm' }, kopf.name), el('div', { class: 'pf' }, chat.platformTitle)),
           el('div', { class: 'aktionen' }, el('span', {}, '📞'), el('span', {}, '📹'))
         ),
         feed,
@@ -297,7 +300,7 @@
     const chat = S.chat;
     crumb.textContent = 'Chat-Puzzle · ' + chat.label;
     app.innerHTML = '';
-    const { phone, feed } = phoneShell(chat);
+    const { phone, feed } = phoneShell(chat, '', false);
     const screen = phone.querySelector('.screen');
     const uhr = phone.querySelector('.uhr');
     const firstC = chat.messages.find(m => m.t === 'c');
@@ -339,6 +342,12 @@
           feed.querySelectorAll('.seg').forEach(n => { n.hidden = true; });
           phone.classList.remove('geraet-neu'); void phone.offsetWidth; phone.classList.add('geraet-neu');
         }
+      }
+      if (m.kopf) {   // z. B. neues Serverbild
+        const av = phone.querySelector('.phone-head .av'), nm = phone.querySelector('.phone-head .nm');
+        if (m.kopf.img) { av.textContent = ''; av.appendChild(el('img', { src: m.kopf.img, alt: '' })); }
+        if (m.kopf.name) nm.textContent = m.kopf.name;
+        av.classList.remove('neu'); void av.offsetWidth; av.classList.add('neu');
       }
       if (m.t === 'noti') {   // andere App: nur als Vorschau oben am Bildschirm, nie im Chatverlauf
         if (alleSofort) return;

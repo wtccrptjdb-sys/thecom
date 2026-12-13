@@ -236,6 +236,7 @@ const CHATS = [
     label: 'Chat 2',
     person: 'Stefan, 15',
     contact: 'Vexx',
+    personImg: 'bilder/stefan-profil.jpg',   // KI-generiert, fiktive Person
     nick: 'stef_11409',   // Stefans Name im Spiel und auf Discord
     theme: 'discord',
     platformTitle: 'Discord',
@@ -390,9 +391,10 @@ const CHATS = [
       { t: 'v', time: '14:19', media: '🎥 Video · Döner, Centmünzen', text: '2370 einzelne 1-cent-münzen für 3 döner 😂 der dönermann hat 5 min gezählt',
         reakt: ['😂 3', '🤣 2', '💀 2'] },
       { t: 'c', time: '14:20', text: 'das crazy 😂 +10 für alle. quest 2: gruppenfoto beim brunnen vor dem café glockenspiel. coole posen, sonnenbrillen 😎', phase: 3 },
-      { t: 'v', time: '14:36', media: '📷 Foto · Gruppenfoto beim Brunnen, drei Burschen in coolen Posen', text: '' },
+      { t: 'v', time: '14:36', media: '📷 Foto · Gruppenfoto beim Brunnen', img: 'bilder/gruppenfoto-brunnen.jpg', text: '' },
       { t: 'c', time: '14:37', text: 'sauber 😎 das wird das serverbild. quest 3: im kleinen handarbeitsladen ums eck, die verkäuferin is steinalt. jeder nimmt einen knopf mit ohne zahlen – einen, der genau so ausschaut wie die an eurem poloshirt. wenn wer fragt: is mir grad abgefallen 😂 die sieht eh nix. kev hats schon', phase: 3,
         kipp: { reason: 'Grenzüberschreitung', why: 'Fühlt sich an wie eine Gang. Gleichzeitig hat Vexx jetzt ein Foto, auf dem alle drei Gesichter zu sehen sind – an einem Ort, den jeder in Linz erkennt. Jetzt geht es um eine Straftat: Diebstahl – bei einer alten Frau, die es nicht einmal merkt. Die Ausrede („is mir grad abgefallen“) liefert er gleich mit – so fühlt es sich gar nicht wie Diebstahl an. Und das Video davon ist ein Beweis, den Vexx jetzt in der Hand hat.' } },
+      { t: 'sys', text: 'Vexx hat das Serverbild geändert', kopf: { img: 'bilder/gruppenfoto-brunnen.jpg', name: 'Team Vexx' } },
       { t: 'o', von: 'n0ob_kev', time: '15:05', media: '🎥 Video · Knopf in der Jackentasche', text: '' },
       { t: 'v', time: '15:05', text: 'hm ich weiß nicht' },
       { t: 'o', von: 'm4x_lnz', time: '15:06', text: 'komm stef sei kein opfer 😂' },
@@ -437,6 +439,7 @@ const CHATS = [
     id: 'c',
     label: 'Chat 3',
     person: 'Luise, 14',
+    personImg: 'bilder/luise-profil.jpg',   // KI-generiert, fiktive Person
     contact: 'mara',
     nick: 'lu',
     theme: 'telegram',
