@@ -402,17 +402,21 @@ const CHATS = [
         note: 'Rang und Rangliste – wie im Spiel. Hier belohnen sie eine Straftat. Und Vexx hat jetzt von allen drei Burschen ein Video.' },
 
       { t: 'date', text: 'Mi, 26. März' },
-      { t: 'c', time: '18:00', text: 'top-3-quest: sprüht was an die wand von deiner schule. stefan du planst, du bist der stratege 😎 alles filmen', phase: 3,
-        kipp: { reason: 'Belohnung & Status', why: 'Die nächste Stufe: Sachbeschädigung an der eigenen Schule – und Stefan soll sie sogar planen. Seine Stärke, die Ideen, wird jetzt gegen ihn verwendet.' } },
-      { t: 'o', von: 'n0ob_kev', time: '18:01', text: 'bin dabei 😈' },
-      { t: 'v', time: '18:03', text: 'nein sorry. das ist mir zu krass. ich bin raus' },
-      { t: 'c', time: '18:04', text: 'lol du kannst nicht einfach raus', phase: 4 },
-      { t: 'c', time: '18:05', text: 'stefan, gymnasium dornach. steckbrief mit ausweis, screenshot von deinem kommentar, video vom handarbeitsladen. soll ich das an deine schule schicken? oder an deinen vater, der eh findet dass du faul bist?', phase: 4,
+      { t: 'c', time: '18:00', text: 'top-3-quest: ihr besorgt sprühdosen und beschmiert die fahrradständer bei stefans schule. stefan du planst, du bist der stratege 😎 alles filmen', phase: 3,
+        kipp: { reason: 'Belohnung & Status', why: 'Die nächste Stufe: Sachbeschädigung (§ 125 StGB) an der eigenen Schule – und Stefan soll sie sogar planen. Seine Stärke, die Ideen, wird jetzt gegen ihn verwendet.' } },
+      { t: 'o', von: 'm4x_lnz', time: '18:02', text: 'hm weiß nicht bro, da gibts doch kameras' },
+      { t: 'o', von: 'n0ob_kev', time: '18:02', text: 'ja das gibt sicher voll ärger' },
+      { t: 'c', time: '18:03', text: 'lol jetzt auf einmal brav? ihr wollt doch nicht, dass eure videos vom handarbeitsladen rumgehen 🙂', phase: 4,
+        kipp: { reason: 'Drohung', why: 'Zum ersten Mal zeigt Vexx, wofür er die Videos gesammelt hat – und setzt gleich die ganze Gruppe unter Druck. Wer schon mitgemacht hat, kommt nicht mehr so leicht raus.' } },
+      { t: 'o', von: 'n0ob_kev', time: '18:04', text: 'chill, war nur spaß 😅 wir machens eh' },
+      { t: 'v', time: '18:05', text: 'nein sorry. das ist mir zu krass. ich bin raus' },
+      { t: 'c', time: '18:05', text: 'lol du kannst nicht einfach raus', phase: 4 },
+      { t: 'c', time: '18:06', text: 'stefan, gymnasium dornach. steckbrief mit ausweis, screenshot von deinem kommentar, video vom handarbeitsladen. soll ich das an deine schule schicken? oder an deinen vater, der eh findet dass du faul bist?', phase: 4,
         kipp: { reason: 'Drohung', why: 'Alles, was Stefan als „Proof“ geschickt oder erzählt hat, wird jetzt gegen ihn verwendet: Schule, Ausweis, der gemeine Kommentar, das Diebstahl-Video – und sogar der Streit mit dem Vater. Jetzt: nicht weitermachen, nichts löschen, Erwachsene und Polizei einschalten.' } },
       { t: 'v', time: '18:06', text: 'woher… bitte nicht' },
       { t: 'c', time: '18:06', text: 'hast du mir doch alles selbst geschickt 🙂', phase: 4,
         note: 'Jedes Foto und jedes Video war ein „Proof“ für die Gruppe – und ist jetzt ein Druckmittel.' },
-      { t: 'c', time: '18:07', text: 'samstag sprühst du. live im voice-channel, alle schauen zu. und wenn du wem was sagst, gehts sofort raus', phase: 5,
+      { t: 'c', time: '18:07', text: 'samstag nach der schule, ihr drei, fahrradständer. live im voice-channel, alle schauen zu. und wenn du wem was sagst, gehts sofort raus', phase: 5,
         kipp: { reason: 'Geheimhaltung', why: 'Schweigegebot plus größere Forderung, live gefilmt. Typisch für solche Netzwerke: Jede Tat wird zum neuen Druckmittel, und die Forderungen werden immer schlimmer – bis hin zu Gewalt gegen andere oder gegen sich selbst.' } },
       { t: 'c', time: '18:08', text: 'danach bist du platz 1. denk dran, was du davon hast 🏆', phase: 5,
         note: 'Drohung und Belohnung gleichzeitig – Zuckerbrot und Peitsche.' },
@@ -420,8 +424,8 @@ const CHATS = [
       { t: 'o', von: 'n0ob_kev', time: '18:20', text: 'hat er dir auch geschrieben? er hat mein video auch 😰 ich glaub ich muss das machen' },
       { t: 'v', time: '18:24', text: '…' }
     ],
-    summary: 'Stefan lernt Vexx beim Roblox-Spielen am PC kennen. Wochenlang spielen sie im Team, machen Treffen im Spiel aus, gewinnen und verlieren zusammen. Vexx lobt Stefans Ideen immer mehr („du bist der beste unter uns“). Als Stefan nach einer verhauten Mathe-Schularbeit am Boden ist, lenkt Vexx ihn ab und baut ihn wieder auf – Stefan fühlt sich verstanden. Dann der Wechsel auf einen privaten Discord-Server: Dort sammelt Vexx Wohnort, Schule, ein Selfie mit Schülerausweis und Infos über den Vater. Mit Challenges, Rängen und „noch eins drauflegen“ werden die Aufgaben immer ernster – bis zu einem echten Treffen der Burschen, bei dem Vexx selbst nie dabei ist. Alle machen mit, weil sie cool sein wollen. Aus harmlosen Quests werden Beleidigung im Netz, Diebstahl bei einer alten Frau und Sachbeschädigung. Jedes Video ist ein „Proof“ – und am Ende Erpressungsmaterial gegen alle.',
-    help: 'Hilfreich wäre gewesen: stutzig werden, als das Lob immer größer wurde und Vexx genau in Stefans schwächstem Moment da war. Spätestens beim Wechsel in den privaten Server, beim Selfie mit Schülerausweis, beim Treffen ohne Vexx bei „is nur internet, da passiert eh nix“ oder bei „is mir grad abgefallen“ aussteigen. Auch Beleidigungen im Netz sind strafbar – ab 14 kann man angezeigt werden. Keine Ausweise, Selfies oder Videos als „Proof“. Nach der Drohung: nicht mitmachen, nichts löschen, Erwachsene einweihen, Polizei (133), Rat auf Draht (147). Auch wer schon etwas gemacht hat, bekommt Hilfe – und die anderen Burschen auch.'
+    summary: 'Stefan lernt Vexx beim Roblox-Spielen am PC kennen. Wochenlang spielen sie im Team, machen Treffen im Spiel aus, gewinnen und verlieren zusammen. Vexx lobt Stefans Ideen immer mehr („du bist der beste unter uns“). Als Stefan nach einer verhauten Mathe-Schularbeit am Boden ist, lenkt Vexx ihn ab und baut ihn wieder auf – Stefan fühlt sich verstanden. Dann der Wechsel auf einen privaten Discord-Server: Dort sammelt Vexx Wohnort, Schule, ein Selfie mit Schülerausweis und Infos über den Vater. Mit Challenges, Rängen und „noch eins drauflegen“ werden die Aufgaben immer ernster – bis zu einem echten Treffen der Burschen, bei dem Vexx selbst nie dabei ist. Alle machen mit, weil sie cool sein wollen. Aus harmlosen Quests werden Beleidigung im Netz, Diebstahl bei einer alten Frau und schließlich Sachbeschädigung an der eigenen Schule: Die Burschen sollen die Fahrradständer mit Sprühdosen beschmieren. Wer zögert, wird mit den eigenen Videos unter Druck gesetzt. Jedes Video ist ein „Proof“ – und am Ende Erpressungsmaterial gegen alle.',
+    help: 'Hilfreich wäre gewesen: stutzig werden, als das Lob immer größer wurde und Vexx genau in Stefans schwächstem Moment da war. Spätestens beim Wechsel in den privaten Server, beim Selfie mit Schülerausweis, beim Treffen ohne Vexx, bei „is nur internet, da passiert eh nix“ oder bei „is mir grad abgefallen“ aussteigen. Auch Beleidigungen im Netz sind strafbar – ab 14 kann man angezeigt werden. Keine Ausweise, Selfies oder Videos als „Proof“. Nach der Drohung: nicht mitmachen, nichts löschen, Erwachsene einweihen, Polizei (133), Rat auf Draht (147). Auch wer schon etwas gemacht hat, bekommt Hilfe – und die anderen Burschen auch.'
   },
 
   /* ------------------------------------------------------------------ */
