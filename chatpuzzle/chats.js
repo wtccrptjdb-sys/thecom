@@ -215,7 +215,7 @@ const CHATS = [
     label: 'Chat 2',
     person: 'Stefan, 15',
     contact: 'Vexx',
-    nick: 'stef_11042009',   // Stefans Name im Spiel und auf Discord
+    nick: 'stef_11409',   // Stefans Name im Spiel und auf Discord
     theme: 'discord',
     platformTitle: 'Discord',
     tempo: 0.85,   // etwas schneller abspielen (langer Chat)
@@ -234,7 +234,7 @@ const CHATS = [
       { t: 'c', time: '16:12', text: 'gg 😂 du hast mich voll gecarried', phase: 1 },
       { t: 'o', von: 'n0ob_kev', time: '16:12', text: 'stef mvp 🔥' },
       { t: 'v', time: '16:12', text: 'haha np',
-        note: 'Stefans Spielername „stef_11042009“ verrät seinen Vornamen und sein Geburtsdatum – für alle im Spiel sichtbar. Ein Name ohne echte Daten wäre sicherer.' },
+        note: 'Stefans Spielername „stef_11409“ verrät seinen Vornamen und sein Geburtsdatum – für alle im Spiel sichtbar. Ein Name ohne echte Daten wäre sicherer.' },
       { t: 'c', time: '16:13', text: 'wie bist du auf die idee mit dem tunnel unter der mauer gekommen?? die haben null gecheckt 😂', phase: 1,
         note: 'Ein ganz normales Kompliment unter Spielern – und zwar für eine Idee, nicht nur fürs Können. Genau damit trifft er Stefans Stolz.' },
       { t: 'v', time: '16:13', text: 'keine ahnung, kam mir einfach so' },
