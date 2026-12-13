@@ -181,6 +181,7 @@
           el('span', { class: 'w-app w-' + nach }, PLATTFORM[nach] || nach)),
         el('span', { class: 'w-info' }, 'Ab hier schreiben sie auf ' + (PLATTFORM[nach] || nach)));
     }
+    if (m.t === 'sys' && m.screenshot) return el('div', { class: 'sys screenshot' }, el('span', {}, el('i', { 'aria-hidden': 'true' }), m.text));
     if (m.t === 'sys') return el('div', { class: 'sys' }, m.text);
     const isC = m.t === 'c';
     const th = themeAt(chat, i);

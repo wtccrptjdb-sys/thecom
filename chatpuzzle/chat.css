@@ -407,3 +407,8 @@ select.reason { font: inherit; padding: 8px 10px; border-radius: 10px; border: 2
 }
 .noti-banner.weg { transform: translateY(-140%); opacity: 0; }
 @media (prefers-reduced-motion: reduce) { .noti-banner { animation: none; transition: none; } }
+
+/* Snapchat-Hinweis: Screenshot gemacht */
+.sys.screenshot { font-style: normal; margin: 8px 0 12px; }
+.sys.screenshot span { display: inline-flex; align-items: center; gap: 7px; color: #9b38e6; font-weight: 800; font-size: 1.12em; }
+.sys.screenshot i { width: 14px; height: 14px; border: 2px dashed #9b38e6; border-radius: 3px; display: inline-block; }
