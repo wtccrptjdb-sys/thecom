@@ -139,7 +139,7 @@ const CHATS = [
         note: 'Immer verfügbar sein ist ein Versprechen, das echte Freund*innen selten geben. Die Chats rutschen in die Nacht.' },
       { t: 'c', time: '23:53', text: 'gib mir mal deine nummer, dann kann ich dich auch auf whatsapp schreiben oder anrufen wenn du nicht schlafen kannst 📞', phase: 2,
         kipp: { reason: 'Grenzüberschreitung', why: 'Die Handynummer ist ein persönliches Datum. Damit sieht er Patrizias WhatsApp-Profilbild, ihren Status und oft ihren echten Namen – und kann sie über mehrere Apps erreichen. Auf einer App blockieren reicht dann nicht mehr.' } },
-      { t: 'v', time: '23:55', media: '👤 Kontakt geteilt · Patrizia', text: 'aber nicht anrufen, meine mama hört das' },
+      { t: 'v', time: '23:55', media: '👤 Kontakt geteilt · Patrizia Leitner', text: 'aber nicht anrufen, meine mama hört das' },
       { t: 'c', time: '23:55', text: 'versprochen 🤐', phase: 2 },
       { t: 'c', time: '23:56', media: '📸 Snap · Zimmer mit schlafendem Hund', text: 'mein zimmer grad, chaos 😅 und das ist luna, die schläft immer bei mir', phase: 2 },
       { t: 'v', time: '23:57', text: 'awww sooo süß 🥹' },
