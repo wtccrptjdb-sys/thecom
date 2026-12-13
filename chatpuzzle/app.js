@@ -172,7 +172,15 @@
 
   function msgNode(chat, m, i) {
     if (m.t === 'date') return el('div', { class: 'date' }, el('span', {}, m.text));
-    if (m.t === 'sys' && m.wechsel) return el('div', { class: 'sys wechsel' }, el('span', {}, '🔀 ' + m.text));
+    if (m.t === 'sys' && m.wechsel) {
+      const von = themeAt(chat, i - 1), nach = m.wechsel;
+      return el('div', { class: 'wechsel', role: 'note', 'aria-label': m.text },
+        el('span', { class: 'w-pill' },
+          el('span', { class: 'w-app w-' + von }, PLATTFORM[von] || von),
+          el('span', { class: 'w-pfeil', 'aria-hidden': 'true' }, '→'),
+          el('span', { class: 'w-app w-' + nach }, PLATTFORM[nach] || nach)),
+        el('span', { class: 'w-info' }, 'Ab hier schreiben sie auf ' + (PLATTFORM[nach] || nach)));
+    }
     if (m.t === 'sys') return el('div', { class: 'sys' }, m.text);
     if (m.t === 'noti') return notiNode(m, 'noti-feed');
     const isC = m.t === 'c';

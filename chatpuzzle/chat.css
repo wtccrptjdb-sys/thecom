@@ -343,10 +343,9 @@ select.reason { font: inherit; padding: 8px 10px; border-radius: 10px; border: 2
 .tipps p { background: #fff6d6; border: 2px solid var(--tinte); border-radius: 12px; padding: 8px 12px; margin: 6px 0; font-size: .92rem; }
 
 /* ---------- Plattform-Abschnitte (z. B. erst TikTok, dann Snapchat) ---------- */
-.seg { margin: 0 calc(var(--u) * -10); padding: 0 calc(var(--u) * 10); }
+.seg { display: flow-root; margin: 0 calc(var(--u) * -10); padding: 0 calc(var(--u) * 10); }
 .seg:first-child { margin-top: calc(var(--u) * -10); padding-top: calc(var(--u) * 10); }
 .seg:last-child { margin-bottom: calc(var(--u) * -14); padding-bottom: calc(var(--u) * 14); min-height: 100%; }
-.seg + .seg { border-top: 2px dashed #f23c57; }
 
 /* TikTok-ähnlich (dunkel, ohne Logos) */
 .phone.tiktok .screen { background: #121212; color: #f1f1f2; }
@@ -381,9 +380,21 @@ select.reason { font: inherit; padding: 8px 10px; border-radius: 10px; border: 2
 .m.kommentar .k-meta { font-size: .72em; color: #8a8b91; font-weight: 600; margin-top: 2px; }
 .m.kommentar .k-herz { color: #a8a8ad; font-size: 1.1em; }
 
-/* Wechsel-Banner */
-.sys.wechsel { font-style: normal; margin: 14px 0 10px; }
-.sys.wechsel span { display: inline-block; background: #fffc00; color: #111; font-weight: 800; padding: 5px 12px; border-radius: 999px; font-size: 1.05em; box-shadow: 0 1px 0 rgba(0,0,0,.15); }
+/* Wechsel-Banner: dunkler TikTok-Teil läuft weich in den hellen Snapchat-Teil über */
+.wechsel {
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  margin: -2px calc(var(--u) * -10) 6px; padding: 28px 0 14px; position: relative;
+  background: linear-gradient(#121212, #fff);
+}
+.w-pill {
+  display: inline-flex; align-items: center; gap: 8px; padding: 5px; border-radius: 999px;
+  background: #fff; box-shadow: 0 4px 14px rgba(0,0,0,.25); font-weight: 800; font-size: .82em;
+}
+.w-app { padding: 4px 11px; border-radius: 999px; }
+.w-tiktok { background: #121212; color: #fff; box-shadow: -2px 0 0 #25f4ee inset, 2px 0 0 #fe2c55 inset; }
+.w-snap { background: #fffc00; color: #111; }
+.w-pfeil { color: #555; }
+.w-info { font-size: .72em; color: #666; font-weight: 600; }
 
 /* ---------- Push-Benachrichtigungen anderer Apps ---------- */
 .noti { display: flex; gap: calc(var(--u) * 10); text-align: left; color: #111; border-radius: calc(var(--u) * 18); padding: calc(var(--u) * 10) calc(var(--u) * 12); }
