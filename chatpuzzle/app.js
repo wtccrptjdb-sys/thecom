@@ -128,12 +128,16 @@
       feed.appendChild(last);
     }
     const m = chat.messages[i];
-    if (m && m.szene) {   // Spielszene umschalten: Sieg, Niederlage, Quest
-      const sp = last.querySelector('.spiel');
-      if (sp) {
-        sp.classList.remove('lobby', 'sieg', 'niederlage', 'quest'); sp.classList.add(m.szene);
-        sp.querySelector('.sp-banner').textContent = m.banner || m.text;
-      }
+    const sp = last.querySelector('.spiel');
+    if (m && sp && m.szene) {   // Spielszene umschalten: Sieg, Niederlage, Quest – kurz in voller Stärke
+      sp.classList.remove('lobby', 'sieg', 'niederlage', 'quest', 'gedimmt'); sp.classList.add(m.szene);
+      sp.querySelector('.sp-banner').textContent = m.banner || m.text;
+      sp.dataset.seit = 0;
+    } else if (m && sp && ['c', 'v', 'o'].includes(m.t) && i !== sp.dataset.zuletzt) {
+      // sobald wieder gechattet wird, tritt die Szene in den Hintergrund
+      sp.dataset.zuletzt = i;
+      sp.dataset.seit = (+sp.dataset.seit || 0) + 1;
+      if (+sp.dataset.seit >= 3) sp.classList.add('gedimmt');
     }
     return last;
   }

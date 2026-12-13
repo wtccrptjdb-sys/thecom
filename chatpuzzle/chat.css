@@ -549,3 +549,8 @@ select.reason { font: inherit; padding: 8px 10px; border-radius: 10px; border: 2
 .m.o { cursor: default; }
 .phone .seg-game .m.o .who { color: #b6f08a; }
 .phone.discord .m.o .who, .seg-discord .m.o .who { color: #57f287; }
+/* Szene im laufenden Chat abschwächen, damit sie nicht vom Lesen ablenkt */
+.spiel { transition: opacity 1.2s ease, filter 1.2s ease; }
+.spiel.gedimmt { opacity: .35; filter: blur(1.5px) saturate(.6); }
+.spiel.gedimmt *, .spiel.gedimmt *::after { animation-play-state: paused !important; }
+.spiel.gedimmt .sp-konfetti { display: none; }
