@@ -155,7 +155,7 @@
       el('div', { class: 'sp-boden' }),
       el('div', { class: 'sp-block b1' }), el('div', { class: 'sp-block b2' }), el('div', { class: 'sp-block b3' }),
       el('div', { class: 'sp-banner' }, ''),
-      figur('f-ich', vorname(chat), '#f5c79a'),
+      figur('f-ich', chat.nick || vorname(chat), '#f5c79a'),
       figur('f-vexx', chat.contact, '#d9a066'),
       figur('f-drei', 'n0ob_kev', '#f0d0a8'),
       figur('f-vier', 'm4x_lnz', '#e8b98a'),
@@ -233,7 +233,7 @@
           el('span', { class: 'txt' }, m.text),
           el('span', { class: 'k-meta' }, 'Antworten')),
         el('span', { class: 'k-herz', 'aria-hidden': 'true' }, '♡')));
-    const who = isO ? m.von : isC ? chat.contact : (th === 'snap' ? 'Ich' : chat.person.split(',')[0].toLowerCase());
+    const who = isO ? m.von : isC ? chat.contact : (th === 'snap' ? 'Ich' : chat.nick || chat.person.split(',')[0].toLowerCase());
     const showWho = th === 'snap' || th === 'discord' || th === 'game';
     const bubble = el('div', { class: 'b' },
       m.img ? el('span', { class: 'foto' + (/Video/.test(m.media || '') ? ' video' : '') },
