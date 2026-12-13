@@ -559,3 +559,31 @@ select.reason { font: inherit; padding: 8px 10px; border-radius: 10px; border: 2
 .m.v .reakt-reihe { justify-content: flex-end; }
 .m .reakt-reihe .reakt { margin: 0; font-size: 13px; padding: 3px 8px; }
 .phone.discord .reakt-reihe .reakt, .seg-discord .reakt-reihe .reakt { background: #2b2d31; color: #dbdee1; box-shadow: inset 0 0 0 1px #5865f2; }
+
+/* ---------- Übung A: Kipppunkt-Karten ---------- */
+.karte { border: 2px solid var(--tinte); border-radius: 12px; padding: 10px; margin: 10px 0; background: #fff; box-shadow: 2px 2px 0 var(--tinte); }
+.karte.fertig { background: #fffbe8; }
+.karte-kopf { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+.karte .quote { background: var(--himmel); border: 2px solid var(--tinte); padding: 8px 10px; border-radius: 10px; font-size: .92rem; margin-bottom: 8px; }
+.karte-nr { display: inline-grid; place-items: center; min-width: 24px; height: 24px; padding: 0 6px; border-radius: 999px; background: var(--gelb); border: 2px solid var(--tinte); font-weight: 900; font-size: 13px; color: var(--tinte); }
+.m .karte-nr { position: absolute; top: -6px; left: -6px; z-index: 3; transform: scale(.9); }
+.m.karte-msg { position: relative; }
+.m.karte-msg .b { outline: 3px solid var(--gelb); outline-offset: 1px; }
+.linkbtn { font: inherit; font-size: .85rem; font-weight: 700; border: 0; background: none; color: var(--orange-dunkel); cursor: pointer; text-decoration: underline; padding: 0; }
+
+/* ---------- Übung B: Steckbrief ---------- */
+.sb-row { border-top: 2px dashed #d0d4da; padding: 8px 0 0; margin-top: 8px; }
+.sb-row.aktiv { background: #fff3d6; border-radius: 10px; padding: 8px; border-top-color: transparent; }
+.sb-row.fertig .sb-feld strong::before { content: "✔ "; color: var(--gruen, #2f9e44); }
+.sb-row .chips { margin: 6px 0 4px; gap: 6px; }
+.sb-row .chip { font-size: .8rem; padding: 3px 10px; }
+.sb-stand { margin-top: 2px; }
+.m .sb-tag { display: block; margin: 2px 8px 0; font-size: 11px; font-weight: 800; color: #c2410c; }
+.phone.waehlen .m.waehlbar { cursor: pointer; }
+.phone.waehlen .m.waehlbar:hover .b { outline: 3px solid var(--orange); outline-offset: 1px; }
+.phone.waehlen .feed { box-shadow: inset 0 0 0 4px var(--orange); }
+.sb-ergebnis { border-left: 4px solid #d0d4da; padding: 4px 0 4px 10px; margin: 8px 0; }
+.sb-ergebnis.ok { border-left-color: #2f9e44; }
+.sb-ergebnis.falsch { border-left-color: #e8590c; }
+/* in der Analyse bleibt das Handy beim Scrollen sichtbar (für „im Chat tippen“) */
+@media (min-width: 900px) { .puzzle > .phone { position: sticky; top: 76px; align-self: start; } }

@@ -16,6 +16,11 @@
  *      phase: 1–5 (nur bei Manipulations-Chats)
  *      kipp:  { reason, why }  – Kipppunkt mit Grund und Erklärung
  *      note:  Erklärung, die in der Auflösung angezeigt wird
+ *
+ * Analyse-Übungen für lange Chats (wenn gesetzt, ersetzt das das freie Markieren):
+ *   karten:     ['textausschnitt', …]   Kipppunkte, die als Karten zugeordnet werden
+ *   quellen:    ['Google', …]            Quellen außerhalb des Chats
+ *   steckbrief: [{ feld, bei?: ['textausschnitt'], extern?: ['Google'], nurIch?, wie }]
  */
 
 const PHASES = [
@@ -87,6 +92,22 @@ const CHATS = [
     ],
     gefuehl: 'Du wünschst dir, dass jemand sieht, wie viel Arbeit in dem Video steckt.',
     lock: { app: 'TikTok', farbe: '#111', title: 'jay.k hat dein Video kommentiert' },
+    // Übung A: diese Kipppunkte werden als Karten zum Zuordnen gezeigt (Textausschnitt der Nachricht)
+    karten: ['tiktok dms sind so mühsam', 'dann lass sie halt', 'gib mir mal deine nummer', 'sag ihr am besten nicht', 'hab dir auf whatsapp geschrieben', 'nur für dich', 'ich hab mir das bild gespeichert'],
+    // Übung B: Was weiß der Täter? bei = Textausschnitte der Nachrichten, aus denen er es hat; extern = Quelle außerhalb des Chats
+    quellen: ['Google', 'Snap Map', 'WhatsApp-Status', 'erraten'],
+    steckbrief: [
+      { feld: 'Vor- und Nachname', bei: ['Kontakt geteilt'], wie: 'Sie hat ihm ihren Kontakt geschickt – mit vollem Namen.' },
+      { feld: 'Geburtsdatum', extern: ['Google'], wie: 'Steht in alten Wettkampf-Ergebnislisten im Internet. Dass sie Wettkämpfe getanzt hat, hat sie ihm selbst erzählt.' },
+      { feld: 'Wohnadresse', extern: ['Snap Map'], wie: 'Sie teilt ihren Standort mit allen Snapchat-Freund*innen – nachts zeigt die Snap Map, wo sie wohnt.' },
+      { feld: 'Schule', bei: ['brg hofgasse'], wie: 'Sie hat es ihm nach der Straßenbahn-Geschichte selbst geschrieben.' },
+      { feld: 'Wo sie mittags isst', bei: ['ich liebe diese nudeln', 'nudelbar mio ist einfach'], extern: ['WhatsApp-Status'], wie: 'Ihr WhatsApp-Status mit dem Essensfoto – und ihre Antwort darauf.' },
+      { feld: 'Heimweg und Uhrzeit', bei: ['in der 3er beim taubenmarkt', 'sprich mich nächstes mal'], wie: 'Er behauptet, sie in der Straßenbahn gesehen zu haben – und sie bestätigt es.' },
+      { feld: 'Trainingszeiten', bei: ['di und do um 5'], wie: 'Er hat zuerst seine eigenen Trainingstage erzählt – sie hat ganz automatisch ihre verraten.' },
+      { feld: 'Wann sie allein daheim ist', bei: ['jaa mittwoch und freitag', 'außer wenn sie nachtdienst'], wie: 'Versteckt in seiner Geschichte über die eigene Mama hat er nach den Nachtdiensten gefragt.' },
+      { feld: 'Beste Freundin', bei: ['sophie hat mich voll ignoriert', 'sophiiie.x die immer'], wie: 'Ihr Name kam im Chat vor – den Account hat er in den öffentlichen TikTok-Kommentaren gefunden.' },
+      { feld: 'Passwort', extern: ['erraten'], wie: 'Geburtsdatum plus Rufzeichen – leicht zu erraten, wenn man das Geburtsdatum googeln kann. Und sie verwendet überall dasselbe.' }
+    ],
     harmful: true,
     messages: [
       { t: 'date', text: 'Di, 4. März' },
@@ -227,6 +248,19 @@ const CHATS = [
     ],
     gefuehl: 'Du willst irgendwo dazugehören – zu Leuten, die dich feiern.',
     lock: { app: 'Roblox', farbe: '#e2231a', title: 'Neue Nachricht von Vexx' },
+    karten: ['ehrlich stef, du bist der beste', 'der chat hier filtert eh alles weg', 'meiner war auch so', 'neue regel im server', 'der stratege traut sich nicht', 'ihr wollt doch nicht, dass eure videos', 'freitag um 7, ihr drei'],
+    quellen: ['Google', 'Spielername'],
+    steckbrief: [
+      { feld: 'Vorname und Geburtsdatum', extern: ['Spielername'], wie: 'Sein Spielername „stef_11409“ verrät beides – für alle im Spiel sichtbar.' },
+      { feld: 'Wohnort', bei: ['urfahr'], wie: 'Nebenbei gefragt – „max is auch aus linz glaub ich“.' },
+      { feld: 'Schule', extern: ['Google'], bei: ['zwirnbacher gegoogelt', 'ausweis-selfie'], wie: 'Den seltenen Namen des Mathelehrers gegoogelt – die Schulwebsite zeigt, wo er unterrichtet. Später bestätigt das Selfie mit Schülerausweis alles.' },
+      { feld: 'Schwachstelle: Mathe', bei: ['mathe schularbeit total verhaut', 'morgen mathe schularbeit'], wie: 'Stefan hat ihm von der Schularbeit erzählt – genau in seinem schwächsten Moment.' },
+      { feld: 'Vater: streng, Anwalt', bei: ['er is anwalt', 'mein vater dreht durch'], wie: 'Stefan hat ihm im Vertrauen vom Streit mit dem Vater erzählt.' },
+      { feld: 'Mathelehrer und sein Rad', bei: ['der zwirnbacher. kommt jeden tag'], wie: 'Name, grünes Rennrad – und dass Stefan wütend auf ihn ist.' },
+      { feld: 'Gesicht und Ausweis', bei: ['ausweis-selfie'], wie: 'Das „Steckbrief“-Selfie mit Schülerausweis.' },
+      { feld: 'Beweis: Cybermobbing', bei: ['screenshot-kommentar'], wie: 'Der Screenshot von seinem gemeinen Kommentar – als „Proof“ geschickt.' },
+      { feld: 'Beweis: Diebstahl', bei: ['Knopf in der Jackentasche'], nurIch: true, wie: 'Das Video aus dem Handarbeitsladen – als „Proof“ geschickt.' }
+    ],
     harmful: true,
     messages: [
       { t: 'date', text: 'Sa, 4. Jänner' },
