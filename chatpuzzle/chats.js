@@ -234,6 +234,7 @@ const CHATS = [
     contact: 'Vexx',
     theme: 'discord',
     platformTitle: 'Discord',
+    start: { theme: 'game' },   // beginnt im Spiel-Chat (animierte Spielszene), wechselt dann zu Discord
     rolle: [
       'Nach der Schule zockst du fast jeden Tag – das ist der Teil des Tages, in dem du richtig gut bist.',
       'In der Schule läuft es eher mittel. Morgen ist Mathe-Schularbeit, und du hast keinen Plan. In deiner Klasse gehörst du nicht wirklich zu den Coolen – meistens bist du einfach da.',
@@ -244,7 +245,7 @@ const CHATS = [
     harmful: true,
     messages: [
       { t: 'date', text: 'Sa, 1. März' },
-      { t: 'sys', text: 'Spiel-Chat (Roblox)' },
+      { t: 'sys', text: 'Runde vorbei · Team Blau gewinnt!' },
       { t: 'c', time: '16:12', text: 'gg 😂 du hast mich voll gecarried', phase: 1 },
       { t: 'v', time: '16:12', text: 'haha np' },
       { t: 'c', time: '16:14', text: 'spielst du öfter? wir suchen noch wen fürs team', phase: 1,
@@ -252,9 +253,9 @@ const CHATS = [
       { t: 'v', time: '16:15', text: 'ja eig jeden tag nach der schule' },
       { t: 'c', time: '16:16', text: 'nice. der chat hier ist eh mist, komm auf discord, da reden wir übers mic', phase: 1,
         kipp: { reason: 'Plattformwechsel', why: 'Weg vom moderierten Spiel-Chat in private Server und Direktnachrichten, wo niemand mitliest.' } },
-      { t: 'sys', text: 'ab hier: Discord – Direktnachrichten' },
+      { t: 'sys', text: 'Wechsel zu Discord', wechsel: 'discord' },
       { t: 'date', text: 'So, 2. März' },
-      { t: 'c', time: '15:40', text: 'yo jonas 👋 hier der invite zu unserem server. is eher so ein kleiner kreis, nicht jeder kommt rein', phase: 2,
+      { t: 'c', time: '15:40', text: 'yo stefan 👋 hier der invite zu unserem server. is eher so ein kleiner kreis, nicht jeder kommt rein', phase: 2,
         kipp: { reason: 'Belohnung & Status', why: 'Exklusivität: „Nicht jeder kommt rein.“ Stefan soll sich auserwählt fühlen – das bindet stärker als jedes Kompliment.' } },
       { t: 'v', time: '15:44', text: 'oh cool danke' },
       { t: 'c', time: '20:02', text: 'die anderen finden dich lustig btw 😂 du passt voll rein', phase: 2 },
