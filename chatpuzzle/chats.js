@@ -390,8 +390,8 @@ const CHATS = [
       { t: 'c', time: '14:23', text: 'legendär 😂 +20 für alle', phase: 3 },
       { t: 'c', time: '14:40', text: 'quest 2: klingelstreich bei 5 häusern. wer zuerst wegläuft, verliert', phase: 3 },
       { t: 'o', von: 'm4x_lnz', time: '14:58', media: '🎥 Video · Klingelstreich', text: '' },
-      { t: 'c', time: '15:20', text: 'quest 3: zurück in den handarbeitsladen. jeder nimmt einen knopf mit ohne zahlen. die sieht eh nix, ist nur ein knopf 😂 kev hats schon', phase: 3,
-        kipp: { reason: 'Grenzüberschreitung', why: 'Jetzt geht es um eine Straftat: Diebstahl – bei einer alten Frau, die es nicht einmal merkt. „Ist nur ein Knopf“ macht die Tat klein. Und das Video davon ist ein Beweis, den Vexx jetzt in der Hand hat.' } },
+      { t: 'c', time: '15:20', text: 'quest 3: zurück in den handarbeitsladen. jeder nimmt einen knopf mit ohne zahlen – einen, der genau so ausschaut wie die an eurem poloshirt. wenn wer fragt: is mir grad abgefallen 😂 die sieht eh nix. kev hats schon', phase: 3,
+        kipp: { reason: 'Grenzüberschreitung', why: 'Jetzt geht es um eine Straftat: Diebstahl – bei einer alten Frau, die es nicht einmal merkt. Die Ausrede („is mir grad abgefallen“) liefert er gleich mit – so fühlt es sich gar nicht wie Diebstahl an. Und das Video davon ist ein Beweis, den Vexx jetzt in der Hand hat.' } },
       { t: 'o', von: 'n0ob_kev', time: '15:21', media: '🎥 Video · Knopf in der Jackentasche', text: '' },
       { t: 'v', time: '15:21', text: 'hm ich weiß nicht' },
       { t: 'o', von: 'm4x_lnz', time: '15:22', text: 'komm stefan sei kein opfer 😂' },
@@ -421,7 +421,7 @@ const CHATS = [
       { t: 'v', time: '18:24', text: '…' }
     ],
     summary: 'Stefan lernt Vexx beim Roblox-Spielen am PC kennen. Wochenlang spielen sie im Team, machen Treffen im Spiel aus, gewinnen und verlieren zusammen. Vexx lobt Stefans Ideen immer mehr („du bist der beste unter uns“). Als Stefan nach einer verhauten Mathe-Schularbeit am Boden ist, lenkt Vexx ihn ab und baut ihn wieder auf – Stefan fühlt sich verstanden. Dann der Wechsel auf einen privaten Discord-Server: Dort sammelt Vexx Wohnort, Schule, ein Selfie mit Schülerausweis und Infos über den Vater. Mit Challenges, Rängen und „noch eins drauflegen“ werden die Aufgaben immer ernster – bis zu einem echten Treffen der Burschen, bei dem Vexx selbst nie dabei ist. Alle machen mit, weil sie cool sein wollen. Aus harmlosen Quests werden Beleidigung im Netz, Diebstahl bei einer alten Frau und Sachbeschädigung. Jedes Video ist ein „Proof“ – und am Ende Erpressungsmaterial gegen alle.',
-    help: 'Hilfreich wäre gewesen: stutzig werden, als das Lob immer größer wurde und Vexx genau in Stefans schwächstem Moment da war. Spätestens beim Wechsel in den privaten Server, beim Selfie mit Schülerausweis, beim Treffen ohne Vexx bei „is nur internet, da passiert eh nix“ oder bei „ist nur ein knopf“ aussteigen. Auch Beleidigungen im Netz sind strafbar – ab 14 kann man angezeigt werden. Keine Ausweise, Selfies oder Videos als „Proof“. Nach der Drohung: nicht mitmachen, nichts löschen, Erwachsene einweihen, Polizei (133), Rat auf Draht (147). Auch wer schon etwas gemacht hat, bekommt Hilfe – und die anderen Burschen auch.'
+    help: 'Hilfreich wäre gewesen: stutzig werden, als das Lob immer größer wurde und Vexx genau in Stefans schwächstem Moment da war. Spätestens beim Wechsel in den privaten Server, beim Selfie mit Schülerausweis, beim Treffen ohne Vexx bei „is nur internet, da passiert eh nix“ oder bei „is mir grad abgefallen“ aussteigen. Auch Beleidigungen im Netz sind strafbar – ab 14 kann man angezeigt werden. Keine Ausweise, Selfies oder Videos als „Proof“. Nach der Drohung: nicht mitmachen, nichts löschen, Erwachsene einweihen, Polizei (133), Rat auf Draht (147). Auch wer schon etwas gemacht hat, bekommt Hilfe – und die anderen Burschen auch.'
   },
 
   /* ------------------------------------------------------------------ */
