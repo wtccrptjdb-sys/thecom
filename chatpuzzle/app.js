@@ -182,7 +182,6 @@
         el('span', { class: 'w-info' }, 'Ab hier schreiben sie auf ' + (PLATTFORM[nach] || nach)));
     }
     if (m.t === 'sys') return el('div', { class: 'sys' }, m.text);
-    if (m.t === 'noti') return notiNode(m, 'noti-feed');
     const isC = m.t === 'c';
     const th = themeAt(chat, i);
     if (m.kommentar) return el('div', { class: 'm ' + m.t + ' kommentar', 'data-i': i },
@@ -287,12 +286,15 @@
     let alleSofort = false;
     const zeige = (m, k) => {
       if (m.wechsel) setPlattform(phone, chat, m.wechsel);
-      if (m.t === 'noti' && !alleSofort) {
+      if (m.t === 'noti') {   // andere App: nur als Vorschau oben am Bildschirm, nie im Chatverlauf
+        if (alleSofort) return;
         screen.querySelectorAll('.noti-banner').forEach(n => n.remove());
         const ban = notiNode(m, 'noti-banner');
         screen.appendChild(ban);
+        if (m.time) uhr.textContent = m.time;
         setTimeout(() => ban.classList.add('weg'), 2300);
         setTimeout(() => ban.remove(), 2800);
+        return;
       }
       seg(feed, chat, k).appendChild(msgNode(chat, m, k)); if (m.time) uhr.textContent = m.time; feed.scrollTop = feed.scrollHeight;
     };
@@ -347,6 +349,7 @@
     const { phone, feed } = phoneShell(chat, 'analyse');
 
     chat.messages.forEach((m, i) => {
+      if (m.t === 'noti') return;   // Benachrichtigungen gehören nicht in den Chatverlauf
       const box = seg(feed, chat, i);
       // Phasen-Startlinie (eigene Markierung)
       if (m.t === 'c') {
@@ -559,6 +562,7 @@
     const { phone, feed } = phoneShell(chat);
 
     chat.messages.forEach((m, i) => {
+      if (m.t === 'noti') return;   // Benachrichtigungen gehören nicht in den Chatverlauf
       const box = seg(feed, chat, i);
       if (m.t === 'c' && chat.harmful) {
         for (const p of [2, 3, 4, 5]) {
