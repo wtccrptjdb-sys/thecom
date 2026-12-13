@@ -15,7 +15,7 @@
 <text x="12" y="20" font-size="12" font-weight="700" fill="#fff" letter-spacing="1">SCHÜLERAUSWEIS</text>
 <rect x="12" y="42" width="60" height="78" rx="4" fill="#dfe6ee"/>
 <circle cx="42" cy="72" r="16" fill="#e7b896"/><path d="M26 66 Q30 50 42 50 Q56 50 58 66 Q50 58 42 58 Q32 58 26 66Z" fill="#3a2a20"/><path d="M18 120 Q20 96 42 94 Q64 96 66 120Z" fill="#4F9EA0"/>
-<text x="84" y="54" font-size="9" fill="#777">Name</text><text x="84" y="68" font-size="13" font-weight="700" fill="#111">Jonas M.</text>
+<text x="84" y="54" font-size="9" fill="#777">Name</text><text x="84" y="68" font-size="13" font-weight="700" fill="#111">Stefan M.</text>
 <text x="84" y="86" font-size="9" fill="#777">Schule</text><text x="84" y="99" font-size="11" fill="#111">Musterschule Linz</text>
 <text x="84" y="116" font-size="9" fill="#777">Klasse 5B · 2025/26</text>
 </g>
