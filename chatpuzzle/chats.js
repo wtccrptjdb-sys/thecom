@@ -152,6 +152,15 @@ const CHATS = [
         kipp: { reason: 'Geheimhaltung', why: 'Die erste ausdrückliche Bitte, den Kontakt geheim zu halten – getarnt als Hilfe gegen die „nervige“ Mutter.' } },
       { t: 'v', time: '14:06', text: 'ja eh. sie würd das eh nicht verstehen' },
       { t: 'c', time: '14:06', text: 'genau. das ist unser ding 🤝', phase: 3 },
+      { t: 'date', text: 'Mo, 17. März' },
+      { t: 'c', time: '16:52', text: 'warte… warst du heute in der 1er beim taubenmarkt?? so um halb 2? 😳', phase: 3,
+        note: 'Er weiß genau, wie Patrizia aussieht: aus ihrem TikTok-Video, vom Snapchat-Profilbild, vom WhatsApp-Profilbild und ihrem WhatsApp-Status. Sie dagegen hat ihn nie wirklich gesehen – nur Snaps, die er ausgewählt hat.' },
+      { t: 'v', time: '16:55', text: 'ja?? wieso 😂' },
+      { t: 'c', time: '16:56', text: 'ich glaub ich hab dich gesehen! hab dich von deinen videos und bildern erkannt. hab mich aber nicht getraut dich anzusprechen 🙈', phase: 3,
+        kipp: { reason: 'Grenzüberschreitung', why: 'Der Kontakt rückt ins echte Leben: Er war angeblich ganz in ihrer Nähe und kennt jetzt ihre Strecke und Uhrzeit. Weil er sich „nicht getraut“ hat, wirkt er schüchtern und harmlos – und Patrizia schlägt das Treffen am Ende selbst vor. Ob er wirklich dort war und wer er wirklich ist, kann sie nicht wissen.' } },
+      { t: 'v', time: '16:58', text: 'neinnn wieso nicht 😭 sprich mich nächstes mal einfach an!! würd echt gern mal mit dir quatschen' },
+      { t: 'c', time: '16:58', text: 'ok deal 😊 nächstes mal trau ich mich', phase: 3,
+        note: 'Jetzt ist es Patrizia, die ihn zu einem Treffen einlädt. Genau so soll es sich anfühlen: als wäre es ihre eigene Idee.' },
       { t: 'date', text: 'Di, 18. März' },
       { t: 'noti', app: 'WhatsApp', farbe: '#25d366', title: 'Jay', time: '19:04', text: 'hey 🙂 wie wars heute?' },
       { t: 'noti', app: 'WhatsApp', farbe: '#25d366', title: 'Jay', time: '19:41', text: 'bist du da?' },
@@ -199,8 +208,8 @@ const CHATS = [
         kipp: { reason: 'Drohung', why: 'Er nutzt Infos, die Patrizia ihm nebenbei selbst erzählt hat oder die öffentlich zu finden sind (Verein, Trainingszeiten), um Patrizia auch im echten Leben Angst zu machen. → Genau darum geht es im IT-Sicherheitscheck.' } },
       { t: 'v', time: '19:40', text: 'bitte nicht' }
     ],
-    summary: 'Patrizia wird über Wochen mit Aufmerksamkeit, Verständnis und Komplimenten an jay.k gebunden. Er erzählt scheinbar viel aus seinem eigenen Leben (Training, Mama, Schwester, Hund) – und bekommt dafür ganz nebenbei alles, was er braucht: Trainingszeiten, Handynummer, wann die Mutter Nachtdienst hat und ob sie mitliest. Antwortet Patrizia nicht, meldet er sich auf mehreren Apps. Ihre beste Freundin und ihre Mutter werden schlechtgemacht, der Kontakt soll geheim bleiben. Erst kommt ein harmloses Foto, dann ein intimes – und dann die Erpressung (Sextortion).',
-    help: 'Hilfreich wäre gewesen: merken, dass jede seiner Geschichten genau zu Patrizia passt und am Ende eine Info über sie bringt. Stutzig werden beim Plattformwechsel, bei der Frage nach der Handynummer oder spätestens bei den Fragen über die Mama („liest sie mit?“, „sag ihr nichts“) stutzig werden. Nach der Drohung: nicht zahlen, keine Bilder mehr schicken, Chat nicht löschen, Mutter oder Vertrauensperson einweihen, Polizei (133), Rat auf Draht (147).'
+    summary: 'Patrizia wird über Wochen mit Aufmerksamkeit, Verständnis und Komplimenten an jay.k gebunden. Er erzählt scheinbar viel aus seinem eigenen Leben (Training, Mama, Schwester, Hund) – und bekommt dafür ganz nebenbei alles, was er braucht: Trainingszeiten, Handynummer, wann die Mutter Nachtdienst hat und ob sie mitliest. Er behauptet, sie in der Straßenbahn erkannt zu haben – und Patrizia lädt ihn selbst ein, sie beim nächsten Mal anzusprechen. Antwortet sie nicht, meldet er sich auf mehreren Apps. Ihre beste Freundin und ihre Mutter werden schlechtgemacht, der Kontakt soll geheim bleiben. Erst kommt ein harmloses Foto, dann ein intimes – und dann die Erpressung (Sextortion).',
+    help: 'Hilfreich wäre gewesen: merken, dass jede seiner Geschichten genau zu Patrizia passt und am Ende eine Info über sie bringt. Stutzig werden beim Plattformwechsel, bei der Frage nach der Handynummer, als er sie in der Straßenbahn „erkannt“ hat oder spätestens bei den Fragen über die Mama („liest sie mit?“, „sag ihr nichts“) stutzig werden. Nach der Drohung: nicht zahlen, keine Bilder mehr schicken, Chat nicht löschen, Mutter oder Vertrauensperson einweihen, Polizei (133), Rat auf Draht (147).'
   },
 
   /* ------------------------------------------------------------------ */
