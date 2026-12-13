@@ -521,3 +521,12 @@ select.reason { font: inherit; padding: 8px 10px; border-radius: 10px; border: 2
 .iphone.geraet-neu { animation: geraetNeu .5s ease-out; }
 @keyframes geraetNeu { from { opacity: 0; transform: translateY(20px) scale(.96); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .iphone.geraet-neu { animation: none; } }
+
+/* ---------- Reaktionen (Snapchat) ---------- */
+.m .reakt {
+  margin: -8px 10px 2px; position: relative; z-index: 1;
+  font-size: 15px; line-height: 1; padding: 3px 6px; border-radius: 999px;
+  background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.18);
+}
+.m.c .reakt { align-self: flex-end; margin-right: auto; margin-left: 14px; }
+.m.v .reakt { align-self: flex-end; margin-right: 14px; }
