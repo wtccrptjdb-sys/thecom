@@ -236,7 +236,7 @@
           el('span', { class: 'k-meta' }, 'Antworten')),
         el('span', { class: 'k-herz', 'aria-hidden': 'true' }, '♡')));
     const who = isO ? m.von : isC ? chat.contact : (th === 'snap' ? 'Ich' : chat.nick || chat.person.split(',')[0].toLowerCase());
-    const showWho = th === 'snap' || th === 'discord' || th === 'game';
+    const showWho = th === 'snap' || th === 'discord' || th === 'game' || (th === 'telegram' && (isO || m.gruppe));
     const bubble = el('div', { class: 'b' },
       m.img ? el('span', { class: 'foto' + (/Video/.test(m.media || '') ? ' video' : '') },
         el('img', { src: m.img, alt: (m.media || 'Bild').replace(/^\S+\s/, ''), loading: 'lazy' })) :
@@ -460,8 +460,8 @@
 
   function steckbriefCard() {
     const chat = S.chat;
-    const card = el('div', { class: 'card steckbrief' }, kopf('var(--lachs)', '2', 'Steckbrief: Was weiß ' + chat.contact + ' über dich?'));
-    card.append(el('p', { class: 'small' }, 'Woher hat er das? Tippe auf „💬 im Chat“ und dann auf die Nachricht, aus der er es erfahren hat. Steht es nirgends im Chat, wähle eine Quelle von außerhalb.'));
+    const card = el('div', { class: 'card steckbrief' }, kopf('var(--lachs)', '2', (chat.sbText && chat.sbText.titel) || 'Steckbrief: Was weiß ' + chat.contact + ' über dich?'));
+    card.append(el('p', { class: 'small' }, (chat.sbText && chat.sbText.intro) || 'Woher hat er das? Tippe auf „💬 im Chat“ und dann auf die Nachricht, aus der er es erfahren hat. Steht es nirgends im Chat, wähle eine Quelle von außerhalb.'));
     chat.steckbrief.forEach((f, k) => {
       const w = S.sb[k], aktiv = S.sbAktiv === k;
       const stand = w ? (w.extern ? '🌐 ' + w.extern : '💬 „' + kurz(chat.messages[w.i]) + '“') : el('span', { class: 'muted' }, 'noch offen');
@@ -834,7 +834,7 @@
       el('div', { class: 'box' }, el('div', { class: 'v' }, kOk + '/' + kIdx.length), el('div', { class: 'l' }, 'Kipppunkte richtig zugeordnet')),
       el('div', { class: 'box' }, el('div', { class: 'v' }, sOk + '/' + chat.steckbrief.length), el('div', { class: 'l' }, 'Quellen im Steckbrief richtig'))));
     card.append(el('p', { class: 'muted small', style: 'margin-top:6px' }, 'Die Erklärungen zu den Karten findest du im Chat bei den Nummern.'));
-    card.append(el('h4', { style: 'margin:14px 0 6px' }, '📋 Steckbrief – woher er es weiß'));
+    card.append(el('h4', { style: 'margin:14px 0 6px' }, (chat.sbText && chat.sbText.ergebnis) || '📋 Steckbrief – woher er es weiß'));
     chat.steckbrief.forEach((f, k) => {
       const w = S.sb[k], ok = sbRichtig(chat, f, w);
       card.append(el('div', { class: 'sb-ergebnis ' + (ok ? 'ok' : 'falsch') },
@@ -842,7 +842,8 @@
         el('div', { class: 'small' }, el('b', {}, 'Quelle: '), sbQuelleText(chat, f)),
         el('div', { class: 'small muted' }, f.wie)));
     });
-    card.append(el('p', { class: 'small', style: 'margin-top:10px' }, el('strong', {}, '„Hast du mir doch alles selbst erzählt.“'), ' – fast alles davon kam nebenbei, in Gesprächen, die sich nach Freundschaft angefühlt haben.'));
+    const sl = (chat.sbText && chat.sbText.schluss) || ['„Hast du mir doch alles selbst erzählt.“', ' – fast alles davon kam nebenbei, in Gesprächen, die sich nach Freundschaft angefühlt haben.'];
+    card.append(el('p', { class: 'small', style: 'margin-top:10px' }, el('strong', {}, sl[0]), sl[1]));
     return card;
   }
 

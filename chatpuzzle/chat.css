@@ -587,3 +587,7 @@ select.reason { font: inherit; padding: 8px 10px; border-radius: 10px; border: 2
 .sb-ergebnis.falsch { border-left-color: #e8590c; }
 /* in der Analyse bleibt das Handy beim Scrollen sichtbar (für „im Chat tippen“) */
 @media (min-width: 900px) { .puzzle > .phone { position: sticky; top: 76px; align-self: start; } }
+/* Telegram-Gruppe: Namen über den Blasen */
+.phone.telegram .m .who, .seg-telegram .m .who { font-size: .76em; font-weight: 700; margin: 6px 8px 1px; color: #e17076; }
+.phone.telegram .m.o .who, .seg-telegram .m.o .who { color: #3a8bd6; }
+.phone.telegram .m:has(> .who) { flex-direction: column; align-items: flex-start; }
