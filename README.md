@@ -9,7 +9,7 @@ Alles läuft als statische Webseite im Browser – **ohne Server, ohne Datenbank
 | Bereich | Pfad | Beschreibung |
 |---|---|---|
 | Startseite | `index.html` | Einstieg mit Links zu allen Bereichen |
-| Chat-Puzzle | `chatpuzzle/` | 4 erfundene, realistisch wirkende Chats (3 Manipulationen, 1 unbedenklicher Kontrollfall). Phasen erkennen, Kipppunkte markieren, Auswertung mit Erklärungen |
+| Chat-Puzzle | `chatpuzzle/` | 3 erfundene, realistisch wirkende Chats mit verschiedenen Manipulationen. Phasen erkennen, Kipppunkte markieren, Auswertung mit Erklärungen |
 | IT-Sicherheitscheck | `it-check/` | Gegenseitige Recherche → Perspektivenwechsel → Konten absichern → Notfallkarte. Mit Übungsprofil für alle, die nicht mitmachen |
 | Regelkarte | `it-check/regelkarte.html` | A4-Druckvorlage mit Unterschrift |
 | Hilfe | `hilfe/` | Hilfsangebote in Österreich, Verhalten bei Erpressung |
@@ -20,7 +20,7 @@ Alles läuft als statische Webseite im Browser – **ohne Server, ohne Datenbank
 ## Nützliche Links
 
 - Lösungsansicht Chat-Puzzle: `chatpuzzle/?loesung`
-- Chat direkt zuteilen: `chatpuzzle/?chat=a` · `b` · `c` · `d` (d = unbedenklicher Kontrollfall)
+- Chat direkt zuteilen: `chatpuzzle/?chat=a` · `b` · `c`
 
 ## Veröffentlichen mit GitHub Pages
 

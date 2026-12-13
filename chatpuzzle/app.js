@@ -84,7 +84,7 @@
                 el('li', {}, el('strong', {}, 'Phasen: '), 'Wenn es eine Manipulation ist, markiere, wo jede der fünf Phasen beginnt.'),
                 el('li', {}, el('strong', {}, 'Kipppunkte: '), 'Markiere die Nachrichten, bei denen man hätte stutzig werden und aussteigen können.')
               ),
-              el('p', { class: 'muted small', style: 'margin:0' }, '⚠️ Nicht jeder Chat ist gefährlich. Alle Personen und Chats sind frei erfunden.')
+              el('p', { class: 'muted small', style: 'margin:0' }, 'Alle Personen und Chats sind frei erfunden.')
             )
       ),
       el('div', { class: 'choose' },
@@ -94,8 +94,7 @@
             el('div', { class: 'who' }, 'Du bist ' + c.person),
             el('div', { class: 'muted small' }, 'Chat mit ' + c.contact))
         ))
-      ),
-      TEACHER ? null : el('p', {}, el('button', { class: 'btn secondary', onclick: () => start(CHATS[Math.floor(Math.random() * CHATS.length)].id) }, '🎲 Zufälligen Chat bekommen'))
+      )
     );
   }
 
