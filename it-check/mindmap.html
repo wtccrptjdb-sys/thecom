@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Der gläserne Mensch – theCOM</title>
+  <link rel="stylesheet" href="../assets/style.css">
+  <style>
+    /* Präsentation für den Beamer: feste Bühne 1600×900, wird auf das Fenster skaliert */
+    html, body { height: 100%; }
+    body { margin: 0; overflow: hidden; background: #10151c; font-family: var(--font); }
+    #rahmen { position: fixed; inset: 0; display: grid; place-items: center; }
+    #buehne {
+      position: relative; width: 1600px; height: 900px; transform-origin: center center; overflow: hidden;
+      background: radial-gradient(circle at 30% 50%, #f4fbfb 0%, #e3f1f1 55%, #d6e8ea 100%);
+      color: var(--tinte);
+    }
+    /* Kopfzeile */
+    .kopf { position: absolute; left: 28px; top: 20px; display: flex; align-items: center; gap: 14px; z-index: 5; }
+    .kopf .logo { font-weight: 900; font-size: 26px; letter-spacing: -.02em; }
+    .kopf .logo b { color: var(--rot); }
+    .kopf .titel { font-weight: 800; font-size: 26px; padding: 4px 14px; background: var(--gelb); border: var(--rand); border-radius: 999px; box-shadow: var(--schatten-klein); }
+    .fiktiv { position: absolute; left: 30px; top: 70px; font-size: 15px; color: var(--grau); z-index: 5; }
+
+    /* Mindmap */
+    svg#linien { position: absolute; left: 0; top: 0; width: 1000px; height: 900px; overflow: visible; }
+    svg#linien path { fill: none; stroke-width: 4; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0;
+      transition: stroke-dashoffset .9s ease, opacity .3s; transition-delay: var(--d, 0s); }
+    svg#linien path.an { stroke-dashoffset: 0; opacity: .9; }
+    svg#linien path.hub { stroke: var(--tinte); stroke-width: 5; }
+    .glas svg#linien path.an { filter: drop-shadow(0 0 6px rgba(255,255,255,.9)); }
+
+    .zentrum {
+      position: absolute; left: 500px; top: 448px; width: 160px; height: 160px; transform: translate(-50%, -50%);
+      border-radius: 50%; border: 4px solid var(--tinte); background: #fff; box-shadow: 6px 6px 0 var(--tinte);
+      display: grid; place-items: center; text-align: center; z-index: 3; transition: all .9s ease;
+    }
+    .zentrum .figur { width: 84px; height: 84px; display: block; margin: 0 auto -4px; }
+    .zentrum .figur path, .zentrum .figur circle { fill: #c9d6db; transition: fill .9s, opacity .9s; }
+    .zentrum strong { display: block; font-size: 22px; line-height: 1.1; }
+    .zentrum small { font-size: 15px; color: var(--grau); }
+    .glas .zentrum {
+      width: 190px; height: 190px; background: rgba(255,255,255,.35); border-color: rgba(21,21,21,.35);
+      box-shadow: 0 0 0 10px rgba(255,255,255,.35), 0 0 60px 10px rgba(127,149,194,.55); backdrop-filter: blur(2px);
+    }
+    .glas .zentrum .figur { width: 100px; height: 100px; }
+    .glas .zentrum .figur path, .glas .zentrum .figur circle { fill: rgba(127,149,194,.35); stroke: rgba(21,21,21,.55); stroke-width: 1.5; }
+    .glaslabel { position: absolute; left: 500px; top: 600px; transform: translate(-50%, 0) scale(.6); opacity: 0; z-index: 4;
+      font-weight: 900; font-size: 24px; background: var(--tinte); color: #fff; padding: 6px 16px; border-radius: 999px; transition: all .6s .5s; white-space: nowrap; }
+    .glas .glaslabel { opacity: 1; transform: translate(-50%, 0) scale(1); }
+
+    .hubk {
+      position: absolute; transform: translate(-50%, -50%) scale(.2); opacity: 0; z-index: 2;
+      display: flex; flex-direction: column; align-items: center; gap: 4px; transition: transform .5s cubic-bezier(.2,.9,.25,1.3), opacity .4s;
+      transition-delay: var(--d, 0s);
+    }
+    .hubk.an { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+    .hubk .kreis { width: 74px; height: 74px; border-radius: 50%; border: 3px solid var(--tinte); background: var(--hf); display: grid; place-items: center; font-size: 34px; box-shadow: var(--schatten-klein); }
+    .hubk span { font-weight: 800; font-size: 16px; background: #fff; border: 2px solid var(--tinte); border-radius: 999px; padding: 1px 10px; white-space: nowrap; }
+
+    .blatt {
+      position: absolute; width: 178px; transform: translate(calc(-50% + var(--fx, 0px)), calc(-50% + var(--fy, 0px))) scale(.3); opacity: 0;
+      background: #fff; border: 3px solid var(--tinte); border-left: 10px solid var(--mf); border-radius: 12px; padding: 6px 9px 7px;
+      box-shadow: var(--schatten-klein); z-index: 4; font-size: 16px; line-height: 1.18; font-weight: 700;
+      transition: transform .9s cubic-bezier(.2,.85,.25,1.05), opacity .5s, background .4s; transition-delay: var(--d, 0s);
+    }
+    .blatt.an { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+    .blatt .quelle { display: block; font-size: 12px; font-weight: 700; color: var(--grau); margin-top: 3px; }
+    .blatt .quelle i { font-style: normal; color: var(--mf); filter: brightness(.75); }
+    .blatt .zu { display: none; font-size: 12.5px; font-weight: 700; color: var(--ok); margin-top: 4px; }
+    .schutz .blatt.an { background: #eef8f1; border-color: #9cc9a9; border-left-color: var(--gruen); color: #6f8a77; box-shadow: none; }
+    .schutz .blatt.an .zu { display: block; }
+    .schutz .blatt.an .quelle { display: none; }
+    .schutz .blatt.an::after { content: '✓'; position: absolute; right: -12px; top: -12px; width: 26px; height: 26px; border-radius: 50%;
+      background: var(--gruen); color: #fff; display: grid; place-items: center; font-weight: 900; border: 2px solid var(--tinte); }
+    .blatt.bleibt { }
+    .schutz .blatt.bleibt.an { background: #fff3f5; border-left-color: var(--rot); color: var(--tinte); }
+    .schutz .blatt.bleibt.an::after { content: '!'; background: var(--rot); }
+
+    /* Statistik */
+    .stats { display: flex; gap: 10px; margin-top: auto; justify-content: center; animation: rein .6s ease both; animation-delay: var(--d, 0s); }
+    .stats div { flex: 1; background: var(--tinte); color: #fff; border-radius: 14px; padding: 6px 14px; text-align: center; }
+    .stats b { display: block; font-size: 28px; line-height: 1; color: var(--gelb); }
+    .stats span { font-size: 13px; }
+
+    /* Rechte Seite: was Sarah sieht / was sie nicht sieht */
+    .panel {
+      position: absolute; left: 1030px; top: 26px; width: 545px; height: 760px; border: var(--rand); border-radius: 26px;
+      box-shadow: 8px 8px 0 var(--tinte); background: #fff; overflow: hidden; display: flex; flex-direction: column; z-index: 6;
+    }
+    .panel .pk { padding: 14px 20px; border-bottom: var(--rand); display: flex; align-items: center; gap: 12px; background: var(--pk, var(--gelb)); }
+    .panel .pk .pi { width: 46px; height: 46px; border-radius: 50%; background: #fff; border: 3px solid var(--tinte); display: grid; place-items: center; font-size: 24px; flex: none; }
+    .panel .pk strong { font-size: 21px; display: block; line-height: 1.15; }
+    .panel .pk small { font-size: 14px; }
+    .panel .inhalt { flex: 1; padding: 14px 18px; overflow: hidden; display: flex; flex-direction: column; gap: 8px; }
+    .panel.dunkel { background: #1e1f24; color: #e9e9ee; }
+    .panel.dunkel .pk { background: #111216; color: #fff; border-bottom-color: #000; }
+    .panel.dunkel .pk .pi { background: #2b2d33; border-color: #000; }
+
+    .bubble { max-width: 82%; padding: 8px 12px; border-radius: 16px; font-size: 17px; line-height: 1.3; animation: rein .5s ease both; animation-delay: var(--d, 0s); }
+    .bubble.ich { align-self: flex-end; background: #ffe0e6; border-right: 4px solid var(--rot); }
+    .bubble.er { align-self: flex-start; background: #e6f1fc; border-left: 4px solid #2e9bf0; }
+    .bubble .wer { display: block; font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; margin-bottom: 2px; color: #2e9bf0; }
+    .bubble.ich .wer { color: var(--rot); text-align: right; }
+    .bubble.drohung { background: #fff0f0; border: 3px solid var(--rot); border-left-width: 8px; font-weight: 700; }
+    @keyframes rein { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+
+    .netz { position: relative; height: 200px; flex: none; margin-bottom: 4px; }
+    .netz svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .netz svg line { stroke: #6b6f7a; stroke-width: 3; stroke-dasharray: 6 6; animation: fliessen 1.2s linear infinite; }
+    @keyframes fliessen { to { stroke-dashoffset: -24; } }
+    .mitglied { position: absolute; width: 110px; margin: -42px 0 0 -55px; text-align: center; animation: rein .5s ease both; animation-delay: var(--d, 0s); }
+    .mitglied .av { width: 58px; height: 58px; border-radius: 50%; background: var(--mf); border: 3px solid #000; display: grid; place-items: center; font-size: 26px; margin: 0 auto 3px; }
+    .mitglied b { font-size: 14px; background: #000; color: #fff; padding: 1px 8px; border-radius: 999px; }
+    .gruppe { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); text-align: center; }
+    .gruppe .av { width: 70px; height: 70px; border-radius: 18px; background: #36383f; border: 3px solid #000; display: grid; place-items: center; font-size: 30px; margin: 0 auto 3px; }
+    .gruppe b { font-size: 13px; color: #bbb; }
+    .gmsg { display: flex; gap: 10px; align-items: flex-start; animation: rein .5s ease both; animation-delay: var(--d, 0s); }
+    .gmsg .av { width: 34px; height: 34px; border-radius: 50%; background: var(--mf); border: 2px solid #000; display: grid; place-items: center; font-size: 16px; flex: none; }
+    .gmsg b { color: var(--mf); font-size: 14px; display: block; }
+    .gmsg p { margin: 0; font-size: 16px; line-height: 1.3; }
+    .gmsg.neu p { background: rgba(255,255,255,.07); border-radius: 8px; padding: 2px 6px; margin-left: -6px; }
+
+    .akte { display: flex; align-items: center; gap: 12px; background: #2b2d33; border: 2px dashed #888; border-radius: 14px; padding: 10px 14px; animation: rein .5s ease both; }
+    .akte .doc { font-size: 34px; }
+    .akte b { font-size: 18px; }
+    .zaehler { font-size: 44px; font-weight: 900; color: var(--gelb); line-height: 1; }
+    .flug { position: absolute; font-size: 38px; z-index: 9; left: 1200px; top: 520px; animation: flug 2.2s ease-in forwards; animation-delay: var(--d, 0s); opacity: 0; }
+    @keyframes flug { 0% { opacity: 0; transform: translate(0,0) scale(.6); } 15% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--zx), var(--zy)) scale(1.1) rotate(20deg); } }
+
+    .tipps li { font-size: 17px; margin: 6px 0; }
+    .tipps { margin: 0; padding-left: 22px; }
+
+    /* Untertitel (Sprechtext in Kurzform) */
+    .untertitel {
+      position: absolute; left: 28px; right: 28px; bottom: 18px; height: 64px; display: flex; align-items: center; gap: 16px; z-index: 7;
+      background: #fff; border: var(--rand); border-radius: 18px; box-shadow: var(--schatten-klein); padding: 0 18px;
+    }
+    .untertitel .nr { font-weight: 900; font-size: 20px; background: var(--tinte); color: #fff; border-radius: 10px; padding: 2px 10px; flex: none; }
+    .untertitel p { margin: 0; font-size: 22px; font-weight: 700; flex: 1; line-height: 1.2; }
+    .untertitel button { font: inherit; font-weight: 800; font-size: 17px; border: var(--rand); border-radius: 999px; background: var(--gelb); padding: 6px 16px; cursor: pointer; box-shadow: var(--schatten-klein); flex: none; }
+    .untertitel button.zurueck { background: #fff; }
+    .untertitel button:disabled { opacity: .35; cursor: default; }
+
+    .notizen { position: fixed; left: 12px; right: 12px; bottom: 12px; background: #fffbe6; border: var(--rand); border-radius: 14px; padding: 12px 16px; font-size: 16px; z-index: 50; display: none; max-height: 40vh; overflow: auto; }
+    .notizen.offen { display: block; }
+    .hinweis { position: fixed; right: 12px; top: 10px; color: #9aa3ad; font-size: 13px; z-index: 40; }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: .01s !important; animation-duration: .01s !important; } }
+  </style>
+</head>
+<body>
+  <div class="hinweis">→ / Leertaste: weiter · ← zurück · F: Vollbild · N: Notizen</div>
+  <div id="rahmen">
+    <div id="buehne">
+      <div class="kopf"><span class="logo">the<b>COM</b></span><span class="titel">Der gläserne Mensch</span></div>
+      <div class="fiktiv">Sarah K., 14 – frei erfunden. Alle Daten, Namen und Konten sind ausgedacht.</div>
+      <svg id="linien" viewBox="0 0 1000 900"></svg>
+      <div class="zentrum" id="zentrum">
+        <div>
+          <svg class="figur" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="30" r="20"/><path d="M14 98 C14 66 30 54 50 54 C70 54 86 66 86 98Z"/></svg>
+          <strong>Sarah K.</strong><small>14, Linz</small>
+        </div>
+      </div>
+      <div id="karte"></div>
+      <div class="panel" id="panel"></div>
+      <div class="untertitel">
+        <span class="nr" id="nr">1/9</span>
+        <p id="text"></p>
+        <button class="zurueck" id="zurueck">←</button>
+        <button id="weiter">Weiter →</button>
+      </div>
+    </div>
+  </div>
+  <div class="notizen" id="notizen"></div>
+
+  <script>
+  (function () {
+    /* ---------------- Daten (alles erfunden) ---------------- */
+    var C = { x: 500, y: 448 };
+    var M = {   // die vier Täter-Konten
+      luca:  { name: 'luca_07', icon: '😊', farbe: '#FF8A5B', rolle: 'schreibt mit Sarah' },
+      gh0st: { name: 'gh0st',   icon: '👻', farbe: '#7F95C2', rolle: 'sucht bei Google' },
+      n1ght: { name: 'n1ght',   icon: '🌙', farbe: '#A57C9E', rolle: 'checkt Insta & TikTok' },
+      zer0:  { name: 'zer0',    icon: '🕳️', farbe: '#4F9EA0', rolle: 'checkt Familie & Spiele' }
+    };
+    var HUBS = {
+      gef: { label: 'Gefühle & Sorgen',  icon: '💭', x: 500, y: 262, farbe: '#FF8A5B' },
+      sch: { label: 'Schule & Verein',   icon: '🏫', x: 715, y: 330, farbe: '#FFCC33' },
+      ort: { label: 'Orte & Zeiten',     icon: '📍', x: 715, y: 585, farbe: '#FF4D6D' },
+      fam: { label: 'Familie & Freunde', icon: '👨‍👩‍👦', x: 500, y: 625, farbe: '#55B077' },
+      kon: { label: 'Online-Konten',     icon: '📱', x: 285, y: 585, farbe: '#9AA66E' },
+      ide: { label: 'Wer sie ist',       icon: '🪪', x: 285, y: 330, farbe: '#D4917A' }
+    };
+    // hub, x, y, wer, quelle, text, schritt, wie man es schließen kann (null = lässt sich nicht zurückholen)
+    var BL = [
+      ['gef', 318, 140, 'luca',  'Snapchat-Chat', 'streitet oft mit Mama', 1, null],
+      ['gef', 500, 140, 'luca',  'Snapchat-Chat', 'fühlt sich allein in der Klasse', 1, null],
+      ['gef', 682, 140, 'luca',  'Snapchat-Chat', 'Angst, aus dem Team zu fliegen', 1, null],
+      ['ide', 108, 140, 'gh0st', 'Google', 'Sarah Kranzl', 3, 'Verein: nur Vornamen online'],
+      ['sch', 892, 140, 'gh0st', 'Google', 'Schule am Fluss · 4B', 3, 'Schule bittet um Kürzel'],
+      ['sch', 892, 252, 'gh0st', 'Google', 'Volleyball VC Donaupark', 3, 'Vereinsseite ohne Nachnamen'],
+      ['ide', 108, 364, 'gh0st', 'Google-Bilder (Name)', 'Gesicht: Teamfoto', 3, 'Bildtext ändern lassen'],
+      ['ide', 108, 252, 'n1ght', 'Instagram-Bio', '14 · Geburtstag 14.05.', 4, 'Geburtstag raus aus der Bio'],
+      ['sch', 892, 364, 'n1ght', 'Insta-Story', 'Training Di + Do 17:00', 4, 'keine fixen Zeiten posten'],
+      ['ort', 892, 486, 'n1ght', 'TikTok Room Tour', 'wohnt in Urfahr', 4, 'nicht aus dem Fenster filmen'],
+      ['ort', 892, 598, 'n1ght', 'TikTok GRWM', 'Bus 33 um 7:15', 4, 'keine Routen & Uhrzeiten'],
+      ['ort', 892, 710, 'n1ght', 'Instagram-Standort', 'Freibad Urfahr', 4, 'Standort nie markieren'],
+      ['fam', 318, 752, 'n1ght', 'Instagram-Markierung', 'beste Freundin Lisa Mayr', 4, 'Markieren nur mit Freigabe'],
+      ['kon', 108, 486, 'n1ght', 'Instagram', 'Insta @sarah.kr_2012', 4, 'Profil auf privat'],
+      ['fam', 500, 752, 'zer0',  'Facebook der Mutter', 'Mama Andrea Kranzl', 5, 'Mama verbirgt den Beitrag'],
+      ['fam', 682, 752, 'zer0',  'Facebook der Mutter', 'Bruder Max, 9', 5, 'Fotos von Max nur privat'],
+      ['kon', 108, 598, 'zer0',  'Insta-Bio', 'Snap sarah.kr_2012', 5, 'Snapname raus aus der Bio'],
+      ['kon', 108, 710, 'zer0',  'Roblox', 'Roblox sarahkr_2012', 5, 'überall andere Namen']
+    ];
+
+    var SCHRITTE = [
+      { text: 'Das ist Sarah, 14. Sie hat auf Snapchat einen neuen Kontakt: luca_07. Nett, aufmerksam, versteht sie.',
+        notiz: 'Einstieg: Sarah ist dieselbe erfundene Person wie im Übungsprofil des IT-Checks. Fragen an die Klasse: Was glaubt Sarah – mit wie vielen Menschen schreibt sie?' },
+      { text: 'Im Chat erzählt Sarah Persönliches. Für luca_07 sind das keine Gefühle – sondern Daten.',
+        notiz: 'Der erste Ast entsteht aus dem Chat selbst: Gefühle und Sorgen sind die wertvollsten Daten, weil man mit ihnen Vertrauen, Abhängigkeit und Druck aufbauen kann.' },
+      { text: 'Was Sarah nicht sieht: luca_07 ist nicht allein. Er teilt alles in einer geheimen Gruppe.',
+        notiz: 'Kernbotschaft: Man glaubt, man schreibt mit EINER Person. In Netzwerken wie The Com arbeiten mehrere zusammen, teilen Aufgaben und Informationen.' },
+      { text: 'gh0st googelt nur Sarahs Namen: Nachname, Schule, Klasse, Verein und ein Mannschaftsfoto.',
+        notiz: 'Alles stammt aus öffentlich zugänglichen Seiten (Vereinsergebnisse, Schulwebsite). Das Mannschaftsfoto wurde über den NAMEN gefunden – keine Gesichtssuche. Bezug zur eigenen Recherche der Klasse herstellen: Was habt ihr über eure Partner*innen gefunden?' },
+      { text: 'n1ght durchsucht Instagram und TikTok: Geburtstag, Trainingszeiten, Wohngegend, Schulweg, beste Freundin.',
+        notiz: 'Einzelne harmlose Posts ergeben zusammen ein Bewegungsprofil: Wo ist Sarah wann? Mit wem? Story-Highlights, Room-Tour, GRWM-Videos, Standort-Markierungen.' },
+      { text: 'zer0 findet über Mamas Facebook die Familie – und über den gleichen Benutzernamen weitere Konten.',
+        notiz: 'Auch Eltern posten Daten der Kinder. Gleiche Benutzernamen verbinden Plattformen miteinander (Instagram → Snapchat → Roblox).' },
+      { text: '18 Daten, 4 Personen, 20 Minuten: Sarah ist ein gläserner Mensch – und damit erpressbar.',
+        notiz: 'Jetzt kann luca_07 drohen, ohne dass Sarah ihm je mehr als ein paar Gefühle erzählt hat. Die Drohung im Chat vorlesen. Wichtig: nicht zahlen, nichts mehr schicken, nichts löschen, Erwachsene und Polizei einschalten.' },
+      { text: 'Die Akte wird weitergereicht, verkauft und ergänzt. Wer sie einmal hat, gibt sie nicht mehr her.',
+        notiz: 'Die Mindmap wird nie fertig: Andere Gruppen ergänzen sie. Deshalb ist Vorbeugen so wichtig – und deshalb ist es nie zu spät, Hilfe zu holen.' },
+      { text: 'Fast alles davon kann Sarah selbst schließen. Genau das machen wir jetzt: Konten absichern.',
+        notiz: 'Grüne Äste lassen sich schließen. Rote Äste (was man im Chat erzählt hat) lassen sich nicht zurückholen – deshalb: Bei Unbekannten online nichts Persönliches erzählen. Danach im IT-Check mit „Konten absichern“ weitermachen.' }
+    ];
+
+    /* ---------------- Aufbau ---------------- */
+    var svg = document.getElementById('linien');
+    var karte = document.getElementById('karte');
+    var buehne = document.getElementById('buehne');
+    var NS = 'http://www.w3.org/2000/svg';
+    var PANEL_X = 1300, PANEL_Y = 450;   // Herkunft der fliegenden Daten
+
+    function kurve(x1, y1, x2, y2) {
+      var mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+      return 'M' + x1 + ' ' + y1 + ' Q' + (mx + (y2 - y1) * .12) + ' ' + (my - (x2 - x1) * .12) + ' ' + x2 + ' ' + y2;
+    }
+    function pfad(d, cls, farbe, schritt, verz) {
+      var p = document.createElementNS(NS, 'path');
+      p.setAttribute('d', d); p.setAttribute('pathLength', '1'); p.setAttribute('class', cls);
+      if (farbe) p.style.stroke = farbe;
+      p.style.setProperty('--d', verz + 's'); p.dataset.s = schritt;
+      svg.appendChild(p); return p;
+    }
+
+    // erster Schritt, in dem ein Ast gebraucht wird
+    var hubSchritt = {};
+    BL.forEach(function (b) { hubSchritt[b[0]] = Math.min(hubSchritt[b[0]] || 99, b[6]); });
+
+    Object.keys(HUBS).forEach(function (k) {
+      var h = HUBS[k], s = hubSchritt[k];
+      pfad(kurve(C.x, C.y, h.x, h.y), 'hub', null, s, 0);
+      var d = document.createElement('div');
+      d.className = 'hubk'; d.dataset.s = s;
+      d.style.left = h.x + 'px'; d.style.top = h.y + 'px'; d.style.setProperty('--hf', h.farbe); d.style.setProperty('--d', '.3s');
+      d.innerHTML = '<div class="kreis">' + h.icon + '</div><span>' + h.label + '</span>';
+      karte.appendChild(d);
+    });
+
+    var zaehlerJeSchritt = {};
+    BL.forEach(function (b) {
+      var h = HUBS[b[0]], m = M[b[3]], s = b[6];
+      var n = zaehlerJeSchritt[s] = (zaehlerJeSchritt[s] || 0) + 1;
+      var verz = .5 + (n - 1) * .45;
+      pfad(kurve(h.x, h.y, b[1], b[2]), '', m.farbe, s, verz + .4);
+      var d = document.createElement('div');
+      d.className = 'blatt' + (b[7] ? '' : ' bleibt'); d.dataset.s = s;
+      d.style.left = b[1] + 'px'; d.style.top = b[2] + 'px';
+      d.style.setProperty('--mf', m.farbe); d.style.setProperty('--d', verz + 's');
+      d.style.setProperty('--fx', (PANEL_X - b[1]) + 'px'); d.style.setProperty('--fy', (PANEL_Y - b[2]) + 'px');
+      d.innerHTML = b[5] + '<span class="quelle"><i>' + m.icon + ' ' + m.name + '</i> · ' + b[4] + '</span>' +
+        '<span class="zu">' + (b[7] ? '✓ ' + b[7] : '✗ lässt sich nicht zurückholen') + '</span>';
+      karte.appendChild(d);
+    });
+
+    /* ---------------- rechte Seite ---------------- */
+    var panel = document.getElementById('panel');
+    var SNAP = [
+      ['er', 'hey, du warst doch beim hallen-cup oder? du spielst echt stark 🏐'],
+      ['ich', 'haha danke 😊 wer bist du?'],
+      ['er', 'luca, 15, aus wels. war mit meinem cousin zuschauen'],
+      ['er', 'wie läufts sonst so bei dir?']
+    ];
+    var SNAP2 = [
+      ['ich', 'geht so. mama und ich streiten nur noch'],
+      ['ich', 'und in der klasse redet eh keiner mit mir 🙃'],
+      ['er', 'oh mann. kenn ich. du kannst mir immer schreiben ❤️'],
+      ['ich', 'die trainerin sagt ich flieg vlt aus dem team'],
+      ['er', 'das lass ich nicht zu. wir schaffen das zusammen']
+    ];
+    var GRUPPE = [
+      [2, 'luca', 'neues target 🎯 sarah, 14, linz. vertraut mir schon. sammelt alles was ihr findet'],
+      [3, 'gh0st', 'google: Sarah KRANZL. schule am fluss, 4B. volleyball VC Donaupark. teamfoto hab ich'],
+      [4, 'n1ght', 'insta+tiktok: geb 14.05. training di+do 17:00 halle donaupark. wohnt urfahr. 7:15 bus 33 mit lisa mayr'],
+      [5, 'zer0', 'mama hat fb offen: andrea kranzl, bruder max 9. snap + roblox gleicher name'],
+      [6, 'luca', 'perfekt. jetzt hab ich alles 💣']
+    ];
+    function bubble(art, text, verz, wer) {
+      return '<div class="bubble ' + art + '" style="--d:' + verz + 's"><span class="wer">' + wer + '</span>' + text + '</div>';
+    }
+    function snapPanel(mitTeil2, neu) {
+      var h = '<div class="pk" style="--pk:#FFFC00"><span class="pi">😊</span><div><strong>luca_07</strong><small>Was Sarah sieht · Snapchat</small></div></div><div class="inhalt">';
+      SNAP.forEach(function (m, i) { h += bubble(m[0], m[1], neu ? i * .5 : 0, m[0] === 'ich' ? 'Sarah' : 'luca_07'); });
+      if (mitTeil2) SNAP2.forEach(function (m, i) { h += bubble(m[0], m[1], neu ? i * .6 : 0, m[0] === 'ich' ? 'Sarah' : 'luca_07'); });
+      return h + '</div>';
+    }
+    function netz(neu) {
+      var pos = { luca: [16, 26], gh0st: [84, 26], n1ght: [16, 76], zer0: [84, 76] };
+      var h = '<div class="netz"><svg viewBox="0 0 509 200">';
+      Object.keys(pos).forEach(function (k) { h += '<line x1="254" y1="100" x2="' + (pos[k][0] * 5.09) + '" y2="' + (pos[k][1] * 2) + '"/>'; });
+      h += '</svg><div class="gruppe"><div class="av">🔒</div><b>#sarah-k</b></div>';
+      Object.keys(pos).forEach(function (k, i) {
+        var m = M[k];
+        h += '<div class="mitglied" style="left:' + pos[k][0] + '%;top:' + pos[k][1] + '%;--mf:' + m.farbe + ';--d:' + (neu ? .3 + i * .35 : 0) + 's"><div class="av">' + m.icon + '</div><b>' + m.name + '</b></div>';
+      });
+      return h + '</div>';
+    }
+    function gruppenPanel(bis, neu) {
+      var h = '<div class="pk"><span class="pi">🔒</span><div><strong>#sarah-k · 4 Mitglieder</strong><small>Was Sarah nicht sieht · geheime Gruppe</small></div></div><div class="inhalt">';
+      h += netz(neu && bis === 2);
+      GRUPPE.forEach(function (g) {
+        if (g[0] > bis) return;
+        var m = M[g[1]], ist = g[0] === bis;
+        h += '<div class="gmsg' + (ist ? ' neu' : '') + '" style="--mf:' + m.farbe + ';--d:' + (neu && ist ? (bis === 2 ? 1.8 : .1) : 0) + 's"><span class="av">' + m.icon + '</span><div><b>' + m.name + '</b><p>' + g[2] + '</p></div></div>';
+      });
+      return h + '</div>';
+    }
+    function drohPanel(neu) {
+      var h = '<div class="pk" style="--pk:#FFFC00"><span class="pi">😊</span><div><strong>luca_07</strong><small>Was Sarah jetzt bekommt · Snapchat</small></div></div><div class="inhalt">';
+      h += bubble('ich', 'ich will nicht mehr schreiben. lass mich bitte in ruhe', neu ? .2 : 0, 'Sarah');
+      h += '<div class="bubble er drohung" style="--d:' + (neu ? 1.4 : 0) + 's"><span class="wer">luca_07</span>du bist dienstag um 17:00 in der halle donaupark. morgen um 7:15 im 33er. und grüß max von mir 🙂</div>';
+      h += '<div class="bubble er drohung" style="--d:' + (neu ? 3 : 0) + 's"><span class="wer">luca_07</span>du machst ab jetzt was ich sag. sonst kriegt deine mama andrea ein paar nachrichten. und deine ganze klasse.</div>';
+      h += '<div class="stats" style="--d:' + (neu ? 4.4 : 0) + 's"><div><b>18</b><span>Daten</span></div><div><b>4</b><span>Personen</span></div><div><b>6</b><span>Plattformen</span></div><div><b>≈ 20</b><span>Minuten</span></div></div>';
+      return h + '</div>';
+    }
+    function aktePanel(neu) {
+      var h = '<div class="pk"><span class="pi">📤</span><div><strong>Weitergereicht</strong><small>Was mit Sarahs Daten passiert</small></div></div><div class="inhalt">';
+      h += '<div class="akte"><span class="doc">📁</span><div><b>akte_sarah_k</b><br><small>18 Einträge · Fotos · Chats</small></div></div>';
+      var ziele = [['🔒 #vault', 'anderer Server'], ['🖤 n1ght-crew', 'Telegram-Gruppe'], ['💀 rank-up', 'Discord-Server'], ['🛒 „Angebot“', 'gegen Geld']];
+      ziele.forEach(function (z, i) {
+        h += '<div class="gmsg" style="--mf:#555;--d:' + (neu ? .6 + i * .6 : 0) + 's"><span class="av">↗</span><div><b style="color:#ddd">' + z[0] + '</b><p>' + z[1] + ' · Akte weitergeleitet</p></div></div>';
+      });
+      h += '<div style="margin-top:auto;text-align:center"><div class="zaehler" id="zaehler">1</div><small>Menschen haben Sarahs Akte</small></div>';
+      return h + '</div>';
+    }
+    function schutzPanel() {
+      return '<div class="pk" style="--pk:var(--gruen)"><span class="pi">🛡️</span><div><strong>Was Sarah tun kann</strong><small>Jetzt: Konten absichern</small></div></div><div class="inhalt">' +
+        '<ul class="tipps">' +
+        '<li><b>Profile auf privat</b> – Instagram, TikTok, Facebook</li>' +
+        '<li><b>Bio ausmisten:</b> keine Schule, kein Geburtstag, kein Snapname</li>' +
+        '<li><b>Keine Zeiten & Orte</b> – Training, Schulweg, Standort</li>' +
+        '<li><b>Überall andere Benutzernamen</b></li>' +
+        '<li><b>Familie & Verein bitten</b>, Namen und Fotos zu verbergen</li>' +
+        '<li><b>Unbekannten nichts Persönliches erzählen</b> – das lässt sich nie zurückholen</li>' +
+        '</ul>' +
+        '<div class="bubble ich" style="align-self:stretch;max-width:none;margin-top:auto;border:3px solid var(--tinte);background:#eef8f1"><span class="wer" style="color:var(--ok);text-align:left">Wenn es schon passiert ist</span>Nicht zahlen · nichts mehr schicken · nichts löschen · Erwachsenen erzählen · Polizei 133 · Rat auf Draht 147</div>' +
+        '</div>';
+    }
+    function zeigePanel(s, neu) {
+      panel.className = 'panel' + (s >= 2 && s <= 5 || s === 7 ? ' dunkel' : '');
+      if (s <= 1) panel.innerHTML = snapPanel(s === 1, neu);
+      else if (s <= 5) panel.innerHTML = gruppenPanel(s, neu);
+      else if (s === 6) panel.innerHTML = drohPanel(neu);
+      else if (s === 7) { panel.innerHTML = aktePanel(neu); zaehlen(neu); }
+      else panel.innerHTML = schutzPanel();
+    }
+    var zaehlTimer = null;
+    function zaehlen(neu) {
+      clearInterval(zaehlTimer);
+      var ziel = [1, 4, 9, 23, 57, 138, 'unzählig'], i = neu ? 0 : ziel.length - 1;
+      var z = document.getElementById('zaehler');
+      z.textContent = ziel[i];
+      if (!neu) return;
+      zaehlTimer = setInterval(function () { i++; if (i >= ziel.length) { clearInterval(zaehlTimer); return; } z.textContent = ziel[i]; }, 650);
+      // fliegende Akten
+      [[-420, -520], [520, -300], [520, 380], [-300, 420]].forEach(function (z, k) {
+        var f = document.createElement('div'); f.className = 'flug'; f.textContent = '📁';
+        f.style.setProperty('--zx', z[0] + 'px'); f.style.setProperty('--zy', z[1] + 'px'); f.style.setProperty('--d', (.6 + k * .6) + 's');
+        buehne.appendChild(f); setTimeout(function () { f.remove(); }, 4000 + k * 600);
+      });
+    }
+
+    /* ---------------- Steuerung ---------------- */
+    var akt = -1;
+    var nrEl = document.getElementById('nr'), textEl = document.getElementById('text');
+    var btnW = document.getElementById('weiter'), btnZ = document.getElementById('zurueck');
+    var notizen = document.getElementById('notizen');
+    function geh(s) {
+      s = Math.max(0, Math.min(SCHRITTE.length - 1, s));
+      var neu = s > akt;
+      akt = s;
+      document.querySelectorAll('[data-s]').forEach(function (e) {
+        var es = +e.dataset.s;
+        e.classList.toggle('an', es <= s);
+        // Elemente aus früheren Schritten ohne Verzögerung zeigen
+        if (!neu || es < s) e.style.transitionDelay = '0s'; else e.style.transitionDelay = '';
+      });
+      buehne.classList.toggle('glas', s >= 6 && s <= 7);
+      buehne.classList.toggle('schutz', s === 8);
+      zeigePanel(s, neu);
+      nrEl.textContent = (s + 1) + '/' + SCHRITTE.length;
+      textEl.textContent = SCHRITTE[s].text;
+      notizen.innerHTML = '<b>Notiz zu Schritt ' + (s + 1) + ':</b> ' + SCHRITTE[s].notiz;
+      btnZ.disabled = s === 0; btnW.disabled = s === SCHRITTE.length - 1;
+    }
+    btnW.onclick = function () { geh(akt + 1); };
+    btnZ.onclick = function () { geh(akt - 1); };
+    document.addEventListener('keydown', function (e) {
+      if (['ArrowRight', ' ', 'PageDown', 'Enter'].indexOf(e.key) >= 0) { e.preventDefault(); geh(akt + 1); }
+      else if (['ArrowLeft', 'PageUp', 'Backspace'].indexOf(e.key) >= 0) { e.preventDefault(); geh(akt - 1); }
+      else if (e.key === 'f' || e.key === 'F') { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen && document.documentElement.requestFullscreen(); }
+      else if (e.key === 'n' || e.key === 'N') notizen.classList.toggle('offen');
+      else if (e.key === 'Home') geh(0);
+      else if (e.key === 'End') geh(SCHRITTE.length - 1);
+    });
+    function skalieren() {
+      var k = Math.min(window.innerWidth / 1600, window.innerHeight / 900);
+      buehne.style.transform = 'scale(' + k + ')';
+    }
+    window.addEventListener('resize', skalieren); skalieren();
+    var start = parseInt(new URLSearchParams(location.search).get('schritt'), 10);
+    geh(isNaN(start) ? 0 : start - 1);
+  })();
+  </script>
+</body>
+</html>
