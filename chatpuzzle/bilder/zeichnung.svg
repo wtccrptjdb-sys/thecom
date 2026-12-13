@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 400">
+<rect width="300" height="400" fill="#c9b79c"/>
+<g transform="rotate(-3 150 200)">
+<rect x="28" y="28" width="244" height="330" fill="#fbf9f3" stroke="#d8d1c2" stroke-width="2"/>
+<g fill="#888" opacity=".5"><circle cx="44" cy="40" r="3"/><circle cx="44" cy="70" r="3"/><circle cx="44" cy="100" r="3"/></g>
+<!-- Apfel -->
+<path d="M150 125 C110 100 70 130 78 190 C86 250 120 280 150 268 C180 280 214 250 222 190 C230 130 190 100 150 125Z" fill="none" stroke="#3b3b3b" stroke-width="2.5"/>
+<path d="M150 125 Q148 100 160 88" fill="none" stroke="#3b3b3b" stroke-width="3"/>
+<path d="M156 102 Q180 86 198 100 Q178 112 156 102Z" fill="none" stroke="#3b3b3b" stroke-width="2"/>
+<g stroke="#555" stroke-width="1.2" opacity=".8">
+<path d="M180 150 L206 176 M184 170 L214 200 M182 188 L212 218 M176 204 L204 232 M166 220 L192 248 M196 140 L218 162"/>
+<path d="M170 160 L196 186 M172 180 L198 206 M164 196 L188 222 M152 214 L176 240"/>
+</g>
+<ellipse cx="150" cy="282" rx="82" ry="10" fill="#555" opacity=".25"/>
+<path d="M98 150 Q104 136 116 132" stroke="#fff" stroke-width="6" fill="none" opacity=".8"/>
+<text x="210" y="340" font-family="Segoe Script,Comic Sans MS,cursive" font-size="14" fill="#666">noah</text>
+</g>
+<!-- Bleistift -->
+<g transform="translate(150 360) rotate(-28)"><rect x="0" y="-7" width="150" height="14" fill="#FFCC33" stroke="#8a6d10" stroke-width="1.5"/><path d="M0 -7 L-24 0 L0 7Z" fill="#e9c9a0" stroke="#8a6d10" stroke-width="1.5"/><path d="M-16 -2 L-24 0 L-16 2Z" fill="#333"/><rect x="150" y="-7" width="14" height="14" fill="#FF8A5B"/></g>
+</svg>

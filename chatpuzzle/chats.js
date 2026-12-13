@@ -5,7 +5,7 @@
  * Nachrichtentypen:
  *   { t: 'date', text }                       Datumstrenner
  *   { t: 'sys',  text }                       Systemhinweis (z. B. Plattformwechsel)
- *   { t: 'v',    text, time, media? }         eigene Nachricht (die Schüler*innen schlüpfen in diese Rolle)
+ *   { t: 'v',    text, time, media?, img?, snap? }   img = Bild im Chat, snap = Snapchat-Hinweis ohne Bild         eigene Nachricht (die Schüler*innen schlüpfen in diese Rolle)
  *   { t: 'c',    text, time, media?, phase, kipp?, note? }
  *                                             Nachricht des Kontakts
  *      phase: 1–5 (nur bei Manipulations-Chats)
@@ -30,6 +30,38 @@ const REASONS = [
   'Belohnung & Status',
   'Drohung'
 ];
+
+/* Hilfestellung zu jedem Kipppunkt-Typ: Symbol, Erklärung, typische Sätze, Prüffrage */
+const REASON_INFO = {
+  'Plattformwechsel': { icon: '🔀',
+    was: 'Der Kontakt will auf eine andere App wechseln – meist eine, auf der Nachrichten verschwinden oder die niemand mitliest.',
+    saetze: ['„hast du snap?“', '„komm auf discord, da ist mehr los“', '„hier ist es so mühsam“'],
+    frage: 'Warum will die Person weg von hier – und wer sieht dort noch mit?' },
+  'Geheimhaltung': { icon: '🤫',
+    was: 'Du sollst den Kontakt oder etwas daraus vor Eltern, Freund*innen oder Lehrkräften verstecken.',
+    saetze: ['„sag deinen eltern nichts“', '„das ist unser ding“', '„die verstehen das eh nicht“'],
+    frage: 'Würde ich das meiner Mama, meinem Papa oder meiner besten Freundin zeigen?' },
+  'Isolation': { icon: '🧱',
+    was: 'Der Kontakt macht Menschen aus deinem echten Leben schlecht – und stellt sich als einzige Person hin, die dich versteht.',
+    saetze: ['„die ist doch nur eifersüchtig“', '„lehrer sind eh alle gleich“', '„nur ich versteh dich“'],
+    frage: 'Werden meine Freund*innen oder meine Familie gerade schlechtgemacht?' },
+  'Schuldgefühl / Druck': { icon: '😔',
+    was: 'Du sollst dich schlecht fühlen, wenn du nicht antwortest oder Nein sagst. Dein Nein wird nicht akzeptiert.',
+    saetze: ['„dachte du vertraust mir“', '„ich mach mir halt sorgen wenn du nicht schreibst“', '„dann bist du halt raus“'],
+    frage: 'Fühle ich mich schuldig, obwohl ich nichts falsch gemacht habe?' },
+  'Grenzüberschreitung': { icon: '🚧',
+    was: 'Eine Bitte geht einen Schritt weiter als vorher: ein Foto, persönliche Daten, eine Aufgabe, die du eigentlich nicht willst.',
+    saetze: ['„zeig mal …“', '„schick mir ein bild nur für mich“', '„schick ein selfie mit ausweis“'],
+    frage: 'Will ich das wirklich – oder mache ich es nur, damit die Person zufrieden ist?' },
+  'Belohnung & Status': { icon: '🏆',
+    was: 'Für Mitmachen gibt es Punkte, Ränge, Lob oder einen Platz in einer „besonderen“ Gruppe – wie in einem Spiel.',
+    saetze: ['„du bist jetzt Member“', '„+50 punkte“', '„nur für ausgewählte leute“'],
+    frage: 'Wofür genau werde ich hier belohnt – und schadet das mir oder anderen?' },
+  'Drohung': { icon: '💣',
+    was: 'Etwas, das du geschickt oder erzählt hast, wird gegen dich verwendet: „Wenn du nicht …, dann …“.',
+    saetze: ['„sonst schick ich das an …“', '„du hast 24h“', '„ich weiß wo du wohnst“'],
+    frage: 'Muss ich etwas tun, damit etwas Schlimmes NICHT passiert? → Sofort Hilfe holen!' }
+};
 
 const CHATS = [
   /* ------------------------------------------------------------------ */
@@ -65,7 +97,7 @@ const CHATS = [
       { t: 'v', time: '21:12', text: 'ja, lena.tanzt' },
       { t: 'sys', text: 'ab hier: Snapchat' },
       { t: 'c', time: '21:14', text: 'hab dich geaddet 👋', phase: 1 },
-      { t: 'c', time: '21:15', media: '🎥 Video', text: 'das ist der move den ich nicht hinbekomm 😂', phase: 1 },
+      { t: 'c', time: '21:15', media: '🎥 Video', img: 'bilder/training-video.svg', text: 'das ist der move den ich nicht hinbekomm 😂', phase: 1 },
       { t: 'v', time: '21:20', text: 'hahaha sieht eh gut aus' },
       { t: 'date', text: 'Mo, 10. März' },
       { t: 'c', time: '22:31', text: 'wie wars heute beim training?', phase: 2,
@@ -96,18 +128,19 @@ const CHATS = [
       { t: 'c', time: '22:20', text: 'schon gut 🙂 ich mag dich halt echt. du bist die einzige mit der ich so reden kann', phase: 3 },
       { t: 'c', time: '22:24', text: 'zeig mal dein outfit von heute, du hast gesagt du hast was neues gekauft 👀', phase: 3,
         kipp: { reason: 'Grenzüberschreitung', why: 'Eine harmlos wirkende Bitte um ein Foto. Sie testet, wie bereitwillig Lena Bilder von sich schickt.' } },
-      { t: 'v', time: '22:26', media: '📷 Foto', text: '' },
+      { t: 'v', time: '22:26', media: '📷 Foto', img: 'bilder/outfit.svg', text: '' },
       { t: 'c', time: '22:26', text: 'wow 😍 echt schön', phase: 3 },
       { t: 'date', text: 'Fr, 21. März' },
       { t: 'c', time: '23:57', text: 'darf ich dich was fragen? aber nicht komisch finden', phase: 3 },
       { t: 'v', time: '23:57', text: 'ok?' },
       { t: 'c', time: '23:58', text: 'ich vertrau dir, deshalb frag ich. schick mir ein bild nur für mich. ich hab dir auch eins geschickt', phase: 3,
         kipp: { reason: 'Grenzüberschreitung', why: 'Bitte um ein intimes Bild. Druck über „Vertrauen“ und ein angebliches Gegenbild – das oft gar nicht von der Person selbst stammt.' } },
-      { t: 'c', time: '23:58', media: '📷 Foto · angesehen', text: '', phase: 3 },
+      { t: 'c', time: '23:58', snap: 'Snap · geöffnet', text: '', phase: 3 },
       { t: 'v', time: '23:59', text: 'ich weiß nicht…' },
       { t: 'c', time: '23:59', text: 'dachte du vertraust mir 😕 is ok, vergiss es', phase: 3,
         kipp: { reason: 'Schuldgefühl / Druck', why: 'Gespielte Enttäuschung. Lena soll sich schuldig fühlen, weil sie Nein sagt. Ein echtes Nein wird hier nicht akzeptiert, sondern bestraft.' } },
-      { t: 'v', time: '00:03', media: '📷 Foto · 1× angesehen', text: '' },
+      { t: 'v', time: '00:03', snap: 'Snap · geöffnet', text: '' },
+      { t: 'sys', text: 'jay.k hat einen Screenshot gemacht!' },
       { t: 'date', text: 'So, 23. März' },
       { t: 'c', time: '19:30', text: 'ich hab mir das bild gespeichert. bevor du dich aufregst: ich brauch 50 € in paysafecard. sonst schick ichs an sophie und an deine klasse. deine follower hab ich alle', phase: 4,
         kipp: { reason: 'Drohung', why: 'Erpressung: Das Bild wird zum Druckmittel. Spätestens jetzt gilt: nicht zahlen, nichts löschen, sofort eine erwachsene Vertrauensperson und die Polizei einschalten.' } },
@@ -168,7 +201,7 @@ const CHATS = [
       { t: 'v', time: '19:12', text: 'was für challenges?' },
       { t: 'c', time: '19:13', text: 'easy sachen. zb um 3 in der nacht aufstehen und ein foto vom fenster posten 😂 als proof dass man dabei ist', phase: 3,
         note: 'Die erste Aufgabe ist harmlos. Sie gewöhnt Jonas daran, Aufgaben zu erfüllen und „Proofs“ zu schicken.' },
-      { t: 'v', time: '03:02', media: '📷 Foto', text: '' },
+      { t: 'v', time: '03:02', media: '📷 Foto', img: 'bilder/fenster-nacht.svg', text: '' },
       { t: 'c', time: '03:03', text: 'LETS GO 🔥 du bist jetzt „Rekrut“. die anderen haben schon gevotet', phase: 3 },
       { t: 'date', text: 'Di, 11. März' },
       { t: 'c', time: '17:20', text: 'nächste stufe: schreib was gemeines unter das profil von wem aus deiner schule. screenshot als proof. machen alle, ist nur spaß', phase: 3,
@@ -177,13 +210,13 @@ const CHATS = [
       { t: 'c', time: '17:26', text: 'ok dann bist du halt raus. dachte du bist anders als die normies 🤷', phase: 3,
         kipp: { reason: 'Schuldgefühl / Druck', why: 'Gruppendruck: Wer Nein sagt, fliegt raus. Jonas soll sein Nein als Schwäche erleben.' } },
       { t: 'v', time: '17:28', text: 'nein warte ich machs' },
-      { t: 'v', time: '17:41', media: '🖼️ Screenshot', text: '' },
+      { t: 'v', time: '17:41', media: '🖼️ Screenshot', img: 'bilder/screenshot-kommentar.svg', text: '' },
       { t: 'c', time: '17:42', text: '👑 Jonas ist jetzt „Member“. +50 punkte. du bist auf platz 7 von 23', phase: 3,
         note: 'Rang, Punkte, Rangliste – genau die Mechanik aus Spielen. Hier belohnt sie, dass Jonas jemanden verletzt hat.' },
       { t: 'date', text: 'Fr, 14. März' },
       { t: 'c', time: '20:15', text: 'btw schick mal ein selfie mit schülerausweis. machen alle, damit wir wissen dass keiner ein cop ist 😂', phase: 3,
         kipp: { reason: 'Grenzüberschreitung', why: 'Gesicht, Name und Schule werden gesammelt – als Witz verpackt. Genau das wird später zum Druckmittel.' } },
-      { t: 'v', time: '20:20', media: '📷 Foto', text: '' },
+      { t: 'v', time: '20:20', media: '📷 Foto', img: 'bilder/ausweis-selfie.svg', text: '' },
       { t: 'date', text: 'Mi, 19. März' },
       { t: 'c', time: '18:00', text: 'für die top 5 gibts ne neue challenge: sprüh was an eine wand bei deiner schule und film es. die besten clips kommen in den hall-of-fame-channel 🏆', phase: 3,
         kipp: { reason: 'Belohnung & Status', why: 'Jetzt geht es um eine echte Straftat, die gefilmt werden soll. Das Video bringt Status in der Gruppe – und ist gleichzeitig Erpressungsmaterial.' } },
@@ -292,7 +325,7 @@ const CHATS = [
       { t: 'v', time: '17:20', text: 'danke!! mit nem weichen bleistift und dann verwisch ich mit dem finger 😅' },
       { t: 'c', time: '17:22', text: 'ah smart. ich mach das immer mit nem wischer aber das wird oft fleckig' },
       { t: 'date', text: 'Mi, 5. März' },
-      { t: 'c', time: '16:48', media: '📷 Foto einer Zeichnung', text: 'hab deinen trick probiert, schau 😂' },
+      { t: 'c', time: '16:48', media: '📷 Foto einer Zeichnung', img: 'bilder/zeichnung.svg', text: 'hab deinen trick probiert, schau 😂' },
       { t: 'v', time: '17:02', text: 'voll gut!!' },
       { t: 'c', time: '17:03', text: 'danke 🙏 bist du eigentlich auch aus OÖ? hab gesehen du hast linz in der bio',
         note: 'Eine neugierige Frage – nicht automatisch gefährlich. Aber: Was in der Bio steht, sieht jede*r.' },

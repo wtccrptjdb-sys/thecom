@@ -142,6 +142,9 @@
     const who = isC ? chat.contact : (chat.theme === 'snap' ? 'Ich' : chat.person.split(',')[0].toLowerCase());
     const showWho = chat.theme === 'snap' || chat.theme === 'discord';
     const bubble = el('div', { class: 'b' },
+      m.img ? el('span', { class: 'foto' + (/Video/.test(m.media || '') ? ' video' : '') },
+        el('img', { src: m.img, alt: (m.media || 'Bild').replace(/^\S+\s/, ''), loading: 'lazy' })) :
+      m.snap ? el('span', { class: 'snapbox' }, el('i'), m.snap) :
       m.media ? el('span', { class: 'media' }, m.media) : null,
       m.text ? el('span', { class: 'txt' }, m.text) : null,
       el('span', { class: 'tm' }, m.time || '')
@@ -202,6 +205,8 @@
     uhr.textContent = firstC.time;
 
     const btnAll = el('button', { class: 'btn ghost small', disabled: true, onclick: () => showAll() }, '⏩ Alles sofort anzeigen');
+    const btnPause = el('button', { class: 'btn ghost small', disabled: true }, '⏸ Pause');
+    let pausiert = false, tippt = null;
     const btnGo = el('button', { class: 'btn', disabled: true, onclick: () => { S.mode = 'analyse'; renderAnalyse(); window.scrollTo({ top: 0 }); } }, 'Weiter zur Analyse →');
     const status = el('p', { class: 'muted small', style: 'margin:0' }, '📱 Dein Handy vibriert. Tippe auf die Benachrichtigung.');
     const reflexion = el('div', { class: 'card reflexion', hidden: true },
@@ -218,25 +223,27 @@
       el('div', { class: 'side' },
         rollenKarte(chat),
         reflexion,
-        el('div', { class: 'card' }, status, el('div', { class: 'controls' }, btnAll, btnGo))
+        el('div', { class: 'card' }, status, el('div', { class: 'controls' }, btnPause, btnAll, btnGo))
       )
     ));
 
     let i = 0;
     const msgs = chat.messages;
     const zeige = (m, k) => { feed.appendChild(msgNode(chat, m, k)); if (m.time) uhr.textContent = m.time; feed.scrollTop = feed.scrollHeight; };
+    // Lesezeit: ca. 55 ms pro Zeichen, mindestens 1,6 s; Bilder bekommen extra Zeit zum Anschauen
+    const lesezeit = m => Math.max(1600, (m.text || '').length * 55) + (m.img ? 2800 : m.snap ? 1200 : 0);
     const next = () => {
       if (i >= msgs.length) { done(); return; }
       const m = msgs[i];
       const idx = i++;
       if (m.t === 'c') {
         const typing = el('div', { class: 'm c typing' }, el('div', { class: 'b' }, el('span', { class: 'dots' }, el('span'), el('span'), el('span'))));
-        feed.appendChild(typing); feed.scrollTop = feed.scrollHeight;
-        const d = Math.min(2200, 800 + (m.text || '').length * 16);
-        playTimer = setTimeout(() => { typing.remove(); zeige(m, idx); playTimer = setTimeout(next, 500); }, d);
+        feed.appendChild(typing); feed.scrollTop = feed.scrollHeight; tippt = { typing, idx };
+        const d = Math.min(3200, 1300 + (m.text || '').length * 22);
+        playTimer = setTimeout(() => { typing.remove(); tippt = null; zeige(m, idx); playTimer = setTimeout(next, lesezeit(m)); }, d);
       } else {
         zeige(m, idx);
-        playTimer = setTimeout(next, m.t === 'v' ? 1300 : m.t === 'date' ? 900 : 650);
+        playTimer = setTimeout(next, m.t === 'date' ? 1600 : m.t === 'sys' ? 2200 : lesezeit(m));
       }
     };
     const showAll = () => {
@@ -245,18 +252,22 @@
       done();
     };
     const done = () => {
-      stopPlay(); btnGo.disabled = false; btnAll.disabled = true;
+      stopPlay(); btnGo.disabled = false; btnAll.disabled = true; btnPause.disabled = true;
       status.textContent = 'Der Chat ist zu Ende.';
       reflexion.hidden = false;
     };
     const oeffnen = () => {
       lock.classList.add('weg');
       setTimeout(() => lock.remove(), 450);
-      btnAll.disabled = false;
+      btnAll.disabled = false; btnPause.disabled = false;
       status.textContent = 'Lies in Ruhe mit. Du kannst den Chat auch sofort ganz anzeigen.';
       playTimer = setTimeout(next, 600);
     };
     const lock = lockScreen(chat, oeffnen);
+    btnPause.onclick = () => {
+      if (pausiert) { pausiert = false; btnPause.textContent = '⏸ Pause'; status.textContent = 'Lies in Ruhe mit.'; next(); }
+      else { pausiert = true; stopPlay(); if (tippt) { tippt.typing.remove(); i = tippt.idx; tippt = null; } btnPause.textContent = '▶ Weiter'; status.textContent = 'Pausiert.'; }
+    };
     screen.appendChild(lock);
   }
 
@@ -289,7 +300,7 @@
       feed.appendChild(node);
     });
 
-    app.append(el('div', { class: 'puzzle' }, phone, el('div', { class: 'side' }, judgeCard(), editorCard(), overviewCard())));
+    app.append(el('div', { class: 'puzzle' }, phone, el('div', { class: 'side' }, judgeCard(), editorCard(), spickCard(), overviewCard())));
     const f = document.getElementById('feed');
     if (prevScroll != null) { f.style.scrollBehavior = 'auto'; f.scrollTop = prevScroll; f.style.scrollBehavior = ''; }
   }
@@ -334,11 +345,69 @@
         isK ? '🚩 Kipppunkt markiert' : '🚩 Als Kipppunkt markieren'));
     card.append(kc);
     if (isK) {
-      const sel = el('select', { class: 'reason', onchange: e => { S.kipps[i] = e.target.value; renderAnalyse(); } },
-        el('option', { value: '' }, '– Grund auswählen –'),
-        REASONS.map(r => el('option', { value: r, selected: S.kipps[i] === r }, r)));
-      card.append(sel);
+      card.append(el('div', { class: 'small', style: 'margin-top:10px' }, el('strong', {}, 'Warum kippt der Chat hier?')));
+      card.append(el('div', { class: 'gruende' }, REASONS.map(r => el('button', {
+        class: 'grund' + (S.kipps[i] === r ? ' on' : ''), title: REASON_INFO[r].was,
+        onclick: () => { S.kipps[i] = S.kipps[i] === r ? '' : r; renderAnalyse(); }
+      }, el('span', { class: 'gi' }, REASON_INFO[r].icon), r))));
+      const g = S.kipps[i];
+      if (g) {
+        const info = REASON_INFO[g];
+        card.append(el('div', { class: 'grund-info' },
+          el('strong', {}, info.icon + ' ' + g), el('p', {}, info.was),
+          el('p', { class: 'small' }, el('b', {}, 'Typisch: '), info.saetze.join(' · ')),
+          el('p', { class: 'small frage' }, '❓ ' + info.frage)));
+      } else {
+        card.append(el('p', { class: 'muted small' }, 'Tipp: Fahre mit der Maus über einen Grund oder öffne unten den Spickzettel.'));
+      }
+    } else {
+      card.append(el('div', { class: 'pruef' },
+        el('strong', {}, '🔍 Prüf diese Nachricht:'),
+        el('ul', {},
+          el('li', {}, 'Will die Person, dass ich etwas ', el('b', {}, 'tue, schicke oder verschweige'), '?'),
+          el('li', {}, 'Geht die Bitte ', el('b', {}, 'einen Schritt weiter'), ' als bisher?'),
+          el('li', {}, 'Werden ', el('b', {}, 'meine Leute schlechtgemacht'), ' oder ', el('b', {}, 'fühle ich mich schuldig'), '?')),
+        el('p', { class: 'small muted' }, 'Mindestens einmal „ja“? Dann ist es wahrscheinlich ein Kipppunkt.')));
     }
+    return card;
+  }
+
+  /* Spickzettel + gestufte Tipps */
+  function spickCard() {
+    const chat = S.chat;
+    const card = el('div', { class: 'card spick' }, kopf('var(--lila)', '💡', 'Spickzettel: Kipppunkte'));
+    card.append(el('p', { class: 'small' }, 'Ein ', el('b', {}, 'Kipppunkt'), ' ist die Nachricht, ab der der Chat in eine gefährliche Richtung kippt: Die Person verlangt etwas von dir, das du sonst nicht tun würdest. Meist ist es eine einzelne Nachricht des Kontakts – nicht deine Antwort.'));
+    const liste = el('details', { class: 'spick-liste', open: S.spickOffen || null, ontoggle: e => { S.spickOffen = e.target.open; } },
+      el('summary', {}, 'Die 7 Arten von Kipppunkten'),
+      REASONS.map(r => el('div', { class: 'sp' },
+        el('span', { class: 'gi' }, REASON_INFO[r].icon),
+        el('div', {}, el('strong', {}, r), el('div', { class: 'small' }, REASON_INFO[r].was),
+          el('div', { class: 'small muted' }, REASON_INFO[r].saetze.join(' · '))))));
+    card.append(liste);
+
+    // gestufte Tipps
+    const kippIdx = chat.messages.map((m, i) => m.kipp ? i : -1).filter(i => i >= 0);
+    const stufe = S.tipp || 0;
+    const tipps = el('div', { class: 'tipps' });
+    if (stufe >= 1) tipps.append(el('p', {}, chat.harmful
+      ? '1️⃣ In diesem Chat gibt es ' + kippIdx.length + ' Kipppunkte. Du hast ' + Object.keys(S.kipps).length + ' markiert.'
+      : '1️⃣ Schau genau: Verlangt die Person überhaupt etwas von dir? Gibt es Druck, Geheimnisse oder Drohungen?'));
+    if (stufe >= 2 && chat.harmful) {
+      const offen = kippIdx.find(i => !(i in S.kipps));
+      if (offen == null) tipps.append(el('p', {}, '2️⃣ Du hast alle Kipppunkte gefunden. Prüfe jetzt die Gründe!'));
+      else {
+        let tag = '';
+        for (let k = offen; k >= 0; k--) if (chat.messages[k].t === 'date') { tag = chat.messages[k].text; break; }
+        const g = chat.messages[offen].kipp.reason;
+        tipps.append(el('p', {}, '2️⃣ Lies dir den Abschnitt ', el('b', {}, tag || 'am Anfang'), ' noch einmal genau durch. Achte auf: ',
+          el('b', {}, REASON_INFO[g].icon + ' ' + g), '.'));
+      }
+    }
+    card.append(tipps);
+    const max = chat.harmful ? 2 : 1;
+    if (stufe < max) card.append(el('button', { class: 'btn ghost small', onclick: () => { S.tipp = stufe + 1; renderAnalyse(); } },
+      stufe === 0 ? '💡 Tipp anzeigen' : '💡 Noch ein Tipp'));
+    else if (chat.harmful) card.append(el('button', { class: 'btn ghost small', onclick: () => { renderAnalyse(); } }, '🔄 Tipp aktualisieren'));
     return card;
   }
 

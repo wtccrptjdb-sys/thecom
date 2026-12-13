@@ -305,3 +305,39 @@ select.reason { font: inherit; padding: 8px 10px; border-radius: 10px; border: 2
 .rolle .gefuehl {
   font-weight: 700; background: #fff4d6; border: 2px solid var(--tinte); border-radius: 12px; padding: 10px 12px; margin: 4px 0 0;
 }
+
+/* ---------- Fotos im Chat ---------- */
+.m .foto { display: block; position: relative; margin: -3px -7px 4px; border-radius: 14px; overflow: hidden; width: calc(var(--u) * 210); max-width: 100%; }
+.m .foto img { display: block; width: 100%; height: auto; }
+.m .foto + .txt { display: block; margin-top: 2px; }
+.m .b:has(.foto:only-of-type) { padding: 6px; }
+.m .foto + .tm { position: absolute; right: 12px; bottom: 10px; color: #fff; opacity: .9; text-shadow: 0 1px 3px rgba(0,0,0,.6); margin: 0; }
+.m.c .foto, .m.v .foto { animation: fotoRein .5s ease-out; }
+@keyframes fotoRein { from { opacity: 0; transform: scale(.92); } to { opacity: 1; transform: none; } }
+/* Snapchat: geöffneter Snap ohne Bild */
+.m .snapbox { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; font-size: .9em; color: #e0263f; padding: 4px 2px; }
+.m .snapbox i { width: 14px; height: 14px; border: 2px solid #e0263f; border-radius: 3px; display: inline-block; }
+.m .snapbox + .tm { margin-top: 4px; }
+@media (prefers-reduced-motion: reduce) { .m .foto { animation: none; } }
+
+/* ---------- Hilfen zu Kipppunkten ---------- */
+.gruende { display: grid; grid-template-columns: repeat(auto-fill, minmax(178px, 1fr)); gap: 7px; margin: 6px 0 10px; }
+.grund {
+  font: inherit; font-size: .85rem; font-weight: 700; text-align: left; cursor: pointer; display: flex; align-items: center; gap: 7px;
+  border: 2px solid var(--tinte); border-radius: 12px; padding: 6px 9px; background: #fff; box-shadow: 2px 2px 0 var(--tinte);
+  transition: transform .08s, box-shadow .08s;
+}
+.grund:hover { transform: translate(-1px,-1px); box-shadow: 3px 3px 0 var(--tinte); }
+.grund.on { background: var(--rot); color: #fff; }
+.gi { font-size: 1.15rem; line-height: 1; }
+.grund-info { border: 2px solid var(--tinte); border-left: 8px solid var(--rot); border-radius: 12px; padding: 10px 12px; background: #fff7f8; animation: fotoRein .3s ease-out; }
+.grund-info p { margin: 5px 0 0; }
+.grund-info .frage, .pruef .frage { font-weight: 700; }
+.pruef { border: 2px dashed var(--tinte); border-radius: 12px; padding: 10px 12px; background: #f6fbfb; margin-top: 4px; }
+.pruef ul { margin: 6px 0 4px; padding-left: 20px; }
+.pruef li { margin: 3px 0; font-size: .92rem; }
+.spick-liste { margin: 8px 0 10px; border: 2px solid var(--tinte); border-radius: 12px; background: #fff; }
+.spick-liste summary { cursor: pointer; font-weight: 800; padding: 8px 12px; }
+.spick-liste .sp { display: flex; gap: 10px; padding: 8px 12px; border-top: 1px solid #e3e3e3; }
+.spick-liste .sp .gi { font-size: 1.4rem; }
+.tipps p { background: #fff6d6; border: 2px solid var(--tinte); border-radius: 12px; padding: 8px 12px; margin: 6px 0; font-size: .92rem; }
