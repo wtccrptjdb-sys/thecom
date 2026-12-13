@@ -127,7 +127,7 @@ const CHATS = [
       { t: 'c', time: '22:40', text: 'oh mann kenn ich 😕 daniel war ewig mein bester freund und auf einmal hing er nur noch mit den anderen ab', phase: 2,
         note: 'Seine Geschichte passt verdächtig genau zu Patrizias Problem mit Sophie. Ob es Daniel wirklich gibt, kann sie nicht prüfen. Sie fühlt sich verstanden – und verpflichtet, auch offen zu sein.' },
       { t: 'v', time: '22:41', text: 'echt? das ist so mies' },
-      { t: 'c', time: '22:41', text: 'ja voll. egal 😅 mit dir kann man irgendwie gut reden', phase: 2 },
+      { t: 'c', time: '22:41', text: 'ja voll. naja is halt so 🤷 hab eh noch die jungs vom training', phase: 2 },
       { t: 'c', time: '22:43', text: 'meine mama sagt eh dauernd ich soll weniger am handy hängen 🙄 als ob', phase: 2,
         note: 'Er bringt das Thema Mama selbst auf – ganz beiläufig. So wirkt es später nicht komisch, wenn er mehr über Patrizias Mutter wissen will.' },
       { t: 'v', time: '22:44', text: 'omg meine auch!! die ist sooo streng mit dem handy' },
