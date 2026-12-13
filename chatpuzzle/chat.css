@@ -412,3 +412,9 @@ select.reason { font: inherit; padding: 8px 10px; border-radius: 10px; border: 2
 .sys.screenshot { font-style: normal; margin: 8px 0 12px; }
 .sys.screenshot span { display: inline-flex; align-items: center; gap: 7px; color: #9b38e6; font-weight: 800; font-size: 1.12em; }
 .sys.screenshot i { width: 14px; height: 14px; border: 2px dashed #9b38e6; border-radius: 3px; display: inline-block; }
+
+/* KI-generierte Profilbilder */
+.phone-head .av img, .m.kommentar .k-av img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; display: block; }
+.plakette.foto { padding: 0; overflow: hidden; }
+.plakette.foto img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ki-hinweis { margin: 10px 0 0; }

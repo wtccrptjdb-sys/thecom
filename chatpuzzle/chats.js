@@ -71,7 +71,9 @@ const CHATS = [
   {
     id: 'a',
     label: 'Chat 1',
-    person: 'Patrizia, 14',
+    person: 'Patrizia, 15',
+    personImg: 'bilder/patrizia-profil.jpg',   // KI-generiert, fiktive Person
+    contactImg: 'bilder/jay-profil.jpg',       // KI-generiert, fiktive Person
     contact: 'jay.k',
     theme: 'snap',
     platformTitle: 'Snapchat',

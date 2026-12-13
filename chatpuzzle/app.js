@@ -147,7 +147,7 @@
         bar,
         el('div', { class: 'phone-head' },
           el('span', { class: 'zurueck' }, '‹'),
-          el('div', { class: 'av' }, initials(chat.contact)),
+          el('div', { class: 'av' }, chat.contactImg ? el('img', { src: chat.contactImg, alt: '' }) : initials(chat.contact)),
           el('div', {}, el('div', { class: 'nm' }, chat.contact), el('div', { class: 'pf' }, chat.platformTitle)),
           el('div', { class: 'aktionen' }, el('span', {}, '📞'), el('span', {}, '📹'))
         ),
@@ -187,7 +187,7 @@
     const th = themeAt(chat, i);
     if (m.kommentar) return el('div', { class: 'm ' + m.t + ' kommentar', 'data-i': i },
       el('div', { class: 'b' },
-        el('span', { class: 'k-av' }, initials(chat.contact)),
+        el('span', { class: 'k-av' }, chat.contactImg ? el('img', { src: chat.contactImg, alt: '' }) : initials(chat.contact)),
         el('span', { class: 'k-body' },
           el('span', { class: 'k-name' }, chat.contact, el('span', { class: 'tm' }, m.time || '')),
           el('span', { class: 'txt' }, m.text),
@@ -217,10 +217,11 @@
 
   function rollenKarte(chat) {
     return el('div', { class: 'card rolle' },
-      el('div', { class: 'card-kopf', style: '--f:var(--gelb)' }, el('span', { class: 'plakette' }, '🎭'),
+      el('div', { class: 'card-kopf', style: '--f:var(--gelb)' }, chat.personImg ? el('span', { class: 'plakette foto' }, el('img', { src: chat.personImg, alt: 'Profilbild von ' + chat.person.split(',')[0] })) : el('span', { class: 'plakette' }, '🎭'),
         el('div', {}, el('div', { class: 'small', style: 'font-weight:700' }, chat.label), el('h2', {}, 'Du bist ' + chat.person))),
       chat.rolle.map(t => el('p', {}, t)),
       el('p', { class: 'gefuehl' }, '💭 ', chat.gefuehl),
+      chat.personImg ? el('p', { class: 'muted small ki-hinweis' }, '🤖 Die Profilbilder in diesem Chat sind KI-generiert und zeigen erfundene Personen.') : null,
       el('div', { class: 'notice', style: 'margin:14px 0 0' },
         el('strong', {}, 'Das ist jetzt dein Handy. '),
         'Lies jede Nachricht so, als wäre sie an dich geschrieben. Achte darauf, was sie in dir auslöst.')
