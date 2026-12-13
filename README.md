@@ -1,6 +1,6 @@
-# Online sicher – Workshop-Materialien
+# theCOM – Workshop-Materialien
 
-Interaktive Materialien für den Workshop **„Wenn aus Online-Freundschaft Kontrolle wird“** (Prävention zu gewaltorientierten Online-Netzwerken wie „The Com“, Grooming und Sextortion).
+Interaktive Materialien für den Workshop **„theCOM – Wenn aus Online-Freundschaft Kontrolle wird“** (Prävention zu gewaltorientierten Online-Netzwerken wie „The Com“, Grooming und Sextortion).
 
 Alles läuft als statische Webseite im Browser – **ohne Server, ohne Datenbank, ohne Cookies**. Eingaben bleiben nur im geöffneten Browserfenster.
 

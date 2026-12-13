@@ -3,79 +3,267 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Hilfe &amp; Notfall – Online sicher</title>
+  <title>Hilfe &amp; Notfall – theCOM</title>
   <link rel="stylesheet" href="../assets/style.css">
+  <script>document.documentElement.classList.add('js');</script>
   <style>
-    .numbers { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
-    .num { display: flex; gap: 14px; align-items: flex-start; }
-    .num .big { font-size: 1.7rem; font-weight: 800; color: var(--bad); min-width: 72px; }
-    .num.web .big { font-size: 1.1rem; min-width: 0; }
-    ol.steps li { margin-bottom: .5em; }
+    /* ---------- Einblende-Animation ---------- */
+    .js .rein { opacity: 0; transform: translateX(var(--von, 0)) rotate(var(--dreh, 0deg)); }
+    .js .rein.links  { --von: -160px; --dreh: -2deg; }
+    .js .rein.rechts { --von: 160px;  --dreh: 2deg; }
+    .js .rein.unten  { --von: 0; transform: translateY(60px) scale(.94); }
+    .js .rein.da {
+      opacity: 1; transform: none;
+      transition: opacity .6s ease, transform .75s cubic-bezier(.2,.9,.25,1.15);
+      transition-delay: var(--verz, 0s);
+    }
+    @media (prefers-reduced-motion: reduce) { .js .rein { opacity: 1; transform: none; } }
+    body { overflow-x: hidden; }
+
+    /* ---------- Kopf ---------- */
+    .hilfe-hero { text-align: center; margin: 10px auto 46px; max-width: 760px; }
+    .hilfe-hero h1 { font-size: clamp(2.4rem, 7vw, 4.2rem); line-height: 1; margin-bottom: .3em; }
+    .hilfe-hero h1 span { background: linear-gradient(transparent 60%, var(--gelb) 60%); padding: 0 .1em; }
+    .hilfe-hero p { font-size: 1.2rem; color: #34444b; }
+    .sos {
+      display: inline-grid; place-items: center; width: 92px; height: 92px; border-radius: 50%;
+      background: var(--rot); border: var(--rand); box-shadow: var(--schatten); font-size: 2.6rem; margin-bottom: 18px;
+      animation: puls 2.4s ease-in-out infinite;
+    }
+    @keyframes puls { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.07); } }
+    @media (prefers-reduced-motion: reduce) { .sos { animation: none; } }
+
+    .abschnitt { margin: 0 auto 64px; max-width: 980px; }
+    .abschnitt-titel { display: flex; align-items: center; gap: 14px; margin-bottom: 22px; }
+    .abschnitt-titel h2 { margin: 0; font-size: clamp(1.5rem, 3.4vw, 2.1rem); }
+    .abschnitt-titel .plakette { width: 58px; height: 58px; font-size: 1.7rem; background: var(--f); }
+
+    /* ---------- Nummern im Zickzack ---------- */
+    .zickzack { display: grid; gap: 18px; }
+    .nr {
+      display: flex; align-items: center; gap: 18px; width: min(640px, 100%);
+      background: #fff; border: var(--rand); border-radius: 22px; box-shadow: var(--schatten);
+      padding: 14px 18px; text-decoration: none; color: inherit;
+    }
+    .nr.links { justify-self: start; }
+    .nr.rechts { justify-self: end; }
+    a.nr:hover { box-shadow: 7px 7px 0 var(--tinte); }
+    .nr .zahl {
+      flex: 0 0 auto; min-width: 108px; text-align: center; font-weight: 900; font-size: 2rem; line-height: 1;
+      padding: 14px 12px; border-radius: 16px; border: var(--rand); background: var(--f);
+    }
+    .nr .zahl.klein { font-size: 1.05rem; padding: 18px 10px; }
+    .nr .was { flex: 1; }
+    .nr .was b { display: block; font-size: 1.2rem; }
+    .nr .was span { color: var(--grau); }
+    .nr .tipp { flex: 0 0 auto; font-weight: 800; font-size: .85rem; border: 2px solid var(--tinte); border-radius: 999px; padding: 4px 12px; background: var(--himmel); white-space: nowrap; }
+    @media (max-width: 560px) { .nr { flex-wrap: wrap; } .nr .tipp { display: none; } .nr .zahl { min-width: 88px; font-size: 1.6rem; } }
+
+    /* ---------- Erpresst? 4 Schritte ---------- */
+    .schritte { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
+    .schritt {
+      position: relative; background: #fff; border: var(--rand); border-radius: 22px; box-shadow: var(--schatten);
+      padding: 0 0 18px; overflow: hidden; text-align: center;
+    }
+    .schritt .kopf { background: var(--f); border-bottom: var(--rand); padding: 18px 10px 12px; position: relative; }
+    .schritt .emo { font-size: 3rem; line-height: 1; display: block; }
+    .schritt .n {
+      position: absolute; top: 10px; left: 12px; width: 34px; height: 34px; border-radius: 50%;
+      background: #fff; border: var(--rand); font-weight: 900; display: grid; place-items: center;
+    }
+    .schritt h3 { font-size: 1.35rem; margin: 14px 12px 4px; line-height: 1.15; }
+    .schritt p { margin: 0 14px; color: var(--grau); font-size: .95rem; }
+    .niemals {
+      margin-top: 22px; display: flex; align-items: center; gap: 14px; justify-content: center; text-align: center;
+      background: var(--tinte); color: #fff; border-radius: 18px; padding: 14px 20px; font-weight: 800; font-size: 1.1rem;
+      box-shadow: 5px 5px 0 var(--rot);
+    }
+    .niemals .emo { font-size: 1.8rem; }
+
+    /* ---------- Freund*in vertraut sich an ---------- */
+    .zwei { display: grid; gap: 24px; grid-template-columns: 1fr 1fr; }
+    @media (max-width: 760px) { .zwei { grid-template-columns: 1fr; } }
+    .spalte { background: #fff; border: var(--rand); border-radius: 22px; box-shadow: var(--schatten); padding: 0 0 18px; overflow: hidden; }
+    .spalte .sk { background: var(--f); border-bottom: var(--rand); padding: 12px 18px; font-weight: 900; font-size: 1.25rem; }
+    .blasen { display: grid; gap: 10px; padding: 16px 16px 0; }
+    .blase {
+      position: relative; max-width: 92%; padding: 10px 14px; border-radius: 18px; border: 2px solid var(--tinte);
+      font-weight: 600; font-size: 1.02rem;
+    }
+    .gut .blase { background: #e3f4e8; justify-self: end; border-bottom-right-radius: 5px; }
+    .schlecht .blase { background: #ffe8ec; justify-self: start; border-bottom-left-radius: 5px; color: #6b1b2b; }
+    .schlecht .blase::after {
+      content: "✕"; position: absolute; right: -10px; top: -10px; width: 26px; height: 26px; border-radius: 50%;
+      background: var(--rot); color: #fff; border: 2px solid var(--tinte); display: grid; place-items: center; font-size: .8rem; font-weight: 900;
+    }
+    .weg3 { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; margin-top: 26px; }
+    .weg3 .station {
+      display: flex; align-items: center; gap: 10px; background: #fff; border: var(--rand); border-radius: 999px;
+      padding: 8px 18px 8px 8px; box-shadow: var(--schatten-klein); font-weight: 800;
+    }
+    .weg3 .station i { font-style: normal; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--f); border: 2px solid var(--tinte); font-size: 1.2rem; }
+    .weg3 .pfeil { font-size: 1.6rem; font-weight: 900; }
+    @media (max-width: 560px) { .weg3 .pfeil { display: none; } }
   </style>
 </head>
 <body>
   <header class="topbar">
-    <a class="home" href=".././"><span class="marke" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>Online sicher</a>
+    <a class="home" href=".././"><span class="marke" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span>the<b class="com">COM</b></span></a>
     <span class="crumb" id="crumb">Hilfe &amp; Notfall</span>
     <a class="help-link" href="../hilfe/">🆘 Hilfe holen</a>
   </header>
 
-  <main class="wrap narrow">
-    <h1>Hilfe &amp; Notfall</h1>
-    <div class="notice ok">
-      <strong>Du bist nicht schuld.</strong> Wer erpresst, bedroht oder manipuliert wird, ist Opfer – auch wenn man vorher
-      selbst etwas geschickt oder gemacht hat. Hilfe holen ist kein Verrat, sondern der wichtigste Schritt.
-    </div>
+  <main class="wrap">
+    <section class="hilfe-hero">
+      <div class="sos" aria-hidden="true">🆘</div>
+      <h1><span>Du bist nicht schuld.</span></h1>
+      <p>Egal, was passiert ist: Hilfe holen ist kein Verrat.<br>Diese Stellen helfen dir – <strong>anonym, kostenlos, rund um die Uhr.</strong></p>
+    </section>
 
-    <h2>Sofort Hilfe</h2>
-    <div class="numbers" style="margin-bottom:24px">
-      <div class="card num"><div class="big">133</div><div><strong>Polizei</strong><br><span class="muted small">bei Drohung, Erpressung, Gefahr</span></div></div>
-      <div class="card num"><div class="big">112</div><div><strong>Euro-Notruf</strong><br><span class="muted small">funktioniert immer, auch ohne SIM-Guthaben</span></div></div>
-      <div class="card num"><div class="big">144</div><div><strong>Rettung</strong><br><span class="muted small">wenn jemand verletzt ist oder sich etwas antun will</span></div></div>
-      <div class="card num"><div class="big">147</div><div><strong>Rat auf Draht</strong><br><span class="muted small">anonym, kostenlos, rund um die Uhr – auch Chat auf rataufdraht.at</span></div></div>
-      <div class="card num"><div class="big">142</div><div><strong>Telefonseelsorge</strong><br><span class="muted small">rund um die Uhr, wenn alles zu viel wird</span></div></div>
-      <div class="card num"><div class="big" style="font-size:1.1rem">0800 112 112</div><div><strong>Opfer-Notruf</strong><br><span class="muted small">rund um die Uhr, kostenlos</span></div></div>
-    </div>
+    <!-- ===== Soforthilfe ===== -->
+    <section class="abschnitt" aria-labelledby="t-sofort">
+      <div class="abschnitt-titel rein unten"><span class="plakette" style="--f:var(--rot)">☎️</span><h2 id="t-sofort">Soforthilfe</h2></div>
+      <div class="zickzack">
+        <a class="nr rein links" href="tel:147" style="--f:var(--gelb)">
+          <span class="zahl">147</span>
+          <span class="was"><b>Rat auf Draht</b><span>Reden, wenn dir alles zu viel wird. Auch per Chat.</span></span>
+          <span class="tipp">anonym · 24/7</span>
+        </a>
+        <a class="nr rein rechts" href="tel:133" style="--f:var(--blau)">
+          <span class="zahl">133</span>
+          <span class="was"><b>Polizei</b><span>Bei Drohung, Erpressung oder Gefahr.</span></span>
+          <span class="tipp">sofort</span>
+        </a>
+        <a class="nr rein links" href="tel:112" style="--f:var(--petrol)">
+          <span class="zahl">112</span>
+          <span class="was"><b>Euro-Notruf</b><span>Geht immer – auch ohne Guthaben.</span></span>
+          <span class="tipp">immer</span>
+        </a>
+        <a class="nr rein rechts" href="tel:144" style="--f:var(--rot)">
+          <span class="zahl">144</span>
+          <span class="was"><b>Rettung</b><span>Wenn jemand verletzt ist oder sich etwas antun will.</span></span>
+          <span class="tipp">Notfall</span>
+        </a>
+        <a class="nr rein links" href="tel:142" style="--f:var(--lila)">
+          <span class="zahl">142</span>
+          <span class="was"><b>Telefonseelsorge</b><span>Wenn du nicht mehr weiterweißt.</span></span>
+          <span class="tipp">24/7</span>
+        </a>
+        <a class="nr rein rechts" href="tel:0800112112" style="--f:var(--gruen)">
+          <span class="zahl klein">0800 112 112</span>
+          <span class="was"><b>Opfer-Notruf</b><span>Hilfe für alle, denen etwas angetan wurde.</span></span>
+          <span class="tipp">kostenlos</span>
+        </a>
+      </div>
+    </section>
 
-    <h2>Beratung &amp; Meldestellen</h2>
-    <div class="numbers" style="margin-bottom:24px">
-      <div class="card num web"><div><strong>stopline.at</strong><br><span class="muted small">Missbrauchsdarstellungen Minderjähriger oder NS-Inhalte anonym melden – <em>nicht</em> selbst weiterleiten!</span></div></div>
-      <div class="card num web"><div><strong>Beratungsstelle Extremismus</strong><br><span class="muted small">0800 20 20 44 · bei Gewalt- oder Extremismus-Gruppen</span></div></div>
-      <div class="card num web"><div><strong>schulpsychologie.at</strong><br><span class="muted small">Schulpsychologie – auch direkt an deiner Schule</span></div></div>
-      <div class="card num web"><div><strong>ombudsstelle.at</strong><br><span class="muted small">Internet Ombudsstelle – Hilfe beim Löschen von Inhalten</span></div></div>
-      <div class="card num web"><div><strong>saferinternet.at</strong><br><span class="muted small">Infos zu Privatsphäre, Cybermobbing, Sextortion</span></div></div>
-    </div>
+    <!-- ===== Meldestellen & Beratung ===== -->
+    <section class="abschnitt" aria-labelledby="t-melde">
+      <div class="abschnitt-titel rein unten"><span class="plakette" style="--f:var(--petrol)">🛡️</span><h2 id="t-melde">Melden &amp; Beraten</h2></div>
+      <div class="zickzack">
+        <a class="nr rein rechts" href="https://www.stopline.at" rel="noopener" target="_blank" style="--f:var(--lachs)">
+          <span class="zahl klein">stopline.at</span>
+          <span class="was"><b>Missbrauchsdarstellungen melden</b><span>Anonym melden – <strong>nie</strong> selbst weiterleiten.</span></span>
+          <span class="tipp">anonym</span>
+        </a>
+        <a class="nr rein links" href="tel:0800202044" style="--f:var(--oliv)">
+          <span class="zahl klein">0800 20 20 44</span>
+          <span class="was"><b>Beratungsstelle Extremismus</b><span>Bei Gewalt- oder Extremismus-Gruppen.</span></span>
+          <span class="tipp">kostenlos</span>
+        </a>
+        <a class="nr rein rechts" href="https://www.schulpsychologie.at" rel="noopener" target="_blank" style="--f:var(--blau)">
+          <span class="zahl klein">schul&shy;psychologie.at</span>
+          <span class="was"><b>Schulpsychologie</b><span>Auch direkt an deiner Schule.</span></span>
+          <span class="tipp">vertraulich</span>
+        </a>
+        <a class="nr rein links" href="https://www.ombudsstelle.at" rel="noopener" target="_blank" style="--f:var(--braun)">
+          <span class="zahl klein">ombuds&shy;stelle.at</span>
+          <span class="was"><b>Internet Ombudsstelle</b><span>Hilfe, wenn Inhalte über dich gelöscht werden sollen.</span></span>
+          <span class="tipp">kostenlos</span>
+        </a>
+        <a class="nr rein rechts" href="https://www.saferinternet.at" rel="noopener" target="_blank" style="--f:var(--gelb)">
+          <span class="zahl klein">safer&shy;internet.at</span>
+          <span class="was"><b>Saferinternet</b><span>Tipps zu Privatsphäre, Cybermobbing, Sextortion.</span></span>
+          <span class="tipp">Infos</span>
+        </a>
+      </div>
+    </section>
 
-    <h2>Wenn du erpresst oder bedroht wirst</h2>
-    <div class="card" style="margin-bottom:24px">
-      <ol class="steps">
-        <li><strong>Nicht zahlen</strong> und <strong>keine weiteren Bilder oder Videos schicken</strong> – Forderungen hören danach fast nie auf.</li>
-        <li><strong>Nicht auf Drohungen eingehen</strong>, nicht diskutieren.</li>
-        <li><strong>Nichts löschen:</strong> Benutzernamen, Profil-Links und Datum notieren. Der Chat ist ein Beweis.</li>
-        <li><strong>Keine Bilder von dir selbst weiterleiten</strong> – auch nicht als Beweis. Das übernimmt die Polizei.</li>
-        <li><strong>Einer erwachsenen Vertrauensperson Bescheid sagen</strong> – Eltern, Lehrkraft, Schulpsychologie, Rat auf Draht.</li>
-        <li><strong>Anzeige bei der Polizei</strong> (133 oder jede Polizeiinspektion). Dann den Account blockieren und melden.</li>
-      </ol>
-    </div>
+    <!-- ===== Erpresst oder bedroht ===== -->
+    <section class="abschnitt" aria-labelledby="t-erpresst">
+      <div class="abschnitt-titel rein unten"><span class="plakette" style="--f:var(--gelb)">⚡</span><h2 id="t-erpresst">Erpresst oder bedroht? So geht's.</h2></div>
+      <div class="schritte">
+        <div class="schritt rein unten" style="--f:var(--rot);--verz:0s">
+          <div class="kopf"><span class="n">1</span><span class="emo">🛑</span></div>
+          <h3>Nicht zahlen.<br>Nichts mehr schicken.</h3>
+          <p>Sonst hört es nicht auf.</p>
+        </div>
+        <div class="schritt rein unten" style="--f:var(--gelb);--verz:.15s">
+          <div class="kopf"><span class="n">2</span><span class="emo">📝</span></div>
+          <h3>Nichts löschen.</h3>
+          <p>Namen &amp; Profil-Link notieren. Das sind Beweise.</p>
+        </div>
+        <div class="schritt rein unten" style="--f:var(--gruen);--verz:.3s">
+          <div class="kopf"><span class="n">3</span><span class="emo">🗣️</span></div>
+          <h3>Jemandem erzählen.</h3>
+          <p>Eltern, Lehrkraft oder 147. Du musst das nicht allein schaffen.</p>
+        </div>
+        <div class="schritt rein unten" style="--f:var(--blau);--verz:.45s">
+          <div class="kopf"><span class="n">4</span><span class="emo">🚓</span></div>
+          <h3>Anzeigen.<br>Dann blockieren.</h3>
+          <p>Polizei 133 – danach melden &amp; blockieren.</p>
+        </div>
+      </div>
+      <div class="niemals rein unten"><span class="emo">🚫</span> Leite Bilder von dir niemals weiter – auch nicht als Beweis. Das macht die Polizei.</div>
+    </section>
 
-    <h2>Wenn sich eine Freundin oder ein Freund dir anvertraut</h2>
-    <div class="card" style="margin-bottom:24px">
-      <ul>
-        <li>Zuhören, glauben, keine Vorwürfe („Wie konntest du nur…“).</li>
-        <li>Nichts versprechen, was du nicht halten kannst – auch nicht „Ich sag's niemandem“.</li>
-        <li>Gemeinsam eine erwachsene Vertrauensperson einschalten.</li>
-        <li>Niemals Bilder oder Videos weiterleiten oder „zur Sicherheit“ speichern.</li>
-        <li>Bei akuter Gefahr: 133 oder 144.</li>
-      </ul>
-    </div>
+    <!-- ===== Freund*in vertraut sich an ===== -->
+    <section class="abschnitt" aria-labelledby="t-freund">
+      <div class="abschnitt-titel rein unten"><span class="plakette" style="--f:var(--lila)">🤝</span><h2 id="t-freund">Jemand vertraut sich dir an?</h2></div>
+      <div class="zwei">
+        <div class="spalte gut rein links" style="--f:var(--gruen)">
+          <div class="sk">💚 Das hilft</div>
+          <div class="blasen">
+            <div class="blase">Danke, dass du mir das erzählst.</div>
+            <div class="blase">Ich glaub dir.</div>
+            <div class="blase">Du bist nicht schuld.</div>
+            <div class="blase">Komm, wir holen uns gemeinsam Hilfe.</div>
+          </div>
+        </div>
+        <div class="spalte schlecht rein rechts" style="--f:var(--rot)">
+          <div class="sk">🚫 Lieber nicht</div>
+          <div class="blasen">
+            <div class="blase">Wie konntest du nur so blöd sein?</div>
+            <div class="blase">Ich sag's niemandem, versprochen.</div>
+            <div class="blase">Zeig mal die Bilder her.</div>
+            <div class="blase">Das wird schon von allein aufhören.</div>
+          </div>
+        </div>
+      </div>
+      <div class="weg3 rein unten">
+        <span class="station" style="--f:var(--gelb)"><i>👂</i>Zuhören</span><span class="pfeil">→</span>
+        <span class="station" style="--f:var(--lachs)"><i>🫶</i>Glauben</span><span class="pfeil">→</span>
+        <span class="station" style="--f:var(--petrol)"><i>🧑‍🏫</i>Erwachsene einschalten</span>
+      </div>
+    </section>
 
-    <p class="no-print"><a class="btn secondary" href="karte.html">🖨️ Hilfekarte zum Ausdrucken</a></p>
+    <p class="no-print" style="text-align:center"><a class="btn secondary" href="karte.html">🖨️ Hilfekarte zum Ausdrucken</a></p>
   </main>
 
   <footer class="site">
     <div class="saeulen" aria-hidden="true"></div>
-    Workshop „Online sicher“ · <a href="../impressum.html">Impressum</a>
+    Workshop „theCOM“ · <a href="../impressum.html">Impressum</a>
   </footer>
   <script src="../assets/saeulen.js"></script>
+  <script>
+    (function () {
+      var teile = document.querySelectorAll('.rein');
+      if (!('IntersectionObserver' in window)) { teile.forEach(function (t) { t.classList.add('da'); }); return; }
+      var io = new IntersectionObserver(function (eintraege) {
+        eintraege.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('da'); io.unobserve(e.target); } });
+      }, { threshold: 0.2, rootMargin: '0px 0px -40px 0px' });
+      teile.forEach(function (t) { io.observe(t); });
+    })();
+  </script>
 </body>
 </html>
