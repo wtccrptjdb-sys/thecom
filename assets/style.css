@@ -182,7 +182,7 @@ code { background: #eef2f3; padding: .1rem .35rem; border-radius: 6px; font-size
   background: var(--gelb); border: var(--rand); border-radius: 999px; padding: 4px 12px; margin-bottom: 14px;
 }
 .hero h1 { font-size: clamp(2rem, 4.6vw, 3.3rem); line-height: 1.05; margin-bottom: .35em; }
-.hero h1 .wortmarke { display: block; font-size: 1.55em; letter-spacing: -.02em; line-height: .95; margin-bottom: .12em; }
+.hero h1 .wortmarke { display: block; font-size: 1.55em; letter-spacing: -.02em; line-height: .95; margin-bottom: .32em; }
 .hero h1 .wortmarke b { color: var(--rot); font-weight: 900; }
 .hero h1 .unterzeile { display: block; font-size: .8em; line-height: 1.15; }
 .hero h1 mark { background: linear-gradient(transparent 58%, var(--lachs) 58%); color: inherit; padding: 0 .1em; }
