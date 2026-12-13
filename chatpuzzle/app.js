@@ -351,7 +351,8 @@
       seg(feed, chat, k).appendChild(msgNode(chat, m, k)); if (m.time) uhr.textContent = m.time; feed.scrollTop = feed.scrollHeight;
     };
     // Lesezeit: ca. 55 ms pro Zeichen, mindestens 1,6 s; Bilder bekommen extra Zeit zum Anschauen
-    const lesezeit = m => Math.max(1600, (m.text || '').length * 55) + (m.img ? 2800 : m.snap ? 1200 : 0);
+    const tempo = chat.tempo || 1;   // < 1 = schneller
+    const lesezeit = m => tempo * (Math.max(1600, (m.text || '').length * 55) + (m.img ? 2800 : m.snap ? 1200 : 0));
     const next = () => {
       if (i >= msgs.length) { done(); return; }
       const m = msgs[i];
@@ -359,11 +360,11 @@
       if (m.t === 'c') {
         const typing = el('div', { class: 'm c typing' }, el('div', { class: 'b' }, el('span', { class: 'dots' }, el('span'), el('span'), el('span'))));
         seg(feed, chat, idx).appendChild(typing); feed.scrollTop = feed.scrollHeight; tippt = { typing, idx };
-        const d = Math.min(3200, 1300 + (m.text || '').length * 22);
+        const d = tempo * Math.min(3200, 1300 + (m.text || '').length * 22);
         playTimer = setTimeout(() => { typing.remove(); tippt = null; zeige(m, idx); playTimer = setTimeout(next, lesezeit(m)); }, d);
       } else {
         zeige(m, idx);
-        playTimer = setTimeout(next, m.t === 'date' ? 1600 : m.t === 'sys' ? 2200 : m.t === 'noti' ? 2700 : lesezeit(m));
+        playTimer = setTimeout(next, m.t === 'date' ? 1600 * tempo : m.t === 'sys' ? 2200 * tempo : m.t === 'noti' ? 2700 : lesezeit(m));
       }
     };
     const showAll = () => {
