@@ -530,3 +530,22 @@ select.reason { font: inherit; padding: 8px 10px; border-radius: 10px; border: 2
 }
 .m.c .reakt { align-self: flex-end; margin-right: auto; margin-left: 14px; }
 .m.v .reakt { align-self: flex-end; margin-right: 14px; }
+
+/* ---------- Spielszene: bleibt beim Scrollen stehen, wechselt zwischen Sieg / Niederlage / Quest ---------- */
+.phone .seg-game { overflow: clip; }
+.phone .seg-game > .spiel { position: sticky; inset: auto; top: 0; display: block; width: 100%;
+  height: var(--feedh, 520px); margin-bottom: calc(-1 * var(--feedh, 520px)); }
+.spiel.lobby .sp-banner { display: none; }
+.spiel.lobby .sp-konfetti, .spiel.niederlage .sp-konfetti { display: none; }
+.spiel.niederlage .sp-banner { background: #ff4d6d; color: #fff; animation: none; }
+.spiel.quest .sp-banner { background: #9b6bff; color: #fff; }
+.spiel.lobby .f-ich, .spiel.niederlage .f-ich { animation: wippen 1.5s ease-in-out infinite; }
+.spiel.lobby .f-ich .fg-arm, .spiel.niederlage .f-ich .fg-arm { animation: none; }
+.spiel.niederlage .figur { filter: saturate(.6); }
+.spiel.niederlage .fg-gesicht { border-bottom: 0; border-top: 3px solid #222; border-radius: 8px 8px 0 0; }
+.f-vier { left: 82%; animation: wippen 1.2s ease-in-out infinite; transform: scale(.8); }
+.f-vier .fg-torso { background: #9b6bff; } .f-vier .fg-bein { background: #333; }
+/* andere Mitspieler: nicht anklickbar */
+.m.o { cursor: default; }
+.phone .seg-game .m.o .who { color: #b6f08a; }
+.phone.discord .m.o .who, .seg-discord .m.o .who { color: #57f287; }

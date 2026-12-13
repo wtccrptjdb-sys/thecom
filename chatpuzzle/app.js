@@ -127,6 +127,14 @@
       if (th === 'game') last.appendChild(spielSzene(chat));
       feed.appendChild(last);
     }
+    const m = chat.messages[i];
+    if (m && m.szene) {   // Spielszene umschalten: Sieg, Niederlage, Quest
+      const sp = last.querySelector('.spiel');
+      if (sp) {
+        sp.classList.remove('lobby', 'sieg', 'niederlage', 'quest'); sp.classList.add(m.szene);
+        sp.querySelector('.sp-banner').textContent = m.banner || m.text;
+      }
+    }
     return last;
   }
   // Animierte Spielszene (Klötzchen-Stil, eigene Grafik ohne Logos) hinter dem Spiel-Chat
@@ -138,14 +146,15 @@
       el('i', { class: 'fg-bein l' }), el('i', { class: 'fg-bein r' }));
     const konfetti = el('div', { class: 'sp-konfetti' });
     for (let k = 0; k < 18; k++) konfetti.appendChild(el('i', { style: `left:${(k * 37) % 100}%;animation-delay:${(k % 6) * .45}s;background:${['#ffcc33', '#3aa0ff', '#ff4d6d', '#55b077'][k % 4]}` }));
-    return el('div', { class: 'spiel', 'aria-hidden': 'true' },
+    return el('div', { class: 'spiel lobby', 'aria-hidden': 'true' },
       el('div', { class: 'sp-wolke w1' }), el('div', { class: 'sp-wolke w2' }),
       el('div', { class: 'sp-boden' }),
       el('div', { class: 'sp-block b1' }), el('div', { class: 'sp-block b2' }), el('div', { class: 'sp-block b3' }),
-      el('div', { class: 'sp-banner' }, '🏆 SIEG! · Team Blau'),
+      el('div', { class: 'sp-banner' }, ''),
       figur('f-ich', vorname(chat), '#f5c79a'),
       figur('f-vexx', chat.contact, '#d9a066'),
       figur('f-drei', 'n0ob_kev', '#f0d0a8'),
+      figur('f-vier', 'm4x_lnz', '#e8b98a'),
       konfetti);
   }
 
@@ -160,6 +169,8 @@
 
   function phoneShell(chat, extraClass = '') {
     const feed = el('div', { class: 'feed', id: 'feed' });
+    // Höhe des sichtbaren Chatbereichs: die Spielszene bleibt beim Scrollen stehen
+    if ('ResizeObserver' in window) new ResizeObserver(() => feed.style.setProperty('--feedh', feed.clientHeight + 'px')).observe(feed);
     const bar = el('div', { class: 'statusbar' }, el('span', { class: 'uhr' }, '9:41'), el('span', { class: 'icons', html: ICON_SIGNAL + ICON_WLAN + ICON_AKKU }));
     const placeholder = EINGABE[chat.theme] || ('Nachricht an @' + chat.contact);
     const phone = el('div', { class: 'phone iphone ' + chat.theme + ' ' + extraClass, role: 'img', 'aria-label': 'Smartphone mit Chatverlauf' },
@@ -207,7 +218,8 @@
     }
     if (m.t === 'sys' && m.screenshot) return el('div', { class: 'sys screenshot' }, el('span', {}, el('i', { 'aria-hidden': 'true' }), m.text));
     if (m.t === 'sys') return el('div', { class: 'sys' }, m.text);
-    const isC = m.t === 'c';
+    const isO = m.t === 'o';   // anderer Mitspieler
+    const isC = m.t === 'c' || isO;
     const th = themeAt(chat, i);
     if (m.kommentar) return el('div', { class: 'm ' + m.t + ' kommentar', 'data-i': i },
       el('div', { class: 'b' },
@@ -217,7 +229,7 @@
           el('span', { class: 'txt' }, m.text),
           el('span', { class: 'k-meta' }, 'Antworten')),
         el('span', { class: 'k-herz', 'aria-hidden': 'true' }, '♡')));
-    const who = isC ? chat.contact : (th === 'snap' ? 'Ich' : chat.person.split(',')[0].toLowerCase());
+    const who = isO ? m.von : isC ? chat.contact : (th === 'snap' ? 'Ich' : chat.person.split(',')[0].toLowerCase());
     const showWho = th === 'snap' || th === 'discord' || th === 'game';
     const bubble = el('div', { class: 'b' },
       m.img ? el('span', { class: 'foto' + (/Video/.test(m.media || '') ? ' video' : '') },
@@ -227,7 +239,7 @@
       m.text ? el('span', { class: 'txt' }, m.text) : null,
       el('span', { class: 'tm' }, m.time || '')
     );
-    return el('div', { class: 'm ' + m.t, 'data-i': i },
+    return el('div', { class: isO ? 'm c o' : 'm ' + m.t, 'data-i': i },
       showWho ? el('div', { class: 'who' }, (th === 'snap' ? who.toUpperCase() : who)) : null,
       bubble,
       m.reakt ? el('div', { class: 'reakt', title: 'Reaktion von ' + (isC ? vorname(chat) : chat.contact) }, m.reakt) : null
