@@ -359,11 +359,21 @@
         setTimeout(() => ban.remove(), 2800);
         return;
       }
-      seg(feed, chat, k).appendChild(msgNode(chat, m, k)); if (m.time) uhr.textContent = m.time; feed.scrollTop = feed.scrollHeight;
+      const nachricht = msgNode(chat, m, k);
+      seg(feed, chat, k).appendChild(nachricht);
+      if (!alleSofort && m.reakt) {
+        const reaktion = nachricht.querySelector('.reakt-reihe, .reakt');
+        reaktion?.animate([
+          { opacity: 0, scale: '0.8' },
+          { opacity: 1, scale: '1' }
+        ], { delay: 420, duration: 160, easing: 'ease-out', fill: 'backwards' });
+      }
+      if (m.time) uhr.textContent = m.time;
+      feed.scrollTop = feed.scrollHeight;
     };
-    // Lesezeit: ca. 55 ms pro Zeichen, mindestens 1,6 s; Bilder bekommen extra Zeit zum Anschauen
-    const tempo = chat.tempo || 1;   // < 1 = schneller
-    const lesezeit = m => tempo * (Math.max(1600, (m.text || '').length * 55) + (m.img ? 2800 : m.snap ? 1200 : 0));
+    // Kurze Pausen und die Lesezeit etwas straffen. Die Zusatzzeit für Bilder bleibt konstant.
+    const tempo = chat.tempo ?? 0.88;   // < 1 = schneller
+    const lesezeit = m => tempo * Math.max(1600, (m.text || '').length * 55) + (m.img ? 2800 : m.snap ? 1200 : 0);
     const next = () => {
       if (i >= msgs.length) { done(); return; }
       const m = msgs[i];
