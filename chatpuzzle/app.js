@@ -382,7 +382,8 @@
       feed.scrollTop = feed.scrollHeight;
     };
     // Kurze Pausen und die Lesezeit etwas straffen. Die Zusatzzeit für Bilder bleibt konstant.
-    const tempo = chat.tempo ?? 0.82;   // < 1 = schneller
+    const handy = matchMedia('(max-width: 700px), (max-width: 950px) and (pointer: coarse)').matches;
+    const tempo = (chat.tempo ?? 0.82) * (handy ? 0.75 : 1);
     const lesezeit = m => tempo * Math.max(1600, (m.text || '').length * 55) + (m.img ? 2800 : m.snap ? 1200 : 0);
     const next = () => {
       if (i >= msgs.length) { done(); return; }
@@ -391,7 +392,7 @@
       if (m.t === 'c') {
         const typing = el('div', { class: 'm c typing' }, el('div', { class: 'b' }, el('span', { class: 'dots' }, el('span'), el('span'), el('span'))));
         seg(feed, chat, idx).appendChild(typing); feed.scrollTop = feed.scrollHeight; tippt = { typing, idx };
-        const d = tempo * Math.min(2900, 1050 + (m.text || '').length * 22);
+        const d = tempo * Math.min(handy ? 1900 : 2900, (handy ? 700 : 1050) + (m.text || '').length * 22);
         playTimer = setTimeout(() => { typing.remove(); tippt = null; zeige(m, idx); playTimer = setTimeout(next, lesezeit(m)); }, d);
       } else {
         zeige(m, idx);
