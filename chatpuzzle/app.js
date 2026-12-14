@@ -360,19 +360,29 @@
         return;
       }
       const nachricht = msgNode(chat, m, k);
+      const reaktion = nachricht.querySelector('.reakt-reihe, .reakt');
+      if (reaktion) reaktion.style.visibility = 'hidden';
       seg(feed, chat, k).appendChild(nachricht);
-      if (!alleSofort && m.reakt) {
-        const reaktion = nachricht.querySelector('.reakt-reihe, .reakt');
-        reaktion?.animate([
-          { opacity: 0, scale: '0.8' },
-          { opacity: 1, scale: '1' }
-        ], { delay: 420, duration: 160, easing: 'ease-out', fill: 'backwards' });
+      if (reaktion) {
+        // Erst die Nachricht zeichnen lassen, dann den Emoji-Abstand starten.
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+          setTimeout(() => {
+            if (!reaktion.isConnected) return;
+            reaktion.style.visibility = '';
+            if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+              reaktion.animate([
+                { opacity: 0, scale: '0.8' },
+                { opacity: 1, scale: '1' }
+              ], { duration: 160, easing: 'ease-out' });
+            }
+          }, 550);
+        }));
       }
       if (m.time) uhr.textContent = m.time;
       feed.scrollTop = feed.scrollHeight;
     };
     // Kurze Pausen und die Lesezeit etwas straffen. Die Zusatzzeit für Bilder bleibt konstant.
-    const tempo = chat.tempo ?? 0.88;   // < 1 = schneller
+    const tempo = chat.tempo ?? 0.82;   // < 1 = schneller
     const lesezeit = m => tempo * Math.max(1600, (m.text || '').length * 55) + (m.img ? 2800 : m.snap ? 1200 : 0);
     const next = () => {
       if (i >= msgs.length) { done(); return; }
@@ -381,7 +391,7 @@
       if (m.t === 'c') {
         const typing = el('div', { class: 'm c typing' }, el('div', { class: 'b' }, el('span', { class: 'dots' }, el('span'), el('span'), el('span'))));
         seg(feed, chat, idx).appendChild(typing); feed.scrollTop = feed.scrollHeight; tippt = { typing, idx };
-        const d = tempo * Math.min(3200, 1300 + (m.text || '').length * 22);
+        const d = tempo * Math.min(2900, 1050 + (m.text || '').length * 22);
         playTimer = setTimeout(() => { typing.remove(); tippt = null; zeige(m, idx); playTimer = setTimeout(next, lesezeit(m)); }, d);
       } else {
         zeige(m, idx);
