@@ -209,7 +209,7 @@ const CHATS = [
       { t: 'v', time: '19:31', text: 'was?? jay bitte das ist nicht lustig' },
       { t: 'c', time: '19:31', text: 'jay gibts nicht 😂 du hast 24h', phase: 4,
         note: 'Die „Freundschaft“ war von Anfang an gespielt. Zeitdruck soll verhindern, dass Patrizia nachdenkt oder Hilfe holt.' },
-      { t: 'v', time: '19:33', text: 'ich hab kein geld' },
+      { t: 'v', time: '19:33', text: 'ich hab kein geld. lass mich in ruhe!' },
       { t: 'c', time: '19:34', text: 'patrizia leitner, geboren 14.05.2009 🙂 steht in den ergebnislisten von deinen wettkämpfen. google is was feines', phase: 4,
         note: 'Das Geburtsdatum hat Patrizia ihm nie verraten. Er hat ihren Namen gegoogelt: Bei Tanzwettkämpfen veröffentlichen Vereine und Veranstalter Starter- und Ergebnislisten – oft mit Geburtsdatum, für alle einsehbar.' },
       { t: 'c', time: '19:34', text: 'lerchenweg 7 in leonding 📍 mama ärztin, mittwoch und freitag nachtdienst. dann bist du mit deinem kleinen bruder allein daheim', phase: 4 },
