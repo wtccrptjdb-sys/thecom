@@ -593,3 +593,53 @@ select.reason { font: inherit; padding: 8px 10px; border-radius: 10px; border: 2
 .phone.telegram .m:has(> .who) { flex-direction: column; align-items: flex-start; }
 .phone-head .av.neu { animation: avNeu .8s ease; }
 @keyframes avNeu { 0% { transform: scale(.4); } 60% { transform: scale(1.25); } 100% { transform: scale(1); } }
+
+/* ---------- WhatsApp (Chat 3): Einzelchat und Gruppe ---------- */
+.w-whatsapp { background: #25d366; color: #fff; }
+.phone.whatsapp .phone-head { background: #f6f6f6; color: #111; }
+.phone.whatsapp .phone-head .pf { color: #667781; }
+.phone.whatsapp .phone-head .av { background: #25d366; }
+.phone.whatsapp .feed, .phone .seg-whatsapp { background-color: #efeae2; background-image: radial-gradient(rgba(0,0,0,.045) 1.2px, transparent 1.2px); background-size: 18px 18px; }
+.phone .seg-whatsapp.raum-gruppe { background-color: #e2dcef; }
+.phone .seg-whatsapp .m.c .b { background: #fff; border-radius: 10px 10px 10px 3px; }
+.phone .seg-whatsapp .m.v .b { background: #d9fdd3; border-radius: 10px 10px 3px 10px; }
+.phone .seg-whatsapp .date span { background: #fff; color: #54656f; box-shadow: 0 1px 1px rgba(0,0,0,.08); }
+.phone .seg-whatsapp .sys { display: table; margin: 6px auto; background: #fff8c5; color: #54656f; border-radius: 8px; padding: 3px 10px; font-style: normal; }
+.phone .seg-whatsapp .m:has(> .who) { flex-direction: column; align-items: flex-start; }
+.phone .seg-whatsapp .m .who { font-size: .76em; font-weight: 700; margin: 6px 8px 1px; color: #e17076; }
+.phone.whatsapp .eingabe .feld { background: #fff; border: 1px solid #e2e2e2; }
+.raum-marke { display: none; }
+
+/* Abschnittskopf: in welchem Chat stehen die folgenden Nachrichten? */
+.raum-kopf {
+  position: sticky; top: 0; z-index: 3; display: flex; align-items: center; gap: calc(var(--u) * 8);
+  margin: calc(var(--u) * 8) calc(var(--u) * -10) calc(var(--u) * 6); padding: calc(var(--u) * 6) calc(var(--u) * 12);
+  background: #fff; border-bottom: 1px solid rgba(0,0,0,.08); box-shadow: 0 2px 6px rgba(0,0,0,.06);
+}
+.raum-kopf.raum-gruppe { background: #2b2238; color: #fff; }
+.rk-av { width: calc(var(--u) * 28); height: calc(var(--u) * 28); border-radius: 50%; overflow: hidden; flex: none; background: #25d366; color: #fff; display: grid; place-items: center; font-size: calc(var(--u) * 11); font-weight: 700; }
+.rk-av img { width: 100%; height: 100%; object-fit: cover; }
+.rk-txt { display: flex; flex-direction: column; line-height: 1.15; font-size: calc(var(--u) * 13); }
+.rk-txt span { font-size: .8em; opacity: .7; }
+
+/* Chat-Übersicht beim Wechsel */
+.wa-uebersicht {
+  position: absolute; inset: calc(var(--u) * 44) 0 0; z-index: 15; background: #fff; color: #111;
+  padding: calc(var(--u) * 8) calc(var(--u) * 14); animation: ueRein .3s ease both; font-size: calc(var(--u) * 14);
+}
+@keyframes ueRein { from { transform: translateX(-30%); opacity: 0; } to { transform: none; opacity: 1; } }
+.ue-kopf { display: flex; justify-content: space-between; color: #1a9c4a; font-size: .95em; }
+.ue-titel { font-size: 2em; font-weight: 800; margin: calc(var(--u) * 6) 0; }
+.ue-suche { background: #f0f2f5; color: #8696a0; border-radius: calc(var(--u) * 10); padding: calc(var(--u) * 7) calc(var(--u) * 10); margin-bottom: calc(var(--u) * 6); font-size: .9em; }
+.ue-zeile { display: flex; align-items: center; gap: calc(var(--u) * 10); padding: calc(var(--u) * 9) calc(var(--u) * 6); border-bottom: 1px solid #eee; border-radius: calc(var(--u) * 8); transition: background .2s; }
+.ue-av { width: calc(var(--u) * 46); height: calc(var(--u) * 46); border-radius: 50%; overflow: hidden; flex: none; background: #c7cdd1; color: #fff; display: grid; place-items: center; font-weight: 700; }
+.ue-av img { width: 100%; height: 100%; object-fit: cover; }
+.ue-mitte { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.ue-text { color: #667781; font-size: .88em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ue-rechts { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; font-size: .75em; color: #667781; }
+.ue-zeit.neu { color: #1a9c4a; font-weight: 700; }
+.ue-badge { background: #25d366; color: #fff; border-radius: 999px; min-width: 1.6em; text-align: center; padding: 0 5px; font-weight: 700; }
+.ue-ziel.tipp { background: #e7f8ec; }
+.ue-ziel.tipp .ue-av { box-shadow: 0 0 0 3px #25d366; }
+@media (prefers-reduced-motion: reduce) { .wa-uebersicht { animation: none; } }
+.seg[hidden] { display: none !important; }

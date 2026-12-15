@@ -111,22 +111,64 @@
   const ICON_SIGNAL = '<svg viewBox="0 0 18 12" aria-hidden="true"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>';
   const ICON_WLAN = '<svg viewBox="0 0 16 12" aria-hidden="true"><path d="M8 2.2c2.4 0 4.6.9 6.3 2.5l1.2-1.3A10.7 10.7 0 0 0 8 .4 10.7 10.7 0 0 0 .5 3.4l1.2 1.3A9 9 0 0 1 8 2.2Zm0 3.6c1.4 0 2.8.5 3.8 1.5l1.3-1.3A7.2 7.2 0 0 0 8 4a7.2 7.2 0 0 0-5.1 2L4.2 7.3c1-1 2.4-1.5 3.8-1.5Zm0 3.6c-.6 0-1.1.2-1.5.6L8 11.6l1.5-1.6c-.4-.4-.9-.6-1.5-.6Z"/></svg>';
   const ICON_AKKU = '<svg class="akku" viewBox="0 0 27 13" aria-hidden="true"><rect x=".5" y=".5" width="23" height="12" rx="3.5" fill="none" stroke="currentColor" opacity=".45"/><rect x="2" y="2" width="17" height="9" rx="2"/><path d="M25 4.5v4a2 2 0 0 0 0-4Z" opacity=".5"/></svg>';
-  const EINGABE = { game: 'Zum Chatten hier tippen', tiktok: 'Nachricht senden …', snap: 'Chat senden', discord: null, telegram: 'Nachricht', insta: 'Nachricht senden …' };
+  const EINGABE = { game: 'Zum Chatten hier tippen', tiktok: 'Nachricht senden …', snap: 'Chat senden', discord: null, telegram: 'Nachricht', whatsapp: 'Nachricht', insta: 'Nachricht senden …' };
 
   /* Plattform je Nachricht: chat.start = früherer Kanal (z. B. TikTok), eine Nachricht mit „wechsel“ schaltet um */
-  const PLATTFORM = { game: 'Roblox · Spiel-Chat', tiktok: 'TikTok', snap: 'Snapchat', discord: 'Discord', telegram: 'Telegram', insta: 'Instagram' };
+  const PLATTFORM = { game: 'Roblox · Spiel-Chat', tiktok: 'TikTok', snap: 'Snapchat', discord: 'Discord', telegram: 'Telegram', whatsapp: 'WhatsApp', insta: 'Instagram' };
   function themeAt(chat, i) {
     let th = chat.start ? chat.start.theme : chat.theme;
     for (let k = 0; k <= i && k < chat.messages.length; k++) if (chat.messages[k].wechsel) th = chat.messages[k].wechsel;
     return th;
   }
-  // Container für Nachricht i: jede Plattform bekommt einen eigenen optischen Abschnitt
+  // Chat innerhalb der App (z. B. WhatsApp: Einzelchat oder Gruppe); null, wenn der Chat keine Räume hat
+  function raumAt(chat, i) {
+    if (!chat.raeume || themeAt(chat, i) !== chat.theme) return null;
+    let r = 'privat';
+    for (let k = 0; k <= i && k < chat.messages.length; k++) if (chat.messages[k].raum) r = chat.messages[k].raum;
+    return r;
+  }
+  // Ein Chatwechsel wird beim Abspielen über die Übersicht gezeigt – nur nicht beim allerersten Öffnen nach dem App-Wechsel
+  const animiert = (m, k) => k > 0 && !S.chat.messages[k - 1].wechsel;
+  // WhatsApp-Chatliste: der Chat mit der neuen Nachricht steht oben
+  function chatUebersicht(chat, k, m, nz) {
+    const letzte = raum => {
+      for (let j = k - 1; j >= 0; j--) { const x = chat.messages[j]; if (['c', 'v', 'o'].includes(x.t) && raumAt(chat, j) === raum) return { x, j }; }
+      return null;
+    };
+    const zeile = (name, img, text, zeit, badge, ziel) => el('div', { class: 'ue-zeile' + (ziel ? ' ue-ziel' : '') },
+      el('span', { class: 'ue-av' }, img ? el('img', { src: img, alt: '' }) : initials(name)),
+      el('span', { class: 'ue-mitte' }, el('b', {}, name), el('span', { class: 'ue-text' }, text)),
+      el('span', { class: 'ue-rechts' }, el('span', { class: 'ue-zeit' + (badge ? ' neu' : '') }, zeit || ''), badge ? el('span', { class: 'ue-badge' }, badge) : null));
+    const raumZeile = (raum, ziel) => {
+      const r = chat.raeume[raum], l = letzte(raum);
+      if (ziel && m.vorschau) return zeile(r.name, r.img, m.vorschau.text, nz ? nz.time : '', '1', true);
+      const txt = l ? (l.x.t === 'v' ? '✓✓ ' : l.x.von ? l.x.von.split(' ')[0] + ': ' : '') + ([l.x.media, l.x.text].filter(Boolean).join(' ')) : (raum === 'gruppe' ? 'mara hat dich hinzugefügt' : '');
+      return zeile(r.name, r.img, txt, l ? l.x.time : '', null, ziel);
+    };
+    const andere = Object.keys(chat.raeume).filter(r => r !== m.raum && letzte(r));
+    return el('div', { class: 'wa-uebersicht', 'aria-hidden': 'true' },
+      el('div', { class: 'ue-kopf' }, el('span', {}, 'Bearbeiten'), el('span', { class: 'ue-icons' }, '📷 ✏️')),
+      el('div', { class: 'ue-titel' }, 'Chats'),
+      el('div', { class: 'ue-suche' }, '🔍 Fragen oder suchen'),
+      raumZeile(m.raum, true),
+      andere.map(r => raumZeile(r, false)),
+      (chat.uebersicht || []).map(u => zeile(u.name, u.img, u.text, u.zeit)));
+  }
+  // Kopf eines Raum-Abschnitts im Verlauf: zeigt deutlich, in welchem Chat die Nachrichten stehen
+  function raumKopf(chat, raum) {
+    const r = chat.raeume[raum];
+    return el('div', { class: 'raum-kopf raum-' + raum },
+      el('span', { class: 'rk-av' }, r.img ? el('img', { src: r.img, alt: '' }) : initials(r.name)),
+      el('span', { class: 'rk-txt' }, el('b', {}, r.name), el('span', {}, (raum === 'gruppe' ? '👥 ' : '💬 ') + r.art)));
+  }
+  // Container für Nachricht i: jede Plattform (und jeder Chat darin) bekommt einen eigenen optischen Abschnitt
   function seg(feed, chat, i) {
-    const th = themeAt(chat, i);
+    const th = themeAt(chat, i), raum = raumAt(chat, i), key = th + '|' + (raum || '');
     let last = feed.lastElementChild;
-    if (!last || !last.classList.contains('seg') || last.dataset.th !== th) {
-      last = el('div', { class: 'seg seg-' + th, 'data-th': th });
+    if (!last || !last.classList.contains('seg') || last.dataset.key !== key) {
+      last = el('div', { class: 'seg seg-' + th + (raum ? ' raum-' + raum : ''), 'data-th': th, 'data-key': key, 'data-raum': raum || '' });
       if (th === 'game') last.appendChild(spielSzene(chat));
+      if (raum) last.appendChild(raumKopf(chat, raum));
       feed.appendChild(last);
     }
     const m = chat.messages[i];
@@ -176,7 +218,10 @@
   function phoneShell(chat, extraClass = '', amEnde = true) {
     // Kopfzeile: kann sich im Chat ändern (m.kopf = { img, name }); außerhalb des Abspielens gilt der Endstand
     let kopf = { img: chat.contactImg, name: chat.contact };
-    if (amEnde) chat.messages.forEach(m => { if (m.kopf) kopf = Object.assign({}, kopf, m.kopf); });
+    if (amEnde) chat.messages.forEach(m => {
+      if (m.kopf) kopf = Object.assign({}, kopf, m.kopf);
+      if (m.raum && chat.raeume) kopf = chat.raeume[m.raum];
+    });
     const feed = el('div', { class: 'feed', id: 'feed' });
     // Höhe des sichtbaren Chatbereichs: die Spielszene bleibt beim Scrollen stehen
     if ('ResizeObserver' in window) new ResizeObserver(() => feed.style.setProperty('--feedh', feed.clientHeight + 'px')).observe(feed);
@@ -190,7 +235,7 @@
         el('div', { class: 'phone-head' },
           el('span', { class: 'zurueck' }, '‹'),
           el('div', { class: 'av' }, kopf.img ? el('img', { src: kopf.img, alt: '' }) : initials(kopf.name)),
-          el('div', {}, el('div', { class: 'nm' }, kopf.name), el('div', { class: 'pf' }, chat.platformTitle)),
+          el('div', {}, el('div', { class: 'nm' }, kopf.name), el('div', { class: 'pf' }, kopf.info || chat.platformTitle)),
           el('div', { class: 'aktionen' }, el('span', {}, '📞'), el('span', {}, '📹'))
         ),
         feed,
@@ -212,11 +257,13 @@
         el('span', { class: 'noti-body' }, m.text)));
   }
 
+  const nameFarbe = n => ['#1f7aec', '#c2185b', '#00897b', '#e65100', '#6a1b9a'][[...n].reduce((a, c) => a + c.codePointAt(0), 0) % 5];
+
   function msgNode(chat, m, i) {
     if (m.t === 'date') return el('div', { class: 'date' }, el('span', {}, m.text));
     if (m.t === 'sys' && m.wechsel) {
       const von = themeAt(chat, i - 1), nach = m.wechsel;
-      const BG = { tiktok: '#121212', snap: '#ffffff', game: '#3f8f3a', discord: '#313338', telegram: '#cfe3b9', insta: '#ffffff' };
+      const BG = { tiktok: '#121212', snap: '#ffffff', game: '#3f8f3a', discord: '#313338', telegram: '#cfe3b9', whatsapp: '#efeae2', insta: '#ffffff' };
       const infoFarbe = ['discord', 'tiktok'].includes(nach) ? '#b5bac1' : '#666';
       return el('div', { class: 'wechsel', role: 'note', 'aria-label': m.text, style: `background:linear-gradient(${BG[von] || '#fff'}, ${BG[nach] || '#fff'});--info:${infoFarbe}` },
         el('span', { class: 'w-pill' },
@@ -225,6 +272,7 @@
           el('span', { class: 'w-app w-' + nach }, PLATTFORM[nach] || nach)),
         el('span', { class: 'w-info' }, 'Ab hier schreiben sie auf ' + (PLATTFORM[nach] || nach)));
     }
+    if (m.t === 'sys' && m.raum) return el('div', { class: 'raum-marke', 'data-i': i });   // Chatwechsel: sichtbar über den Abschnittskopf
     if (m.t === 'sys' && m.screenshot) return el('div', { class: 'sys screenshot' }, el('span', {}, el('i', { 'aria-hidden': 'true' }), m.text));
     if (m.t === 'sys') return el('div', { class: 'sys' }, m.text);
     const isO = m.t === 'o';   // anderer Mitspieler
@@ -239,7 +287,7 @@
           el('span', { class: 'k-meta' }, 'Antworten')),
         el('span', { class: 'k-herz', 'aria-hidden': 'true' }, '♡')));
     const who = isO ? m.von : isC ? chat.contact : (th === 'snap' ? 'Ich' : chat.nick || chat.person.split(',')[0].toLowerCase());
-    const showWho = th === 'snap' || th === 'discord' || th === 'game' || (th === 'telegram' && (isO || m.gruppe));
+    const showWho = th === 'snap' || th === 'discord' || th === 'game' || (['telegram', 'whatsapp'].includes(th) && (isO || m.gruppe));
     const bubble = el('div', { class: 'b' },
       m.img ? el('span', { class: 'foto' + (/Video/.test(m.media || '') ? ' video' : '') },
         el('img', { src: m.img, alt: (m.media || 'Bild').replace(/^\S+\s/, ''), loading: 'lazy' })) :
@@ -249,7 +297,7 @@
       el('span', { class: 'tm' }, m.time || '')
     );
     return el('div', { class: isO ? 'm c o' : 'm ' + m.t, 'data-i': i },
-      showWho ? el('div', { class: 'who' }, (th === 'snap' ? who.toUpperCase() : who)) : null,
+      showWho ? el('div', { class: 'who', style: isO && th === 'whatsapp' ? 'color:' + nameFarbe(who) : '' }, (th === 'snap' ? who.toUpperCase() : who)) : null,
       bubble,
       Array.isArray(m.reakt) ? el('div', { class: 'reakt-reihe' }, m.reakt.map(r => el('span', { class: 'reakt' }, r))) :
       m.reakt ? el('div', { class: 'reakt', title: 'Reaktion von ' + (isC ? vorname(chat) : chat.contact) }, m.reakt) : null
@@ -349,6 +397,36 @@
         if (m.kopf.name) nm.textContent = m.kopf.name;
         av.classList.remove('neu'); void av.offsetWidth; av.classList.add('neu');
       }
+      if (m.raum && chat.raeume) {   // Wechsel zwischen Einzelchat und Gruppe
+        const r = chat.raeume[m.raum];
+        const umschalten = () => {
+          const av = phone.querySelector('.phone-head .av');
+          av.textContent = ''; av.appendChild(r.img ? el('img', { src: r.img, alt: '' }) : document.createTextNode(initials(r.name)));
+          phone.querySelector('.phone-head .nm').textContent = r.name;
+          phone.querySelector('.pf').textContent = r.info;
+          if (!alleSofort && animiert(m, k)) feed.querySelectorAll('.seg').forEach(sg => { sg.hidden = sg.dataset.raum !== m.raum; });
+          seg(feed, chat, k).appendChild(msgNode(chat, m, k));
+          feed.scrollTop = feed.scrollHeight;
+        };
+        if (alleSofort || !animiert(m, k)) { umschalten(); return; }
+        const nz = msgs.slice(k + 1).find(x => x.time);
+        let t = 0;
+        if (m.vorschau) {   // Vorschau oben am Bildschirm
+          screen.querySelectorAll('.noti-banner').forEach(n => n.remove());
+          const ban = notiNode({ app: 'WhatsApp', farbe: '#25d366', title: m.vorschau.titel, time: nz ? nz.time : 'jetzt', text: m.vorschau.text }, 'noti-banner');
+          screen.appendChild(ban);
+          setTimeout(() => ban.classList.add('weg'), 1300);
+          setTimeout(() => ban.remove(), 1800);
+          t = 1400;
+        }
+        setTimeout(() => {   // zurück zur Chat-Übersicht, dann den richtigen Chat antippen
+          const ov = chatUebersicht(chat, k, m, nz);
+          screen.appendChild(ov);
+          setTimeout(() => ov.querySelector('.ue-ziel').classList.add('tipp'), 1000);
+          setTimeout(() => { ov.remove(); umschalten(); }, 1800);
+        }, t);
+        return;
+      }
       if (m.t === 'noti') {   // andere App: nur als Vorschau oben am Bildschirm, nie im Chatverlauf
         if (alleSofort) return;
         screen.querySelectorAll('.noti-banner').forEach(n => n.remove());
@@ -396,7 +474,7 @@
         playTimer = setTimeout(() => { typing.remove(); tippt = null; zeige(m, idx); playTimer = setTimeout(next, lesezeit(m)); }, d);
       } else {
         zeige(m, idx);
-        playTimer = setTimeout(next, m.t === 'date' ? 1600 * tempo : m.t === 'sys' ? 2200 * tempo : m.t === 'noti' ? 2700 : lesezeit(m));
+        playTimer = setTimeout(next, m.raum && chat.raeume && animiert(m, idx) ? (m.vorschau ? 3500 : 2100) : m.t === 'date' ? 1600 * tempo : m.t === 'sys' ? 2200 * tempo : m.t === 'noti' ? 2700 : lesezeit(m));
       }
     };
     const showAll = () => {
