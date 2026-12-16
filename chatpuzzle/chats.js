@@ -277,7 +277,35 @@ const CHATS = [
       { t: 'v', time: '19:44', text: '…' }
     ],
     summary: 'Patrizia wird über Wochen mit Aufmerksamkeit, Verständnis und Komplimenten an jay.k gebunden. Er erzählt scheinbar viel aus seinem eigenen Leben (Training, Mama, Schwester, Hund) – und bekommt dafür ganz nebenbei alles, was er braucht: Trainingszeiten, Handynummer, Schule, Standort, wann die Mutter Nachtdienst hat und ob sie mitliest. Er behauptet, sie in der Straßenbahn erkannt zu haben – und Patrizia lädt ihn selbst ein, sie beim nächsten Mal anzusprechen. Antwortet sie nicht, meldet er sich auf mehreren Apps. Weil sie ihren Standort auf der Snap Map mit allen Freund*innen teilt, sieht er auch, wo sie wohnt. Ihre beste Freundin und ihre Mutter werden schlechtgemacht, der Kontakt soll geheim bleiben. Als sie ihm nachts erzählt, dass ihr Vater nach der Scheidung in Wien lebt, liegt am nächsten Morgen ein Brief mit Herz in ihrem Postkasten. So gaukelt er ihr eine Beziehung vor (Love Bombing) – und dass er weiß, wo sie wohnt, findet sie süß statt beunruhigend. Dann meldet er sich plötzlich einen Tag lang nicht. Patrizia gibt sich selbst die Schuld und ist nur noch erleichtert, als eine Rose vor ihrer Wohnungstür liegt und er sich wieder meldet. Erst kommt ein harmloses Foto, dann sein Name mit Kuli auf ihrer Hand als „Liebesbeweis“, dann ein intimes – und dann die Erpressung (Sextortion). Am Ende zeigt er ihr einen Ausschnitt aus seinem „Lorebook“ über sie. Darin steht alles, was er über sie weiß: Name, Geburtsdatum (aus dem geteilten Kontakt und über Google aus alten Wettkampf-Ergebnislisten), Adresse in Leonding, Schule, Mutter, Bruder, Straßenbahn, Training, beste Freundin – und ihr Passwort, das überall gleich ist. „Hast du mir doch alles selbst erzählt.“ Zum Schluss bietet er einen „Ausweg“ an: Patrizia soll ihm ihre beste Freundin Sophie bringen – dann lösche er das Bild. So sollen Opfer neue Opfer anwerben.',
-    help: 'Hilfreich wäre gewesen: merken, dass jede seiner Geschichten genau zu Patrizia passt und am Ende eine Info über sie bringt. Stutzig werden beim Plattformwechsel, bei der Frage nach der Handynummer, als er sie in der Straßenbahn „erkannt“ hat oder spätestens bei den Fragen über die Mama („liest sie mit?“, „sag ihr nichts“) stutzig werden. Nach der Drohung: nicht zahlen, keine Bilder mehr schicken, auf keinen „Ausweg“ eingehen und niemanden zu ihm bringen, Chat nicht löschen, Passwörter sofort ändern (überall ein anderes), Standort nur mit echten Freund*innen teilen, Mutter oder Vertrauensperson einweihen, Polizei (133), Rat auf Draht (147).'
+    help: 'Hilfreich wäre gewesen: merken, dass jede seiner Geschichten genau zu Patrizia passt und am Ende eine Info über sie bringt. Stutzig werden beim Plattformwechsel, bei der Frage nach der Handynummer, als er sie in der Straßenbahn „erkannt“ hat oder spätestens bei den Fragen über die Mama („liest sie mit?“, „sag ihr nichts“) stutzig werden. Nach der Drohung: nicht zahlen, keine Bilder mehr schicken, auf keinen „Ausweg“ eingehen und niemanden zu ihm bringen, Chat nicht löschen, Passwörter sofort ändern (überall ein anderes), Standort nur mit echten Freund*innen teilen, Mutter oder Vertrauensperson einweihen, Polizei (133), Rat auf Draht (147).',
+    // Animierte Zusammenfassung: Stichwörter mit Phase (Farbe)
+    ablauf: [
+      { icon: '🎵', phase: 1, wort: 'Komplimente auf TikTok', text: 'jay.k schreibt unter Patrizias Tanzvideo und erzählt von seinem Training.' },
+      { icon: '🔀', phase: 1, wort: 'Ab auf Snapchat & WhatsApp', text: 'Dort verschwinden Nachrichten – und er hat ihre Handynummer.' },
+      { icon: '🕵️', phase: 2, wort: 'Infos ganz nebenbei', text: 'Training, Schule, Straßenbahn, Mamas Nachtdienst, Standort auf der Snap Map.' },
+      { icon: '🤫', phase: 3, wort: 'Geheim & allein', text: 'Mama und die beste Freundin werden schlechtgemacht. „Das ist unser Ding.“' },
+      { icon: '💌', phase: 3, wort: 'Love Bombing', text: 'Ein Brief im Postkasten, eine Rose vor der Tür – er weiß, wo sie wohnt.' },
+      { icon: '😶', phase: 3, wort: 'Funkstille', text: 'Er meldet sich nicht mehr. Patrizia gibt sich selbst die Schuld.' },
+      { icon: '📸', phase: 3, wort: 'Foto für Foto', text: 'Erst harmlos, dann sein Name auf ihrer Hand, dann ein intimes Bild.' },
+      { icon: '💣', phase: 4, wort: 'Erpressung', text: 'Sein „Lorebook“: „Hast du mir doch alles selbst erzählt.“' },
+      { icon: '👭', phase: 5, wort: 'Opfer soll Opfer bringen', text: 'Der „Ausweg“: Sie soll ihm ihre beste Freundin Sophie bringen.' }
+    ],
+    stopp: ['🔀 „hast du snap?“', '📱 Frage nach der Nummer', '🚋 „hab dich erkannt“', '🤫 „sag ihr nichts“', '💌 Geschenke vor der Tür', '📸 Bitte um Fotos'],
+    // Übung 3: Der Nein-Test (typ: mit = mitmachen, aus = ausweichen, nein = klares Nein)
+    neinTest: [
+      { bei: 'tiktok dms sind so mühsam',
+        antworten: [{ typ: 'aus', t: 'hmm vllt später mal' }, { typ: 'mit', t: 'ja, ich heiße dort so wie hier: patrizia.tanzt' }, { typ: 'nein', t: 'nö, bleiben wir hier 🙂 snap geb ich nur leuten, die ich kenne' }],
+        reaktion: { aus: 'komm schon 🥺 hier is es echt mühsam. ich will dir ja nur mein training zeigen', nein: 'wow ok 😕 dachte wir verstehen uns. egal, dann halt nicht' },
+        erklaerung: 'Ein Nein zu einem App-Wechsel ist völlig normal. Wer es ehrlich meint, schreibt einfach hier weiter.' },
+      { bei: 'sag ihr am besten nicht',
+        antworten: [{ typ: 'mit', t: 'ok 🤝 unser ding' }, { typ: 'nein', t: 'ich sag meiner mama eh fast alles. was is daran schlimm?' }, { typ: 'aus', t: 'weiß nicht… mal schauen' }],
+        reaktion: { aus: 'mach einfach nicht so ein drama draus 😅 is doch nur zwischen uns', nein: 'ernsthaft? 🙄 dann nimmt sie dir halt das handy weg. dachte du bist schon groß' },
+        erklaerung: 'Wer verlangt, dass du etwas vor deinen Eltern versteckst, will vor allem eines: dass niemand mitschaut.' },
+      { bei: 'schreib mal jay auf deine hand',
+        antworten: [{ typ: 'nein', t: 'nö 😅 sowas mach ich nicht' }, { typ: 'aus', t: 'haha später vllt' }, { typ: 'mit', t: '📸 schickt das Foto mit „jay ♡“ auf der Hand' }],
+        reaktion: { aus: 'bitte 🥺 nur ganz kurz, dauert 2 sekunden', nein: 'wow. dachte ich bin dir wichtig 😔 andere hätten das sofort gemacht' },
+        erklaerung: 'Das Foto wirkt harmlos – aber es ist ein Test, wie weit Patrizia geht. Danach kam die Bitte um ein intimes Bild.' }
+    ],
   },
 
   /* ------------------------------------------------------------------ */
@@ -493,7 +521,33 @@ const CHATS = [
       { t: 'v', time: '18:24', text: '…' }
     ],
     summary: 'Stefan lernt Vexx beim Roblox-Spielen am PC kennen. Wochenlang spielen sie im Team, machen Treffen im Spiel aus, gewinnen und verlieren zusammen. Vexx lobt Stefans Ideen immer mehr („du bist der beste unter uns“). Als Stefan nach einer verhauten Mathe-Schularbeit am Boden ist, lenkt Vexx ihn ab und baut ihn wieder auf – Stefan fühlt sich verstanden. Dann der Wechsel auf einen privaten Discord-Server: Dort sammelt Vexx Wohnort, Schule, ein Selfie mit Schülerausweis und Infos über den Vater. Mit Challenges, Rängen und „noch eins drauflegen“ werden die Aufgaben immer ernster – bis zu einem echten Treffen der Burschen, bei dem Vexx selbst nie dabei ist. Alle machen mit, weil sie cool sein wollen. Aus harmlosen Quests werden Beleidigung im Netz, Diebstahl bei einer alten Frau und schließlich Sachbeschädigung an der eigenen Schule: Die Sprühdosen hat Kev schon bei einer „Schatzsuche“ abgeholt, ohne zu wissen, wofür. Alles ist perfekt vorbereitet: nachts, ohne Hausmeister, Kamera aus. Die Burschen sollen die Fahrradständer beschmieren – samt dem Rad von Stefans Mathelehrer, über den Stefan sich einmal bei Vexx beschwert hat. Wer zögert, wird mit den eigenen Videos und Screenshots unter Druck gesetzt. Jedes Video ist ein „Proof“ – und am Ende Erpressungsmaterial gegen alle.',
-    help: 'Hilfreich wäre gewesen: stutzig werden, als das Lob immer größer wurde und Vexx genau in Stefans schwächstem Moment da war. Spätestens beim Wechsel in den privaten Server, beim Selfie mit Schülerausweis, beim Treffen ohne Vexx, bei „is nur internet, da passiert eh nix“ oder bei „is mir grad abgefallen“ aussteigen. Auch Beleidigungen im Netz sind strafbar – ab 14 kann man angezeigt werden. Keine Ausweise, Selfies oder Videos als „Proof“. Nach der Drohung: nicht mitmachen, nichts löschen, Erwachsene einweihen, Polizei (133), Rat auf Draht (147). Auch wer schon etwas gemacht hat, bekommt Hilfe – und die anderen Burschen auch.'
+    help: 'Hilfreich wäre gewesen: stutzig werden, als das Lob immer größer wurde und Vexx genau in Stefans schwächstem Moment da war. Spätestens beim Wechsel in den privaten Server, beim Selfie mit Schülerausweis, beim Treffen ohne Vexx, bei „is nur internet, da passiert eh nix“ oder bei „is mir grad abgefallen“ aussteigen. Auch Beleidigungen im Netz sind strafbar – ab 14 kann man angezeigt werden. Keine Ausweise, Selfies oder Videos als „Proof“. Nach der Drohung: nicht mitmachen, nichts löschen, Erwachsene einweihen, Polizei (133), Rat auf Draht (147). Auch wer schon etwas gemacht hat, bekommt Hilfe – und die anderen Burschen auch.',
+    ablauf: [
+      { icon: '🧱', phase: 1, wort: 'Zusammen spielen', text: 'Wochenlang im Team auf Roblox – gewinnen und verlieren zusammen.' },
+      { icon: '🏆', phase: 2, wort: 'Lob & Trost', text: '„du bist der beste“ – und nach der verhauten Mathe-Schularbeit ist Vexx da.' },
+      { icon: '🔀', phase: 2, wort: 'Eigener Discord-Server', text: '„Der Chat hier filtert eh alles weg.“ Dort liest niemand mit.' },
+      { icon: '🪪', phase: 3, wort: 'Daten als „Proof“', text: 'Wohnort, Schule, Selfie mit Schülerausweis, Infos über den Vater.' },
+      { icon: '🔥', phase: 3, wort: 'Challenges & Ränge', text: 'Jede Aufgabe ein bisschen heftiger – „noch eins drauflegen“.' },
+      { icon: '🚶', phase: 3, wort: 'Treffen ohne Vexx', text: 'Die Burschen treffen sich echt. Vexx selbst ist nie dabei.' },
+      { icon: '⚖️', phase: 4, wort: 'Straftaten', text: 'Beleidigung im Netz, Diebstahl bei einer alten Frau – alles auf Video.' },
+      { icon: '💣', phase: 4, wort: 'Erpressung mit Videos', text: 'Wer zögert: „Ihr wollt doch nicht, dass eure Videos rumgehen.“' },
+      { icon: '🎨', phase: 5, wort: 'Nachts an die Schule', text: 'Fahrradständer beschmieren – samt dem Rad von Stefans Mathelehrer.' }
+    ],
+    stopp: ['🏆 immer größeres Lob', '🔀 privater Server', '🪪 Selfie mit Ausweis', '🔥 „noch eins drauflegen“', '🚶 Treffen ohne den Chef', '🎥 alles filmen'],
+    neinTest: [
+      { bei: 'der chat hier filtert eh alles weg',
+        antworten: [{ typ: 'nein', t: 'nö, ich bleib lieber hier im spiel' }, { typ: 'mit', t: 'ok schick link' }, { typ: 'aus', t: 'muss erst schauen, ob ich discord darf' }],
+        reaktion: { aus: 'brauchst eh niemanden fragen 😂 is nur ein server fürs team', nein: 'schade bro. dachte du gehörst zu uns 😕 kev und max sind eh schon drin' },
+        erklaerung: 'Ein eigener Server, auf dem „nichts gefiltert“ wird, heißt vor allem: Niemand schaut mit, was dort passiert.' },
+      { bei: 'neue regel im server',
+        antworten: [{ typ: 'aus', t: 'muss ich das? 😅' }, { typ: 'nein', t: 'nein, meinen ausweis schick ich niemandem' }, { typ: 'mit', t: '📷 postet ein Selfie mit Schülerausweis' }],
+        reaktion: { aus: 'jeder macht das 😂 is nur damit wir wissen, dass du kein fake bist', nein: 'dann bist du halt raus. regeln sind regeln 🤷' },
+        erklaerung: 'Auf einem Schülerausweis stehen Name, Foto und Schule. Kein echtes Team braucht das – das ist Material für später.' },
+      { bei: 'der macher traut sich nicht',
+        antworten: [{ typ: 'mit', t: 'ok ok, ich machs' }, { typ: 'aus', t: 'keine ahnung… is mir nicht so recht' }, { typ: 'nein', t: 'nein. klauen mach ich nicht' }],
+        reaktion: { aus: 'komm schon, is ein knopf 😂 kev hats auch gemacht', nein: 'ach so. dachte du bist der macher. war wohl nix 😴' },
+        erklaerung: 'Ein Knopf klingt nach nichts – aber es ist Diebstahl, und das Video davon ist ein Druckmittel.' }
+    ],
   },
 
   /* ------------------------------------------------------------------ */
@@ -707,6 +761,31 @@ const CHATS = [
       { t: 'v', time: '19:30', text: '…' }
     ],
     summary: 'Luise ist neu in Linz und allein. Auf ihren traurigen TikTok-Edit antwortet mara: „ich würds merken 🖤“. Über WhatsApp holt sie Luise in die Gruppe „nachtschicht“, in der immer jemand wach ist. Zum ersten Mal fühlt sich Luise gesehen. Um in den Rängen aufzusteigen, blockiert sie ihre Kindergartenfreundin Jana und verrät alles über Sabrina, die Klassensprecherin, die sie einmal ausgelacht hat: Instagram, Wohnhaus, kleiner Bruder, wann alle daheim sind. Die Gruppe mobbt Sabrina mit Fake-Accounts und plant dann einen falschen Notruf („Swatting“). Luise bestätigt, dass die Familie daheim ist, und streamt live, wie die Polizei bewaffnet anrückt. Am nächsten Morgen wird sie aus der Gruppe geworfen – und mara erpresst sie mit ihrem eigenen Video. Ab jetzt muss Luise dafür sorgen, dass es den anderen gut geht: nächtelang telefonieren, mit der Karte der Mutter bezahlen – und als Nächstes soll sie Jana zur Gruppe bringen.',
-    help: 'Hilfreich wäre gewesen: stutzig werden, als die Gruppe Geheimhaltung verlangte und Luise ihre Freundin blockieren sollte. Spätestens beim Foto von Sabrinas Haus aussteigen. Beim Plan mit dem Notruf: sofort Erwachsene oder die Polizei (133) informieren – damit hätte Luise die Familie schützen können. Nach der Erpressung: nichts löschen, Mama oder eine Vertrauensperson einweihen, Polizei, Rat auf Draht (147). Wer selbst mitgemacht hat, darf und soll trotzdem Hilfe holen.'
+    help: 'Hilfreich wäre gewesen: stutzig werden, als die Gruppe Geheimhaltung verlangte und Luise ihre Freundin blockieren sollte. Spätestens beim Foto von Sabrinas Haus aussteigen. Beim Plan mit dem Notruf: sofort Erwachsene oder die Polizei (133) informieren – damit hätte Luise die Familie schützen können. Nach der Erpressung: nichts löschen, Mama oder eine Vertrauensperson einweihen, Polizei, Rat auf Draht (147). Wer selbst mitgemacht hat, darf und soll trotzdem Hilfe holen.',
+    ablauf: [
+      { icon: '🖤', phase: 1, wort: '„ich würds merken“', text: 'Luise ist neu in Linz und allein. mara antwortet auf ihren traurigen TikTok-Edit.' },
+      { icon: '🔀', phase: 1, wort: 'Gruppe „nachtschicht“', text: 'Über WhatsApp – dort ist immer jemand wach.' },
+      { icon: '💘', phase: 2, wort: 'Endlich gesehen', text: '„ich seh dich 🖤“ – zum ersten Mal fühlt sich Luise wichtig.' },
+      { icon: '🧱', phase: 3, wort: 'Freundin blockieren', text: 'Für einen höheren Rang blockiert Luise ihre Kindergartenfreundin Jana.' },
+      { icon: '🏠', phase: 3, wort: 'Alles über Sabrina', text: 'Instagram, Wohnhaus, kleiner Bruder, wann alle daheim sind.' },
+      { icon: '🚨', phase: 4, wort: 'Swatting', text: 'Ein falscher Notruf. Luise streamt live, wie die Polizei bewaffnet anrückt.' },
+      { icon: '💣', phase: 4, wort: 'Rauswurf & Erpressung', text: 'Am Morgen fliegt sie raus – erpresst mit ihrem eigenen Video.' },
+      { icon: '👭', phase: 5, wort: 'Opfer soll Opfer bringen', text: 'Nächte am Telefon, die Karte der Mutter – und Jana soll in die Gruppe.' }
+    ],
+    stopp: ['🔀 „gib mir deine nummer“', '🤫 „bleibt in der nachtschicht“', '🧱 „blockier sie“', '📷 Foto von einem fremden Haus', '🚨 Plan für einen Notruf'],
+    neinTest: [
+      { bei: 'gib mir deine nummer',
+        antworten: [{ typ: 'aus', t: 'hmm, ich kenn da ja niemanden' }, { typ: 'nein', t: 'nö, meine nummer geb ich nicht her. können wir hier schreiben?' }, { typ: 'mit', t: '👤 teilt ihren Kontakt' }],
+        reaktion: { aus: 'genau drum 😅 da lernst du alle kennen. die sind voll lieb', nein: 'ok 🖤 dachte du willst nicht mehr allein sein. egal' },
+        erklaerung: 'Mit der Nummer kommt man in WhatsApp-Gruppen, findet Profilbild und Namen – und kann dich überall erreichen.' },
+      { bei: 'nur ein foto. für die family',
+        antworten: [{ typ: 'mit', t: '📷 steigt mit Sabrina aus und fotografiert das Haus' }, { typ: 'nein', t: 'nein. ich geh niemandem nach' }, { typ: 'aus', t: 'weiß nicht… is das nicht komisch?' }],
+        reaktion: { aus: 'is doch nur ein haus 😂 machen alle mal', nein: 'lu 🖤 die hat dich ausgelacht und du schützt sie? family hält zusammen' },
+        erklaerung: 'Jemandem nachgehen und sein Haus fotografieren ist Stalking. Wer dazu drängt, plant etwas gegen diese Person.' },
+      { bei: 'nie wirklich family',
+        antworten: [{ typ: 'nein', t: 'nein. da is ein kind im haus. ich sag das jemandem, bevor was passiert' }, { typ: 'mit', t: 'ok… sorry. ich bin dabei 🖤' }, { typ: 'aus', t: 'ich weiß nicht… lass mich drüber schlafen' }],
+        reaktion: { aus: 'da gibts nix zu schlafen. freitag. entweder du bist family oder nicht 🖤', nein: 'überleg mal, wie es ohne uns is 🖤 und sabrina weiß noch nicht, wer ihr haus fotografiert hat 😉' },
+        erklaerung: 'Luise hat schon Nein gesagt – mara macht Druck mit Schuld, Einsamkeit und einer Drohung. Bei einem geplanten falschen Notruf reicht ein Nein nicht: sofort Erwachsenen oder der Polizei (133) Bescheid sagen. Das schützt die Familie – und Luise.' }
+    ],
   }
 ];
