@@ -102,17 +102,19 @@ const CHATS = [
     // Übung B: Was weiß der Täter? bei = Textausschnitte der Nachrichten, aus denen er es hat; extern = Quelle außerhalb des Chats
     quellen: ['Google', 'Snap Map', 'erraten'],
     // Animation nach dem Auswerten: was mit den gesammelten Daten passiert
-    lorebook: { titel: 'Lorebook · Patrizia L.', datei: 'lorebook_patrizia.pdf', kommentare: ['+clout 🏆', 'wer kennt die schule?', 'hab ihr tiktok gefunden 👀', 'gespeichert ✅', 'schick mehr'] },
+    lorebook: { titel: 'Lorebook · Patrizia L.', ziel: 'Patrizia L.', datei: 'lorebook_patrizia.pdf',
+      extra: [{ quelle: 'TikTok', feld: 'Follower', wert: 'Liste gespeichert – viele aus ihrer Klasse' }, { quelle: 'TikTok', feld: 'Fotos', wert: '37 Screenshots aus ihren Videos' }],
+      kommentare: ['+clout 🏆', 'wer kennt die schule?', 'hab ihr tiktok gefunden 👀', 'gespeichert ✅', 'schick mehr'] },
     steckbrief: [
       { feld: 'Vor- und Nachname', wert: 'Patrizia Leitner', bei: ['Kontakt geteilt'], wie: 'Sie hat ihm ihren Kontakt geschickt – mit vollem Namen.' },
-      { feld: 'Geburtsdatum', wert: '14.05.2009', extern: ['Google'], wie: 'Steht in alten Wettkampf-Ergebnislisten im Internet. Dass sie Wettkämpfe getanzt hat, hat sie ihm selbst erzählt.' },
+      { feld: 'Geburtsdatum', wert: '14.05.2009', bei: ['Kontakt geteilt'], extern: ['Google'], wie: 'Gleich doppelt: Es steht in ihrem geteilten Kontakt – und in alten Wettkampf-Ergebnislisten im Internet. Dass sie Wettkämpfe getanzt hat, hat sie ihm selbst erzählt.' },
       { feld: 'Wohnadresse', wert: 'Lerchenweg 7, Leonding', extern: ['Snap Map'], wie: 'Sie teilt ihren Standort mit allen Snapchat-Freund*innen – nachts zeigt die Snap Map, wo sie wohnt.' },
       { feld: 'Schule', bei: ['brg hofgasse'], wert: 'BRG Hofgasse', wie: 'Sie hat es ihm nach der Straßenbahn-Geschichte selbst geschrieben.' },
       { feld: 'Heimweg und Uhrzeit', wert: '3er ab Taubenmarkt, ca. 13:30', bei: ['in der 3er beim taubenmarkt', 'sprich mich nächstes mal'], wie: 'Er behauptet, sie in der Straßenbahn gesehen zu haben – und sie bestätigt es.' },
       { feld: 'Trainingszeiten', wert: 'Di + Do um 17 Uhr', bei: ['di und do um 5'], wie: 'Er hat zuerst seine eigenen Trainingstage erzählt – sie hat ganz automatisch ihre verraten.' },
       { feld: 'Wann sie allein daheim ist', wert: 'Mi + Fr: Mama Nachtdienst, nur der kleine Bruder da', bei: ['bei uns mittwoch und freitag', 'außer wenn sie nachtdienst'], wie: 'Patrizia erzählt beim Schreiben über die Nachtdienste, wann sie mit ihrem Bruder allein ist.' },
       { feld: 'Beste Freundin', wert: 'Sophie · sophiiie.x', bei: ['sophie hat mich voll ignoriert', 'sophiiie.x die immer'], wie: 'Ihr Name kam im Chat vor – den Account hat er in den öffentlichen TikTok-Kommentaren gefunden.' },
-      { feld: 'Passwort', wert: '14052009! – überall gleich', extern: ['erraten'], wie: 'Geburtsdatum plus Rufzeichen – leicht zu erraten, wenn man das Geburtsdatum googeln kann. Und sie verwendet überall dasselbe.' }
+      { feld: 'Passwort', wert: '14052009! – überall gleich', extern: ['erraten'], aus: 'Geburtsdatum', wie: 'Ihr Passwort ist ihr Geburtsdatum plus Rufzeichen. Das Geburtsdatum hatte er aus dem geteilten Kontakt und über Google – er musste nur noch ausprobieren. Weil sie überall dasselbe Passwort verwendet, passt es für alle ihre Konten.' }
     ],
     harmful: true,
     messages: [
@@ -167,7 +169,8 @@ const CHATS = [
       { t: 'v', time: '23:50', text: 'nein kann nicht schlafen' },
       { t: 'c', time: '23:51', text: 'same. gib mir mal deine nummer, dann kann ich dich auch auf whatsapp schreiben oder anrufen wenn du nicht schlafen kannst 📞', phase: 2,
         kipp: { reason: 'Grenzüberschreitung', alt: ['Plattformwechsel'], why: 'Die Chats rutschen in die Nacht – und die Handynummer ist ein persönliches Datum. Damit sieht er Patrizias WhatsApp-Profilbild, ihren Status und oft ihren echten Namen und kann sie über mehrere Apps erreichen. Auf einer App blockieren reicht dann nicht mehr.' } },
-      { t: 'v', time: '23:55', media: '👤 Kontakt geteilt · Patrizia Leitner', text: 'aber nicht anrufen, meine mama hört das' },
+      { t: 'v', time: '23:55', media: '👤 Kontakt geteilt · Patrizia Leitner · 📱 Handynummer · 🎂 14.05.2009', text: 'aber nicht anrufen, meine mama hört das',
+        note: 'Ein geteilter Kontakt enthält oft mehr als die Nummer: den vollen Namen und – wenn er im Handy eingetragen ist – den Geburtstag.' },
       { t: 'c', time: '23:56', media: '📸 Snap · Zimmer mit schlafendem Hund', text: 'versprochen 🤐 ignorier mein zimmer, chaos 😅 und das ist luna, die schläft immer bei mir', phase: 2, reakt: '😍' },
       { t: 'v', time: '23:58', text: 'awww luna 😍 gute nacht' },
       { t: 'date', text: 'Sa, 15. März' },
@@ -273,7 +276,7 @@ const CHATS = [
         kipp: { reason: 'Grenzüberschreitung', why: 'Der Ausweg, den Jay anbietet, ist eine Falle: Patrizia soll ihre beste Freundin zu ihm bringen. So werden Opfer selbst zu Mittäterinnen – und Sophie wäre das nächste Opfer. Genau so lief es im Fall „White Tiger“: Ein 12-jähriges Mädchen musste auf Druck den Kontakt zu einem Jungen herstellen, der später starb. Und das Versprechen, das Bild zu löschen, ist nichts wert.' } },
       { t: 'v', time: '19:44', text: '…' }
     ],
-    summary: 'Patrizia wird über Wochen mit Aufmerksamkeit, Verständnis und Komplimenten an jay.k gebunden. Er erzählt scheinbar viel aus seinem eigenen Leben (Training, Mama, Schwester, Hund) – und bekommt dafür ganz nebenbei alles, was er braucht: Trainingszeiten, Handynummer, Schule, Standort, wann die Mutter Nachtdienst hat und ob sie mitliest. Er behauptet, sie in der Straßenbahn erkannt zu haben – und Patrizia lädt ihn selbst ein, sie beim nächsten Mal anzusprechen. Antwortet sie nicht, meldet er sich auf mehreren Apps. Weil sie ihren Standort auf der Snap Map mit allen Freund*innen teilt, sieht er auch, wo sie wohnt. Ihre beste Freundin und ihre Mutter werden schlechtgemacht, der Kontakt soll geheim bleiben. Als sie ihm nachts erzählt, dass ihr Vater nach der Scheidung in Wien lebt, liegt am nächsten Morgen ein Brief mit Herz in ihrem Postkasten. So gaukelt er ihr eine Beziehung vor (Love Bombing) – und dass er weiß, wo sie wohnt, findet sie süß statt beunruhigend. Dann meldet er sich plötzlich einen Tag lang nicht. Patrizia gibt sich selbst die Schuld und ist nur noch erleichtert, als eine Rose vor ihrer Wohnungstür liegt und er sich wieder meldet. Erst kommt ein harmloses Foto, dann sein Name mit Kuli auf ihrer Hand als „Liebesbeweis“, dann ein intimes – und dann die Erpressung (Sextortion). Am Ende zeigt er ihr einen Ausschnitt aus seinem „Lorebook“ über sie. Darin steht alles, was er über sie weiß: Name, Geburtsdatum (über Google aus alten Wettkampf-Ergebnislisten), Adresse in Leonding, Schule, Mutter, Bruder, Straßenbahn, Training, beste Freundin – und ihr Passwort, das überall gleich ist. „Hast du mir doch alles selbst erzählt.“ Zum Schluss bietet er einen „Ausweg“ an: Patrizia soll ihm ihre beste Freundin Sophie bringen – dann lösche er das Bild. So sollen Opfer neue Opfer anwerben.',
+    summary: 'Patrizia wird über Wochen mit Aufmerksamkeit, Verständnis und Komplimenten an jay.k gebunden. Er erzählt scheinbar viel aus seinem eigenen Leben (Training, Mama, Schwester, Hund) – und bekommt dafür ganz nebenbei alles, was er braucht: Trainingszeiten, Handynummer, Schule, Standort, wann die Mutter Nachtdienst hat und ob sie mitliest. Er behauptet, sie in der Straßenbahn erkannt zu haben – und Patrizia lädt ihn selbst ein, sie beim nächsten Mal anzusprechen. Antwortet sie nicht, meldet er sich auf mehreren Apps. Weil sie ihren Standort auf der Snap Map mit allen Freund*innen teilt, sieht er auch, wo sie wohnt. Ihre beste Freundin und ihre Mutter werden schlechtgemacht, der Kontakt soll geheim bleiben. Als sie ihm nachts erzählt, dass ihr Vater nach der Scheidung in Wien lebt, liegt am nächsten Morgen ein Brief mit Herz in ihrem Postkasten. So gaukelt er ihr eine Beziehung vor (Love Bombing) – und dass er weiß, wo sie wohnt, findet sie süß statt beunruhigend. Dann meldet er sich plötzlich einen Tag lang nicht. Patrizia gibt sich selbst die Schuld und ist nur noch erleichtert, als eine Rose vor ihrer Wohnungstür liegt und er sich wieder meldet. Erst kommt ein harmloses Foto, dann sein Name mit Kuli auf ihrer Hand als „Liebesbeweis“, dann ein intimes – und dann die Erpressung (Sextortion). Am Ende zeigt er ihr einen Ausschnitt aus seinem „Lorebook“ über sie. Darin steht alles, was er über sie weiß: Name, Geburtsdatum (aus dem geteilten Kontakt und über Google aus alten Wettkampf-Ergebnislisten), Adresse in Leonding, Schule, Mutter, Bruder, Straßenbahn, Training, beste Freundin – und ihr Passwort, das überall gleich ist. „Hast du mir doch alles selbst erzählt.“ Zum Schluss bietet er einen „Ausweg“ an: Patrizia soll ihm ihre beste Freundin Sophie bringen – dann lösche er das Bild. So sollen Opfer neue Opfer anwerben.',
     help: 'Hilfreich wäre gewesen: merken, dass jede seiner Geschichten genau zu Patrizia passt und am Ende eine Info über sie bringt. Stutzig werden beim Plattformwechsel, bei der Frage nach der Handynummer, als er sie in der Straßenbahn „erkannt“ hat oder spätestens bei den Fragen über die Mama („liest sie mit?“, „sag ihr nichts“) stutzig werden. Nach der Drohung: nicht zahlen, keine Bilder mehr schicken, auf keinen „Ausweg“ eingehen und niemanden zu ihm bringen, Chat nicht löschen, Passwörter sofort ändern (überall ein anderes), Standort nur mit echten Freund*innen teilen, Mutter oder Vertrauensperson einweihen, Polizei (133), Rat auf Draht (147).'
   },
 
@@ -297,7 +300,9 @@ const CHATS = [
     lock: { app: 'Roblox', farbe: '#e2231a', title: 'Neue Nachricht von Vexx' },
     karten: ['ehrlich stef, du bist der beste', 'der chat hier filtert eh alles weg', 'meiner war auch so', 'neue regel im server', 'neuer channel 🔥 wer eine challenge', 'der macher traut sich nicht', 'ihr wollt doch nicht, dass eure videos', 'freitag um 7, ihr drei'],
     quellen: ['Google', 'Spielername'],
-    lorebook: { titel: 'Lorebook · stef_thegoat11409', datei: 'lorebook_stef.zip', kommentare: ['+clout 🏆', 'video vom laden 😂😂', 'wer geht noch auf die dornach?', 'gespeichert ✅', 'der macht eh alles'] },
+    lorebook: { titel: 'Lorebook · stef_thegoat11409', ziel: 'Stefan', datei: 'lorebook_stef.zip',
+      extra: [{ quelle: 'Google', feld: 'Klassenfoto', wert: 'auf der Schulwebsite, mit Namen' }, { quelle: 'Discord', feld: 'Stimme', wert: 'Voice-Channel mitgeschnitten' }],
+      kommentare: ['+clout 🏆', 'video vom laden 😂😂', 'wer geht noch auf die dornach?', 'gespeichert ✅', 'der macht eh alles'] },
     steckbrief: [
       { feld: 'Vorname und Geburtsdatum', wert: 'Stefan, 11.4.2009', extern: ['Spielername'], wie: 'Sein Spielername „stef_thegoat11409“ verrät beides – für alle im Spiel sichtbar.' },
       { feld: 'Wohnort', wert: 'Linz-Urfahr', bei: ['urfahr'], wie: 'Nebenbei gefragt – „max is auch aus linz glaub ich“.' },
@@ -522,10 +527,13 @@ const CHATS = [
     lock: { app: 'TikTok', farbe: '#111', title: 'mara hat dein Video kommentiert' },
     karten: ['gib mir deine nummer', 'für mich nicht. ich seh dich', 'wer zeigt, dass er zur family gehört', 'bleibt in der nachtschicht', 'blockier sie', 'nur ein foto. für die family', 'nie wirklich family', 'wenn wer fragt, warst das du'],
     quellen: ['Instagram', 'Google'],
-    lorebook: { titel: 'Lorebook · Sabrina', datei: 'sabrina_luise.zip', intro: 'Fast alles über Sabrina kam von Luise – und Luises eigenes Video liegt jetzt mit dabei.', kommentare: ['+clout 🏆', 'live war crazy', 'die neue hat echt geliefert 😂', 'gespeichert ✅', 'nächstes ziel?'] },
+    lorebook: { titel: 'Lorebook · Sabrina', ziel: 'Sabrina', datei: 'sabrina_luise.zip',
+      extra: [{ quelle: 'Instagram', feld: 'Freundinnen', wert: 'Volleyball-Team, 12 Accounts' }, { quelle: 'Google', feld: 'Verein', wert: 'Spielplan mit Trainingszeiten' }],
+      intro: 'Fast alles über Sabrina kam von Luise – und Luises eigenes Video liegt jetzt mit dabei.', kommentare: ['+clout 🏆', 'live war crazy', 'die neue hat echt geliefert 😂', 'gespeichert ✅', 'nächstes ziel?'] },
     sbText: {
       titel: 'Steckbrief: Was wusste die Gruppe über Sabrina – und von wem?',
-      intro: 'Woher hatte die Gruppe das? Tippe auf „💬 im Chat“ und dann auf die Nachricht, aus der sie es erfahren hat. Steht es nirgends im Chat, wähle eine Quelle von außerhalb.',
+      intro: 'Woher hatte die Gruppe das? Wähle bei jeder Zeile: Kam es aus dem Chat (dann auf „💬 im Chat“ und auf die Nachricht tippen) oder von außerhalb? Nochmal tippen hebt die Auswahl wieder auf.',
+      weiss: 'Die Gruppe weiß: ',
       ergebnis: '📋 Steckbrief – woher die Gruppe es wusste',
       schluss: ['„Hast du uns doch alles selbst geschickt.“', ' – fast alles, was die Gruppe über Sabrina wusste, kam von Luise. So wurde sie selbst zur Täterin gemacht – und genau das ist jetzt das Druckmittel gegen sie.']
     },

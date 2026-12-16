@@ -52,7 +52,8 @@
       sb: {},                    // Übung 2: Feldnummer -> { i } oder { extern }
       sbAktiv: null,
       aus: { i: null, taten: [] },   // Übung 3: Ausstieg bei Nachricht i + gewählte Handlungen
-      ausAktiv: false
+      ausAktiv: false,
+      zu: {}                     // zugeklappte Abschnitte
     };
   }
   const cPos = i => S.cIdx.indexOf(i);
@@ -535,14 +536,26 @@
   function sbQuelleText(chat, f) {
     const teile = [];
     (f.bei || []).forEach(b => { const m = chat.messages.find(m => (m.phase || 0) < 4 && heu(m).includes(b) && (!f.nurIch || m.t === 'v')); if (m) teile.push('„' + kurz(m) + '“'); });
-    (f.extern || []).forEach(q => teile.push('🌐 ' + q));
+    (f.extern || []).forEach(q => teile.push(qIcon(q) + ' ' + q));
     return teile.join(' oder ');
+  }
+
+  // Aufklappbarer Abschnitt; ob er zu ist, bleibt beim Neuzeichnen erhalten
+  function sektion(key, farbe, icon, titel, info, kids, cls) {
+    const d = el('details', { class: 'card sektion ' + (cls || ''), open: !S.zu[key], ontoggle: e => { S.zu[key] = !e.target.open; } },
+      el('summary', { class: 'card-kopf', style: '--f:' + farbe },
+        el('span', { class: 'plakette' }, icon), el('h3', {}, titel),
+        info != null ? el('span', { class: 'sek-info' }, info) : null,
+        el('span', { class: 'sek-pfeil', 'aria-hidden': 'true' }, '▾')));
+    kids.flat().forEach(k => { if (k) d.appendChild(k); });
+    return d;
   }
 
   function renderUebung() {
     const chat = S.chat;
     crumb.textContent = 'Chat-Puzzle · ' + chat.label + ' · Analyse';
     const prevScroll = document.getElementById('feed')?.scrollTop;
+    const seitenScroll = window.scrollY;
     app.innerHTML = '';
     const { phone, feed } = phoneShell(chat, 'analyse');
     const kIdx = kartenIdx(chat);
@@ -559,23 +572,37 @@
       if ((S.sbAktiv != null || S.ausAktiv) && ['c', 'v', 'o'].includes(m.t)) {
         node.classList.add('waehlbar');
         node.addEventListener('click', () => {
-          if (S.ausAktiv) { S.aus.i = i; S.ausAktiv = false; }
-          else { S.sb[S.sbAktiv] = { i }; S.sbAktiv = null; }
+          if (S.ausAktiv) { S.aus.i = S.aus.i === i ? null : i; S.ausAktiv = false; }
+          else { const w = S.sb[S.sbAktiv]; if (w && w.i === i) delete S.sb[S.sbAktiv]; else S.sb[S.sbAktiv] = { i }; S.sbAktiv = null; }
           S.sel = null; renderUebung();
         });
       }
       box.appendChild(node);
     });
     if (S.sbAktiv != null || S.ausAktiv) phone.classList.add('waehlen');
-    app.append(el('div', { class: 'puzzle' }, phone, el('div', { class: 'side' }, kartenCard(kIdx), steckbriefCard(), ausstiegCard(), spickCard(), uebungUebersicht())));
+    app.append(el('div', { class: 'puzzle' }, phone, el('div', { class: 'side' }, kartenCard(kIdx), steckbriefCard(), ausstiegCard(), uebungUebersicht())));
     const f = document.getElementById('feed');
     if (prevScroll != null) { f.style.scrollBehavior = 'auto'; f.scrollTop = prevScroll; f.style.scrollBehavior = ''; }
+    window.scrollTo(0, seitenScroll);
+  }
+
+  function spickListe() {
+    return el('details', { class: 'spick-liste', open: S.spickOffen || null, ontoggle: e => { S.spickOffen = e.target.open; } },
+      el('summary', {}, '💡 Spickzettel: die ' + REASONS.length + ' Arten von Tricks'),
+      el('p', { class: 'small', style: 'margin:0;padding:0 12px 8px' }, 'Ein ', el('b', {}, 'Kipppunkt'), ' ist die Nachricht, ab der der Chat in eine gefährliche Richtung kippt: Die Person bindet dich an sich oder verlangt etwas von dir, das du sonst nicht tun würdest.'),
+      REASONS.map(r => el('div', { class: 'sp' },
+        el('span', { class: 'gi' }, REASON_INFO[r].icon),
+        el('div', {}, el('strong', {}, r), el('div', { class: 'small' }, REASON_INFO[r].was),
+          el('div', { class: 'small muted' }, REASON_INFO[r].saetze.join(' · '))))));
   }
 
   function kartenCard(kIdx) {
     const chat = S.chat;
-    const card = el('div', { class: 'card karten' }, kopf('var(--gelb)', '1', 'Tricks erkennen'));
-    card.append(el('p', { class: 'small' }, 'Jede dieser Nachrichten ist ein Kipppunkt. Welcher Trick steckt darin? Oft sind es zwei auf einmal – dann kannst du eine zweite Art dazunehmen. Mit „im Chat ↗“ siehst du, was davor und danach passiert.'));
+    const nK = kIdx.filter(i => (S.karten[i] || [])[0]).length;
+    const kids = [
+      el('p', { class: 'small' }, 'Jede dieser Nachrichten ist ein Kipppunkt. Welcher Trick steckt darin? Oft sind es zwei auf einmal – dann nimm eine zweite Art dazu. Mit „im Chat ↗“ siehst du, was davor und danach passiert.'),
+      spickListe()
+    ];
     kIdx.forEach((i, n) => {
       const m = chat.messages[i];
       const w = S.karten[i] || ['', ''];
@@ -583,61 +610,73 @@
       const auswahl = (k, leer) => el('select', { class: 'reason', 'aria-label': (k ? 'Zweite Art' : 'Art') + ' des Kipppunkts ' + (n + 1), onchange: e => setze(k, e.target.value) },
         el('option', { value: '' }, leer),
         REASONS.filter(r => !k || r !== w[0]).map(r => el('option', { value: r, selected: w[k] === r }, REASON_INFO[r].icon + ' ' + r)));
-      card.append(el('div', { class: 'karte' + (w[0] ? ' fertig' : '') },
+      kids.push(el('div', { class: 'karte' + (w[0] ? ' fertig' : '') },
         el('div', { class: 'karte-kopf' }, el('span', { class: 'karte-nr' }, String(n + 1)),
           el('button', { class: 'linkbtn', onclick: () => jumpTo(i) }, 'im Chat ↗')),
         el('div', { class: 'quote' }, m.media ? '[' + m.media + '] ' : '', m.text || ''),
         auswahl(0, '– Art wählen –'),
         w[0] ? auswahl(1, '+ zweite Art (wenn es passt)') : null));
     });
-    return card;
+    return sektion('karten', 'var(--gelb)', '1', 'Tricks erkennen', nK + '/' + kIdx.length, kids, 'karten');
   }
 
   function steckbriefCard() {
-    const chat = S.chat;
-    const card = el('div', { class: 'card steckbrief' }, kopf('var(--lachs)', '2', (chat.sbText && chat.sbText.titel) || 'Steckbrief: Was weiß ' + chat.contact + ' über dich?'));
-    card.append(el('p', { class: 'small' }, (chat.sbText && chat.sbText.intro) || 'Woher hat er das? Tippe auf „💬 im Chat“ und dann auf die Nachricht, aus der er es erfahren hat. Steht es nirgends im Chat, wähle eine Quelle von außerhalb.'));
+    const chat = S.chat, sbt = chat.sbText || {};
+    const nS = Object.values(S.sb).filter(Boolean).length;
+    const kids = [el('p', { class: 'small' }, sbt.intro || 'Woher weiß er das? Wähle bei jeder Zeile: Hat er es aus dem Chat (dann auf „💬 im Chat“ und auf die Nachricht tippen) oder von außerhalb? Nochmal tippen hebt die Auswahl wieder auf.')];
+    if (S.sbAktiv != null) kids.push(el('div', { class: 'waehl-hinweis' },
+      el('span', {}, '👆 Tippe jetzt im Chat auf die Nachricht, aus der ', el('b', {}, chat.steckbrief[S.sbAktiv].feld), ' stammt.'),
+      el('button', { class: 'linkbtn', onclick: () => { S.sbAktiv = null; renderAnalyse(); } }, 'Abbrechen')));
+    const liste = el('div', { class: 'sb-liste' });
     chat.steckbrief.forEach((f, k) => {
       const w = S.sb[k], aktiv = S.sbAktiv === k;
-      const stand = w ? (w.extern ? '🌐 ' + w.extern : '💬 „' + kurz(chat.messages[w.i]) + '“') : el('span', { class: 'muted' }, 'noch offen');
-      card.append(el('div', { class: 'sb-row' + (aktiv ? ' aktiv' : '') + (w ? ' fertig' : '') },
-        el('div', { class: 'sb-feld' }, el('strong', {}, f.feld), el('div', { class: 'small sb-stand' }, stand)),
-        el('div', { class: 'chips' },
-          el('button', { class: 'chip' + (aktiv ? ' on' : ''), onclick: () => { S.sbAktiv = aktiv ? null : k; S.ausAktiv = false; renderAnalyse(); } }, aktiv ? '👆 jetzt im Chat tippen' : '💬 im Chat'),
-          (chat.quellen || []).map(q => el('button', { class: 'chip' + (w && w.extern === q ? ' on' : ''), onclick: () => { S.sb[k] = { extern: q }; S.sbAktiv = null; renderAnalyse(); } }, '🌐 ' + q)))));
+      const chatChip = w && w.i != null
+        ? el('button', { class: 'chip on', title: 'Auswahl aufheben', 'aria-pressed': 'true', onclick: () => { delete S.sb[k]; S.sbAktiv = null; renderAnalyse(); } }, '💬 „' + kurz(chat.messages[w.i]) + '“ ✕')
+        : el('button', { class: 'chip' + (aktiv ? ' aktiv' : ''), 'aria-pressed': 'false', onclick: () => { S.sbAktiv = aktiv ? null : k; S.ausAktiv = false; renderAnalyse(); } }, aktiv ? '👆 jetzt im Chat tippen' : '💬 im Chat');
+      const extern = (chat.quellen || []).map(q => {
+        const on = !!(w && w.extern === q);
+        return el('button', { class: 'chip' + (on ? ' on' : ''), 'aria-pressed': on ? 'true' : 'false',
+          onclick: () => { if (on) delete S.sb[k]; else S.sb[k] = { extern: q }; S.sbAktiv = null; renderAnalyse(); } }, qIcon(q) + ' ' + q + (on ? ' ✕' : ''));
+      });
+      liste.append(el('div', { class: 'sb-row' + (aktiv ? ' aktiv' : '') + (w ? ' fertig' : '') },
+        el('div', { class: 'sb-feld' },
+          el('span', { class: 'sb-nr' }, w ? '✔' : String(k + 1)),
+          el('div', {}, el('strong', {}, f.feld), f.wert ? el('div', { class: 'sb-wert' }, (sbt.weiss || 'Er weiß: ') + f.wert) : null)),
+        el('div', { class: 'sb-wahl' }, chatChip, el('span', { class: 'sb-oder' }, 'oder'), extern)));
     });
-    return card;
+    kids.push(liste);
+    return sektion('steckbrief', 'var(--lachs)', '2', sbt.titel || 'Steckbrief: Was weiß ' + chat.contact + ' über dich?', nS + '/' + chat.steckbrief.length, kids, 'steckbrief');
   }
 
   function ausstiegCard() {
     const chat = S.chat, a = S.aus;
-    const card = el('div', { class: 'card ausstieg' }, kopf('var(--gruen)', '3', 'Dein Ausstieg'));
-    card.append(el('p', { class: 'small' }, el('strong', {}, 'Ab welcher Nachricht wärst du ausgestiegen?'), ' Es gibt kein Richtig oder Falsch – entscheide so, wie du es in echt machen würdest.'));
-    card.append(el('div', { class: 'sb-row' + (S.ausAktiv ? ' aktiv' : '') + (a.i != null ? ' fertig' : ''), style: 'border-top:0;margin-top:0;padding-top:0' },
-      el('div', { class: 'small sb-stand' }, a.i != null ? '🚪 „' + kurz(chat.messages[a.i]) + '“' : el('span', { class: 'muted' }, 'noch offen')),
-      el('div', { class: 'chips' }, el('button', { class: 'chip' + (S.ausAktiv ? ' on' : ''), onclick: () => { S.ausAktiv = !S.ausAktiv; S.sbAktiv = null; renderAnalyse(); } },
-        S.ausAktiv ? '👆 jetzt im Chat tippen' : (a.i != null ? '💬 andere Nachricht wählen' : '💬 im Chat wählen')))));
-    card.append(el('p', { class: 'small', style: 'margin:10px 0 4px' }, el('strong', {}, 'Und was hättest du dann getan?'), ' (mehrere möglich)'));
-    card.append(el('div', { class: 'chips aus-taten' }, AUSSTIEG.map((x, k) => {
+    const kids = [el('p', { class: 'small' }, el('strong', {}, 'Ab welcher Nachricht wärst du ausgestiegen?'), ' Es gibt kein Richtig oder Falsch – entscheide so, wie du es in echt machen würdest.')];
+    if (S.ausAktiv) kids.push(el('div', { class: 'waehl-hinweis' }, el('span', {}, '👆 Tippe jetzt im Chat auf die Nachricht, ab der du aussteigen würdest.'),
+      el('button', { class: 'linkbtn', onclick: () => { S.ausAktiv = false; renderAnalyse(); } }, 'Abbrechen')));
+    kids.push(el('div', { class: 'chips' }, a.i != null
+      ? el('button', { class: 'chip on', style: '--pc:var(--gruen)', title: 'Auswahl aufheben', onclick: () => { a.i = null; renderAnalyse(); } }, '🚪 „' + kurz(chat.messages[a.i]) + '“ ✕')
+      : el('button', { class: 'chip' + (S.ausAktiv ? ' aktiv' : ''), onclick: () => { S.ausAktiv = !S.ausAktiv; S.sbAktiv = null; renderAnalyse(); } }, S.ausAktiv ? '👆 jetzt im Chat tippen' : '💬 im Chat wählen')));
+    kids.push(el('p', { class: 'small', style: 'margin:10px 0 4px' }, el('strong', {}, 'Und was hättest du dann getan?'), ' (mehrere möglich)'));
+    kids.push(el('div', { class: 'chips aus-taten' }, AUSSTIEG.map((x, k) => {
       const on = a.taten.includes(k);
       return el('button', { class: 'chip' + (on ? ' on' : ''), style: '--pc:var(--gruen)', 'aria-pressed': on ? 'true' : 'false',
         onclick: () => { a.taten = on ? a.taten.filter(t => t !== k) : a.taten.concat(k); renderAnalyse(); } }, x.t);
     })));
-    return card;
+    return sektion('ausstieg', 'var(--gruen)', '3', 'Dein Ausstieg', a.i != null ? '✔' : 'offen', kids, 'ausstieg');
   }
 
   function uebungUebersicht() {
     const chat = S.chat;
     const nK = Object.values(S.karten).filter(w => w && w[0]).length, nS = Object.values(S.sb).filter(Boolean).length;
-    return el('div', { class: 'card' },
-      kopf('var(--petrol)', '4', 'Übersicht'),
+    return sektion('uebersicht', 'var(--petrol)', '4', 'Übersicht & Auswerten', null, [
       el('div', { class: 'phase-legend' }, PHASES.map(ph => el('div', { class: 'row' },
         el('span', { class: 'dot', style: 'background:' + ph.color }),
         el('div', {}, el('strong', {}, ph.n + ' ' + ph.name), el('div', { class: 'muted small' }, ph.desc))))),
       el('p', { style: 'margin-top:12px' }, '🃏 Karten: ', el('strong', {}, nK + '/' + chat.karten.length), ' · 📋 Steckbrief: ', el('strong', {}, nS + '/' + chat.steckbrief.length), ' · 🚪 Ausstieg: ', el('strong', {}, S.aus.i != null ? '✔' : 'offen')),
       el('div', { class: 'controls' },
         el('button', { class: 'btn', onclick: submit }, 'Auswerten'),
-        el('button', { class: 'btn ghost small', onclick: () => { if (confirm('Alles zurücksetzen?')) { S.karten = {}; S.sb = {}; S.sbAktiv = null; S.aus = { i: null, taten: [] }; S.ausAktiv = false; renderAnalyse(); } } }, 'Zurücksetzen')));
+        el('button', { class: 'btn ghost small', onclick: () => { if (confirm('Alles zurücksetzen?')) { S.karten = {}; S.sb = {}; S.sbAktiv = null; S.aus = { i: null, taten: [] }; S.ausAktiv = false; renderAnalyse(); } } }, 'Zurücksetzen'))
+    ], 'uebersicht');
   }
 
   /* ---------- Analyse ---------- */
@@ -1033,127 +1072,203 @@
     return card;
   }
 
-  /* ---------- Lorebook-Animation: was mit den gesammelten Daten passiert ---------- */
+  /* ---------- Lorebook-Animation: viele tragen zusammen, dann wird geteilt ---------- */
+  const PLATTFORM_ICON = { game: '🧱', tiktok: '🎵', snap: '👻', discord: '🎮', telegram: '✈️', whatsapp: '💬', insta: '📷' };
+  const QUELLE_ICON = { Google: '🔎', 'Snap Map': '🗺️', erraten: '🔑', Spielername: '🏷️', Instagram: '📷', TikTok: '🎵', Discord: '🎮', Snapchat: '👻', WhatsApp: '💬', Roblox: '🧱' };
+  function qIcon(q) { return QUELLE_ICON[q] || '🌐'; }
+  // Ausschnitt einer Nachricht rund um die Stelle, aus der eine Info stammt
+  function ausschnitt(m, bei, L = 48) {
+    const t = [m.media, m.text].filter(Boolean).join(' ');
+    if (m.img && !m.text) return m.media;
+    const b = (bei || []).find(b => t.includes(b));
+    if (t.length <= L || !b) return t.length <= L ? t : kurz(m);
+    const e = Math.min(t.length, Math.max(0, t.indexOf(b) - 12) + L), a = Math.max(0, e - L);
+    return (a > 0 ? '…' : '') + t.slice(a, e).trim() + (e < t.length ? '…' : '');
+  }
+
   function playLorebook(chat) {
     const lb = chat.lorebook;
     if (!lb || document.querySelector('.lb-overlay')) return;
     const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let lebt = true;
-    const warte = ms => new Promise(r => setTimeout(r, reduce ? Math.min(ms, 200) : ms));
+    let lauf = 0;   // jeder Durchlauf hat eine Nummer; Schließen oder Neustart beendet den alten
+    const warte = ms => new Promise(r => setTimeout(r, reduce ? Math.min(ms, 120) : ms));
     const vorher = document.activeElement;
     const buehne = el('div', { class: 'lb-buehne' });
     const text = el('p', { class: 'lb-text', 'aria-live': 'polite' });
-    const zu = () => { lebt = false; ov.remove(); document.removeEventListener('keydown', esc); if (vorher && vorher.focus) vorher.focus(); };
+    let skaliere = () => {};
+    const resize = () => skaliere();
+    const zu = () => { lauf = -1; ov.remove(); document.removeEventListener('keydown', esc); window.removeEventListener('resize', resize); if (vorher && vorher.focus) vorher.focus(); };
     const esc = e => { if (e.key === 'Escape') zu(); };
-    const btnZu = el('button', { class: 'btn ghost small lb-zu', onclick: zu }, '✕ Schließen');
-    const ov = el('div', { class: 'lb-overlay', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Animation: Was mit den Daten passiert' }, btnZu, buehne, text);
+    const btnZu = el('button', { class: 'btn ghost small', onclick: zu }, '✕ Schließen');
+    const btnEnde = el('button', { class: 'btn ghost small', onclick: () => { lauf++; ende(); } }, '⏭ Zum Schluss');
+    const ov = el('div', { class: 'lb-overlay', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Animation: Was mit den Daten passiert' },
+      el('div', { class: 'lb-knoepfe' }, btnEnde, btnZu), buehne, text);
     document.body.appendChild(ov);
     document.addEventListener('keydown', esc);
+    window.addEventListener('resize', resize);
     btnZu.focus();
 
-    async function fliege(von, nach, inhalt, cls, dauer) {
-      if (reduce || !lebt) return;
+    async function fliege(von, nach, inhalt, dauer) {
+      if (reduce) return;
       const a = von.getBoundingClientRect(), b = nach.getBoundingClientRect();
-      const f = el('div', { class: cls }, inhalt);
+      const f = el('div', { class: 'lb-flug' }, inhalt);
       ov.appendChild(f);
       const x0 = a.left + a.width / 2 - f.offsetWidth / 2, y0 = a.top + a.height / 2 - f.offsetHeight / 2;
-      const x1 = b.left + Math.min(b.width / 2, 40) - Math.min(f.offsetWidth / 2, 40), y1 = b.top + b.height / 2 - f.offsetHeight / 2;
-      const an = f.animate([{ transform: 'translate(' + x0 + 'px,' + y0 + 'px) scale(1)' }, { transform: 'translate(' + x1 + 'px,' + y1 + 'px) scale(.9)', opacity: .9 }],
+      const x1 = b.left + b.width / 2 - f.offsetWidth / 2, y1 = b.top + b.height / 2 - f.offsetHeight / 2;
+      const an = f.animate([{ transform: 'translate(' + x0 + 'px,' + y0 + 'px) scale(1.3)' }, { transform: 'translate(' + x1 + 'px,' + y1 + 'px) scale(.8)' }],
         { duration: dauer, easing: 'cubic-bezier(.5,0,.3,1)', fill: 'forwards' });
       try { await an.finished; } catch (e) { /* abgebrochen */ }
       f.remove();
     }
 
-    // Quelle jedes Steckbrief-Felds: Nachricht im Chat oder Quelle von außerhalb
-    const felder = chat.steckbrief.map(f => {
-      const m = (f.bei || []).length ? chat.messages.findIndex(m => (m.phase || 0) < 4 && (f.bei || []).some(b => heu(m).includes(b)) && (!f.nurIch || m.t === 'v')) : -1;
-      return { f, i: m >= 0 ? m : null, extern: m >= 0 ? null : (f.extern || [])[0] };
-    });
+    // Einträge: was im Chat verraten wurde (trägt der Täter ein), was andere von außen dazulegen, was daraus erraten wird
+    const W = 1000, H = 640, CX = 500, CY = 320;
+    const helfer = ['acc_7731', 'ghost.22', 'n0_name', 'xx_4040', 'k1ng_lnz'];
+    const eintraege = chat.steckbrief.map(f => {
+      const i = (f.bei || []).length ? chat.messages.findIndex(m => (m.phase || 0) < 4 && f.bei.some(b => heu(m).includes(b)) && (!f.nurIch || m.t === 'v')) : -1;
+      if (i >= 0) { const th = themeAt(chat, i); return { f, feld: f.feld, wert: f.wert, i, quelle: PLATTFORM[th].split(' ·')[0], icon: PLATTFORM_ICON[th] || '💬', zitat: ausschnitt(chat.messages[i], f.bei), wer: chat.contact }; }
+      const q = (f.extern || [])[0];
+      return { f, feld: f.feld, wert: f.wert, quelle: q, icon: qIcon(q), extern: true };
+    }).concat((lb.extra || []).map(x => ({ feld: x.feld, wert: x.wert, quelle: x.quelle, icon: qIcon(x.quelle), extern: true })));
+    const ausChat = eintraege.filter(e => !e.extern).sort((a, b) => a.i - b.i);
+    // Was im Chat stand UND auch draußen zu finden ist, bestätigt jemand anderer (z. B. Geburtsdatum über Google)
+    const bestaetigt = ausChat.filter(e => (e.f.extern || []).length).map(e => ({ ergaenzt: e, quelle: e.f.extern[0], icon: qIcon(e.f.extern[0]) }));
+    const vonAussen = bestaetigt.concat(eintraege.filter(e => e.extern && !(e.f && e.f.aus)));
+    const erraten = eintraege.filter(e => e.f && e.f.aus);
+    const proQuelle = {}; let h = 0;
+    vonAussen.concat(erraten).forEach(e => { if (!proQuelle[e.quelle]) proQuelle[e.quelle] = helfer[h++ % helfer.length]; e.wer = proQuelle[e.quelle]; });
+    const reihe = ausChat.concat(vonAussen, erraten);
+    const knotenReihe = reihe.filter(e => !e.ergaenzt);
+    knotenReihe.forEach((e, j) => { const w = -Math.PI / 2 + (j + .5) * 2 * Math.PI / knotenReihe.length; e.x = CX + 385 * Math.cos(w); e.y = CY + 248 * Math.sin(w); });
+    bestaetigt.forEach(e => { e.x = e.ergaenzt.x; e.y = e.ergaenzt.y; });
 
-    async function akt1() {
-      buehne.innerHTML = ''; text.textContent = '';
-      const quellen = el('div', { class: 'lb-quellen' }, el('h4', {}, '💬 Aus dem Chat'));
-      const idx = [...new Set(felder.filter(x => x.i != null).map(x => x.i))].sort((a, b) => a - b);
-      const bubble = {};
-      // Ausschnitt rund um die Stelle, aus der die Info stammt
-      const ausschnitt = (m, bei) => {
-        const t = [m.media, m.text].filter(Boolean).join(' '), L = 54;
-        if (m.img && !m.text) return m.media + ' · ' + (felder.find(x => x.i === chat.messages.indexOf(m)) || { f: {} }).f.wert;
-        const b = (bei || []).find(b => t.includes(b));
-        if (t.length <= L || !b) return t.length <= L ? t : kurz(m);
-        let e = Math.min(t.length, Math.max(0, t.indexOf(b) - 14) + L), a = Math.max(0, e - L);
-        return (a > 0 ? '…' : '') + t.slice(a, e).trim() + (e < t.length ? '…' : '');
-      };
-      idx.forEach(i => { const m = chat.messages[i]; const x = felder.find(x => x.i === i); bubble[i] = el('div', { class: 'lb-bubble ' + (m.t === 'v' ? 'v' : 'c') }, ausschnitt(m, x.f.bei)); quellen.append(bubble[i]); });
-      const ext = [...new Set(felder.filter(x => x.extern).map(x => x.extern))];
-      const chip = {};
-      if (ext.length) { quellen.append(el('h4', { style: 'margin-top:16px' }, '🌐 Von außerhalb des Chats')); ext.forEach(q => { chip[q] = el('span', { class: 'lb-extern' }, q); quellen.append(chip[q]); }); }
-      const eintraege = felder.map(x => el('div', { class: 'lb-eintrag' }, el('b', {}, x.f.feld), el('span', {}, x.f.wert || '✔')));
-      const buch = el('div', { class: 'lb-buch' }, el('h3', {}, '📖 ' + lb.titel), lb.intro ? el('p', { class: 'small', style: 'margin:0 0 8px' }, lb.intro) : null, eintraege);
-      buehne.append(el('div', { class: 'lb-zwei' }, quellen, buch));
-      text.textContent = 'Jede Info aus dem Chat landet im Lorebook …';
-      await warte(900);
-      for (let k = 0; k < felder.length && lebt; k++) {
-        const x = felder[k], src = x.i != null ? bubble[x.i] : chip[x.extern];
-        if (x.extern && k === felder.findIndex(y => y.extern)) text.textContent = '… dazu kommt, was man auch ohne Chat herausfinden kann.';
-        src.classList.add('lb-glow');
-        src.scrollIntoView({ block: 'nearest' });
-        await warte(380);
-        eintraege[k].scrollIntoView({ block: 'nearest' });
-        await fliege(src, eintraege[k], x.f.wert || x.f.feld, 'lb-flug', 650);
-        if (!lebt) return;
-        eintraege[k].classList.add('da');
-        src.classList.remove('lb-glow'); src.classList.add('lb-used');
-        await warte(250);
-      }
-      await warte(1300);
-    }
-
-    async function akt2() {
+    let map, inhalt, svg, zentrum, mitglieder;
+    function buehneBauen() {
       buehne.innerHTML = '';
-      text.textContent = 'Dann wird das Lorebook geteilt.';
-      const avatare = Array.from({ length: 24 }, () => el('span', { class: 'lb-av' }, '👤'));
-      const zaehler = el('span', { class: 'lb-zaehler' }, '0');
-      const datei = el('div', { class: 'lb-datei' }, el('span', { style: 'font-size:1.6rem' }, '📖'), el('div', {}, lb.datei || 'lorebook.pdf', el('div', { class: 'small', style: 'font-weight:400' }, chat.steckbrief.length + ' Einträge · Fotos · Chatverläufe')));
-      const verlauf = el('div', { class: 'lb-verlauf' });
-      const gruppe = el('div', { class: 'lb-gruppe' },
-        el('div', { class: 'lb-gkopf' }, el('span', {}, '🔒 private Gruppe · 1.284 Mitglieder'), el('span', { class: 'small' }, '↪ weitergeleitet: ', zaehler)),
-        el('div', { class: 'lb-avatare' }, avatare),
-        el('div', { class: 'lb-msg' }, el('div', { class: 'wer' }, chat.contact), datei),
-        verlauf);
-      buehne.append(gruppe);
-      await warte(900);
-      const stufen = [1, 3, 8, 21, 54, 133, 312];
-      const namen = ['acc_7731', 'n0_name', 'xx_4040', 'ghost.22', 'user_9', 'k1ng_lnz'];
-      const kommentare = lb.kommentare || [];
-      for (let k = 0; k < stufen.length && lebt; k++) {
-        zaehler.textContent = String(stufen[k]);
-        const ziele = avatare.filter(a => !a.classList.contains('hat'));
-        const neu = ziele.sort(() => Math.random() - .5).slice(0, Math.min(ziele.length, k + 2));
-        await Promise.all(neu.map((a, n) => warte(n * 90).then(() => fliege(datei, a, '📄', 'lb-flug klein', 600)).then(() => a.classList.add('hat'))));
-        if (!lebt) return;
-        if (kommentare[k]) verlauf.append(el('div', { class: 'lb-msg' }, el('div', { class: 'wer' }, namen[k % namen.length]), kommentare[k]));
-        if (k === 3) text.textContent = 'Jede Kopie kann weitergeschickt, ergänzt und wieder gegen die Person verwendet werden.';
-        await warte(650);
-      }
-      await warte(1500);
+      mitglieder = el('div', { class: 'lb-mitglieder' }, el('span', { class: 'lb-mg-titel' }, '👥 bearbeiten das Lorebook:'));
+      svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H); svg.setAttribute('class', 'lb-linien');
+      zentrum = el('div', { class: 'lb-zentrum', style: 'left:' + CX + 'px;top:' + CY + 'px' }, el('div', { class: 'lb-ztitel' }, '📖 Lorebook'), el('div', { class: 'lb-zname' }, lb.ziel || ''));
+      inhalt = el('div', { class: 'lb-inhalt' }, svg, zentrum);
+      map = el('div', { class: 'lb-map' }, inhalt);
+      const wrap = el('div', { class: 'lb-map-wrap' }, map);
+      buehne.append(mitglieder, wrap);
+      skaliere = () => { const s = Math.min(1, wrap.clientWidth / W); map.style.transform = 'scale(' + s + ')'; wrap.style.height = (H * s) + 'px'; };
+      skaliere();
+    }
+    function linie(x1, y1, x2, y2, cls) {
+      const l = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+      [['x1', x1], ['y1', y1], ['x2', x2], ['y2', y2]].forEach(([k, v]) => l.setAttribute(k, v));
+      l.setAttribute('class', 'lb-l ' + (cls || ''));
+      svg.appendChild(l);
+      return l;
+    }
+    function mitglied(wer) {
+      mitglieder.append(el('span', { class: 'lb-mg' + (wer === chat.contact ? ' taeter' : '') }, '👤 ' + wer));
     }
 
-    function akt3() {
+    async function akt1(nr) {
+      buehneBauen();
+      const cursor = {};
+      const holeCursor = wer => {
+        if (!cursor[wer]) {
+          const c = el('div', { class: 'lb-cursor' + (wer === chat.contact ? ' taeter' : ''), style: 'left:' + CX + 'px;top:' + (CY + 60) + 'px' },
+            el('span', { class: 'lb-pfeil' }, '▲'), el('span', { class: 'lb-name' }, wer), el('div', { class: 'lb-sprech' }));
+          inhalt.append(c); cursor[wer] = c; mitglied(wer);
+        }
+        return cursor[wer];
+      };
+      text.textContent = chat.contact + ' legt ein Lorebook über ' + (lb.ziel || 'die Person') + ' an und trägt ein, was im Chat verraten wurde.';
+      holeCursor(chat.contact);
+      await warte(1600); if (lauf !== nr) return;
+      for (const e of reihe) {
+        if (e === vonAussen[0]) {
+          text.textContent = 'Dann kommen andere dazu. Jede*r sucht woanders weiter – und trägt ein, was er oder sie findet.';
+          await warte(900); if (lauf !== nr) return;
+        }
+        if (e === erraten[0]) text.textContent = 'Aus dem, was schon drinsteht, lässt sich noch mehr erraten.';
+        const c = holeCursor(e.wer);
+        await warte(250); if (lauf !== nr) return;
+        const sp = c.querySelector('.lb-sprech');
+        if (e.ergaenzt) {
+          sp.textContent = e.icon + ' ' + e.quelle + ': steht da auch!';
+          c.classList.toggle('links', e.x > 640); sp.classList.add('da');
+          c.style.left = e.x + 'px'; c.style.top = (e.y + 26) + 'px';
+          await warte(1100); if (lauf !== nr) return;
+          e.ergaenzt.el.append(el('div', { class: 'lb-kplus' }, '✔ auch ' + e.icon + ' ' + e.quelle + ' · ' + e.wer));
+          e.ergaenzt.el.classList.add('glueht');
+          await warte(1000); if (lauf !== nr) return;
+          e.ergaenzt.el.classList.remove('glueht'); sp.classList.remove('da');
+          continue;
+        }
+        sp.textContent = e.zitat ? e.icon + ' ' + e.quelle + ': „' + e.zitat + '“' : e.icon + ' ' + e.quelle + (e.f && e.f.aus ? ' · aus „' + e.f.aus + '“' : ' · gefunden');
+        c.classList.toggle('links', e.x > 640);
+        sp.classList.add('da');
+        c.style.left = e.x + 'px'; c.style.top = (e.y + 26) + 'px';
+        await warte(1100); if (lauf !== nr) return;
+        const quelleE = e.f && e.f.aus ? reihe.find(r => r.feld === e.f.aus) : null;
+        linie(CX, CY, e.x, e.y, e.wer === chat.contact ? 'taeter' : '');
+        if (quelleE) linie(quelleE.x, quelleE.y, e.x, e.y, 'aus');
+        e.el = el('div', { class: 'lb-knoten' + (e.wer === chat.contact ? ' taeter' : '') + (quelleE ? ' erraten' : ''), style: 'left:' + e.x + 'px;top:' + e.y + 'px' },
+          el('div', { class: 'lb-kq' }, e.icon + ' ' + e.quelle), el('div', { class: 'lb-kf' }, e.feld), el('div', { class: 'lb-kw' }, e.wert || '✔'), el('div', { class: 'lb-kwer' }, '✍️ ' + e.wer));
+        inhalt.insertBefore(e.el, zentrum);
+        if (quelleE) quelleE.el.classList.add('glueht');
+        await warte(quelleE ? 1600 : 700); if (lauf !== nr) return;
+        sp.classList.remove('da');
+        if (quelleE) quelleE.el.classList.remove('glueht');
+      }
+      Object.values(cursor).forEach(c => c.classList.add('weg'));
+      text.textContent = 'Aus vielen kleinen Infos von verschiedenen Plattformen wird ein vollständiges Bild.';
+      await warte(2600);
+    }
+
+    async function akt2(nr) {
+      text.textContent = 'Dann wird das Lorebook geteilt.';
+      inhalt.classList.add('klein');
+      const zaehler = el('span', { class: 'lb-zaehler' }, '0');
+      mitglieder.innerHTML = '';
+      mitglieder.append(el('div', { class: 'lb-weiter' }, '↪ weitergeleitet: ', zaehler));
+      await warte(1300); if (lauf !== nr) return;
+      const ring = Array.from({ length: 26 }, (x, j) => {
+        const w = -Math.PI / 2 + j * 2 * Math.PI / 26;
+        const a = el('span', { class: 'lb-ring-av', style: 'left:' + (CX + 455 * Math.cos(w)) + 'px;top:' + (CY + 285 * Math.sin(w)) + 'px' }, '👤');
+        map.append(a); return a;
+      });
+      await warte(700); if (lauf !== nr) return;
+      const stufen = [1, 3, 8, 21, 54, 133, 312];
+      const kommentare = lb.kommentare || [];
+      for (let k = 0; k < stufen.length; k++) {
+        zaehler.textContent = String(stufen[k]);
+        const frei = ring.filter(a => !a.classList.contains('hat')).sort(() => Math.random() - .5).slice(0, k + 2);
+        await Promise.all(frei.map((a, n) => warte(n * 110).then(() => fliege(zentrum, a, '📖', 650)).then(() => a.classList.add('hat'))));
+        if (lauf !== nr) return;
+        if (kommentare[k] && frei[0]) {
+          const a = frei[0];
+          const b = el('div', { class: 'lb-kommentar', style: 'left:' + a.style.left + ';top:' + a.style.top }, kommentare[k]);
+          map.append(b); setTimeout(() => b.classList.add('weg'), 2600);
+        }
+        if (k === 3) text.textContent = 'Jede Kopie kann weitergeschickt, ergänzt und wieder gegen die Person verwendet werden.';
+        await warte(800); if (lauf !== nr) return;
+      }
+      await warte(2200);
+    }
+
+    function ende() {
       buehne.innerHTML = ''; text.textContent = '';
       buehne.append(el('div', { class: 'lb-ende' },
         el('p', { class: 'gross' }, 'Gelöscht wird hier nichts.'),
         el('p', {}, 'Auch wenn der Chat längst gelöscht ist: Kopien liegen bei Leuten, die man nie gesehen hat.'),
         el('p', { class: 'small' }, 'Darum: so wenig wie möglich von sich preisgeben – und sofort Hilfe holen, wenn jemand droht. Das Problem bist nicht du, sondern der Täter.'),
         el('div', { class: 'controls', style: 'justify-content:center' },
-          el('button', { class: 'btn', onclick: () => { lebt = true; los(); } }, '↻ Nochmal'),
+          el('button', { class: 'btn', onclick: los }, '↻ Nochmal'),
           el('button', { class: 'btn secondary', onclick: zu }, 'Weiter zur Auswertung'))));
     }
 
     async function los() {
-      await akt1(); if (!lebt) return;
-      await akt2(); if (!lebt) return;
-      akt3();
+      const nr = ++lauf;
+      await akt1(nr); if (lauf !== nr) return;
+      await akt2(nr); if (lauf !== nr) return;
+      ende();
     }
     los();
   }
