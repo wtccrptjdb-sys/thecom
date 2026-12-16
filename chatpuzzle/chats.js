@@ -605,6 +605,7 @@ const CHATS = [
       ende: ['Luise war nur die Tür.', 'Die Gruppe wollte nie Luise. Sie wollte an Sabrina heran – an ihre 3.000 Follower, ihre Freundinnen, ihre Familie. Und als Nächstes an Jana.', 'Manche Jugendliche werden nur benutzt, um an andere heranzukommen. Und was einmal im Lorebook steht, wird nicht mehr gelöscht.'] },
     sbText: {
       titel: 'Steckbrief: Was wusste die Gruppe über Sabrina – und von wem?',
+      hinweisImg: 'bilder/sabrina-profil.jpg',   // KI-generiert, fiktive Person
       hinweis: ['Achtung: Hier geht es nicht um Luise, sondern um Sabrina!', 'Sabrina ist die Klassensprecherin aus Luises Klasse – beliebt, Volleyball, 3.000 Follower auf Instagram. Die Gruppe „nachtschicht“ sammelt Infos über sie. Finde heraus, woher die Gruppe das alles weiß.'],
       intro: 'Woher hatte die Gruppe das? Wähle bei jeder Zeile: Kam es aus dem Chat (dann auf „💬 im Chat“ und auf die Nachricht tippen) oder von außerhalb? Nochmal tippen hebt die Auswahl wieder auf.',
       weiss: 'Die Gruppe weiß: ',
@@ -694,6 +695,7 @@ const CHATS = [
       { t: 'v', time: '15:30', text: 'heut war so cringe. referat in englisch, meine stimme hat gezittert. sabrina hat gesagt „die heult gleich“ und alle haben gelacht' },
       { t: 'c', time: '15:31', text: 'wer is sabrina?', phase: 3 },
       { t: 'v', time: '15:33', text: 'sabrina aus meiner klasse, die klassensprecherin. sie hat eine eigene clique, wo sich alle immer um sie scharren wie dumme hühner. voll beliebt, volleyballspielerin, alle lieben sie. 3k follower auf insta, sabsii.lnz heißt sie' },
+      { t: 'v', time: '15:34', media: '🖼️ Screenshot · sabsii.lnz auf Instagram', img: 'bilder/sabrina-insta.svg', text: '' },
       { t: 'c', time: '15:35', text: 'die hat dich vor der ganzen klasse fertiggemacht?? das is nicht ok. ich erzähls den anderen, family lässt das nicht zu 🖤', phase: 3,
         note: 'Aus einem gemeinen Moment wird ein Feindbild. Die Gruppe macht Luises Kränkung zu ihrer „Mission“ – und Luise fühlt sich zum ersten Mal verteidigt.' },
       { t: 'sys', raum: 'gruppe', vorschau: { titel: '🖤 nachtschicht', text: 'nox: lu. wo wohnt diese sabrina' }, text: 'Gruppe 🖤 nachtschicht' },
