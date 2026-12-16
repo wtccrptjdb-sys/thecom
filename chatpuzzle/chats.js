@@ -582,9 +582,27 @@ const CHATS = [
     lock: { app: 'TikTok', farbe: '#111', title: 'mara hat dein Video kommentiert' },
     karten: ['gib mir deine nummer', 'für mich nicht. ich seh dich', 'wer zeigt, dass er zur family gehört', 'bleibt in der nachtschicht', 'blockier sie', 'nur ein foto. für die family', 'nie wirklich family', 'wenn wer fragt, warst das du'],
     quellen: ['Instagram', 'Google'],
-    lorebook: { titel: 'Lorebook · Sabrina', ziel: 'Sabrina', datei: 'sabrina_luise.zip',
+    // Zwei verknüpfte Lorebooks: Luise ist nur die „Tür“ zu Sabrina, die mit der Reichweite
+    lorebook: { titel: 'Lorebooks · Luise → Sabrina', ziel: 'Sabrina', reichweite: '📈 3.000 Follower', datei: 'luise_sabrina.zip',
+      tuer: {
+        ziel: 'Luise', zugang: '🔑 Zugang über Luise',
+        vorher: [
+          { feld: 'Schwachstelle', wert: 'fühlt sich allein, unsichtbar', bei: ['TikTok – dein Video'], zitat: 'niemand würds merken wenn ich weg wär' },
+          { feld: 'Allein daheim', wert: 'neu in Linz, Mama oft Nachtdienst', bei: ['bin neu in linz'] },
+          { feld: 'Handynummer', wert: 'per „Kontakt geteilt“', bei: ['Kontakt geteilt · Luise'] },
+          { feld: 'Klasse', wert: 'geht mit Sabrina in eine Klasse', bei: ['sabrina aus meiner klasse'], zugang: true }
+        ],
+        nachher: [
+          { feld: 'Druckmittel', wert: 'ihr Live-Video vom Tatort', bei: ['Live-Video'] },
+          { feld: 'Nächstes Ziel', wert: 'Jana, ihre Freundin aus Steyr', bei: ['entblockier jana'] }
+        ]
+      },
       extra: [{ quelle: 'Instagram', feld: 'Freundinnen', wert: 'Volleyball-Team, 12 Accounts' }, { quelle: 'Google', feld: 'Verein', wert: 'Spielplan mit Trainingszeiten' }],
-      intro: 'Fast alles über Sabrina kam von Luise – und Luises eigenes Video liegt jetzt mit dabei.', kommentare: ['+clout 🏆', 'live war crazy', 'die neue hat echt geliefert 😂', 'gespeichert ✅', 'nächstes ziel?'] },
+      // Weitergabe: statt Kopien zählt hier die Reichweite über Sabrina
+      verbreitung: { label: '📢 über Sabrina erreichbar: ', einheit: ' Leute', stufen: [12, 80, 260, 700, 1400, 2200, 3000], eintrag: 'hat Sabrinas Follower-Liste gespeichert',
+        text: 'Über Sabrina erreicht die Gruppe ihre Follower, ihr Volleyball-Team, ihre ganze Klasse. Jede*r davon kann das nächste Ziel werden.' },
+      kommentare: ['3k follower 👀', '+clout 🏆', 'die neue hat echt geliefert 😂', 'gespeichert ✅', 'wer is diese jana?'],
+      ende: ['Luise war nur die Tür.', 'Die Gruppe wollte nie Luise. Sie wollte an Sabrina heran – an ihre 3.000 Follower, ihre Freundinnen, ihre Familie. Und als Nächstes an Jana.', 'Manche Jugendliche werden nur benutzt, um an andere heranzukommen. Und was einmal im Lorebook steht, wird nicht mehr gelöscht.'] },
     sbText: {
       titel: 'Steckbrief: Was wusste die Gruppe über Sabrina – und von wem?',
       intro: 'Woher hatte die Gruppe das? Wähle bei jeder Zeile: Kam es aus dem Chat (dann auf „💬 im Chat“ und auf die Nachricht tippen) oder von außerhalb? Nochmal tippen hebt die Auswahl wieder auf.',
@@ -600,7 +618,7 @@ const CHATS = [
       { feld: 'Kleiner Bruder', wert: 'kleiner Bruder, spielt im Garten', bei: ['kleinen bruder'], wie: 'Nebenbei erwähnt, als Luise das Foto vom Haus geschickt hat.' },
       { feld: 'Wann alle daheim sind', wert: 'am Wochenende alle 4 daheim', bei: ['am wochenende sind', 'alle 4 sind daheim'], wie: 'Zuerst nebenbei erzählt, in der Nacht selbst von Luise bestätigt.' },
       { feld: 'Ob die Angriffe „wirken“', wert: 'hat am Klo geweint', bei: ['am klo geweint'], wie: 'Luise hat der Gruppe berichtet, dass Sabrina geweint hat – dafür wurde sie gefeiert.' },
-      { feld: 'Beweis gegen Luise', wert: 'Luises Live-Video vom Tatort', bei: ['Live-Video'], nurIch: true, wie: 'Ihr eigener Livestream vom Tatort – gefilmt mit ihrem Handy, gespeichert von der Gruppe.' }
+      { feld: 'Beweis gegen Luise', wert: 'Luises Live-Video vom Tatort', bei: ['Live-Video'], nurIch: true, buch: 'tuer', wie: 'Ihr eigener Livestream vom Tatort – gefilmt mit ihrem Handy, gespeichert von der Gruppe.' }
     ],
     harmful: true,
     messages: [
@@ -769,7 +787,7 @@ const CHATS = [
       { icon: '🔀', phase: 1, wort: 'Gruppe „nachtschicht“', text: 'Über WhatsApp – dort ist immer jemand wach.' },
       { icon: '💘', phase: 2, wort: 'Endlich gesehen', text: '„ich seh dich 🖤“ – zum ersten Mal fühlt sich Luise wichtig.' },
       { icon: '🧱', phase: 3, wort: 'Freundin blockieren', text: 'Für einen höheren Rang blockiert Luise ihre Kindergartenfreundin Jana.' },
-      { icon: '🏠', phase: 3, wort: 'Alles über Sabrina', text: 'Instagram, Wohnhaus, kleiner Bruder, wann alle daheim sind.' },
+      { icon: '🏠', phase: 3, wort: 'Alles über Sabrina', text: 'Die beliebte Klassensprecherin mit 3.000 Followern: Wohnhaus, kleiner Bruder, wann alle daheim sind. Luise ist nur der Weg zu ihr.' },
       { icon: '🚨', phase: 4, wort: 'Swatting', text: 'Ein falscher Notruf. Luise streamt live, wie die Polizei bewaffnet anrückt.' },
       { icon: '💣', phase: 4, wort: 'Rauswurf & Erpressung', text: 'Am Morgen fliegt sie raus – erpresst mit ihrem eigenen Video.' },
       { icon: '👭', phase: 5, wort: 'Opfer soll Opfer bringen', text: 'Nächte am Telefon, die Karte der Mutter – und Jana soll in die Gruppe.' }

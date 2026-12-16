@@ -1213,9 +1213,11 @@
     }
 
     // Einträge: was im Chat verraten wurde (trägt der Täter ein), was andere von außen dazulegen, was daraus erraten wird
-    const W = 1000, H = 640, CX = 500, CY = 320;
+    // Mit lb.tuer gibt es zwei Lorebooks: links die „Tür“ (Luise), rechts das eigentliche Ziel (Sabrina)
+    const T = lb.tuer, TX = 130;
+    const W = 1000, H = 640, CX = T ? 635 : 500, CY = 320;
     const helfer = ['acc_7731', 'ghost.22', 'n0_name', 'xx_4040', 'k1ng_lnz'];
-    const eintraege = chat.steckbrief.map(f => {
+    const eintraege = chat.steckbrief.filter(f => !(T && f.buch === 'tuer')).map(f => {
       const i = (f.bei || []).length ? chat.messages.findIndex(m => (m.phase || 0) < 4 && f.bei.some(b => heu(m).includes(b)) && (!f.nurIch || m.t === 'v')) : -1;
       if (i >= 0) { const th = themeAt(chat, i); return { f, feld: f.feld, wert: f.wert, i, quelle: PLATTFORM[th].split(' ·')[0], icon: PLATTFORM_ICON[th] || '💬', zitat: ausschnitt(chat.messages[i], f.bei), wer: chat.contact }; }
       const q = (f.extern || [])[0];
@@ -1230,17 +1232,29 @@
     vonAussen.concat(erraten).forEach(e => { if (!proQuelle[e.quelle]) proQuelle[e.quelle] = helfer[h++ % helfer.length]; e.wer = proQuelle[e.quelle]; });
     const reihe = ausChat.concat(vonAussen, erraten);
     const knotenReihe = reihe.filter(e => !e.ergaenzt);
-    knotenReihe.forEach((e, j) => { const w = -Math.PI / 2 + (j + .5) * 2 * Math.PI / knotenReihe.length; e.x = CX + 385 * Math.cos(w); e.y = CY + 248 * Math.sin(w); });
+    knotenReihe.forEach((e, j) => {
+      if (T) { const w = -8 * Math.PI / 9 + (j + .5) * (16 * Math.PI / 9) / knotenReihe.length; e.x = CX + 280 * Math.cos(w); e.y = CY + 262 * Math.sin(w); }
+      else { const w = -Math.PI / 2 + (j + .5) * 2 * Math.PI / knotenReihe.length; e.x = CX + 385 * Math.cos(w); e.y = CY + 248 * Math.sin(w); }
+    });
+    // Einträge im Lorebook der „Tür“: aus dem Chat, untereinander links
+    const tuerE = !T ? [] : T.vorher.concat(T.nachher).map((f, j) => {
+      const i = chat.messages.findIndex(m => f.bei.some(b => heu(m).includes(b)));
+      const th = themeAt(chat, Math.max(0, i));
+      return { f, feld: f.feld, wert: f.wert, i, quelle: PLATTFORM[th].split(' ·')[0], icon: PLATTFORM_ICON[th] || '💬', zitat: f.zitat || (i >= 0 ? ausschnitt(chat.messages[i], f.bei) : ''), wer: chat.contact,
+        x: TX, y: [48, 132, 216, 424, 508, 592][j] };
+    });
     bestaetigt.forEach(e => { e.x = e.ergaenzt.x; e.y = e.ergaenzt.y; });
 
-    let map, inhalt, svg, zentrum, mitglieder, verlauf, uhr = 20 * 60 + 14;
+    let map, inhalt, svg, zentrum, tuerBuch, mitglieder, verlauf, uhr = 20 * 60 + 14;
     function buehneBauen() {
       buehne.innerHTML = '';
       mitglieder = el('div', { class: 'lb-mitglieder' }, el('span', { class: 'lb-mg-titel' }, '👥 Arbeiten mit:'));
       svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
       svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H); svg.setAttribute('class', 'lb-linien');
-      zentrum = el('div', { class: 'lb-zentrum', style: 'left:' + CX + 'px;top:' + CY + 'px' }, el('div', { class: 'lb-ztitel' }, '📖 Lorebook'), el('div', { class: 'lb-zname' }, lb.ziel || ''));
+      zentrum = el('div', { class: 'lb-zentrum' + (T ? ' gross versteckt' : ''), style: 'left:' + CX + 'px;top:' + CY + 'px' }, el('div', { class: 'lb-ztitel' }, '📖 Lorebook'), el('div', { class: 'lb-zname' }, lb.ziel || ''),
+        lb.reichweite ? el('div', { class: 'lb-reichweite' }, lb.reichweite) : null);
       inhalt = el('div', { class: 'lb-inhalt' }, svg, zentrum);
+      if (T) inhalt.append(tuerBuch = el('div', { class: 'lb-zentrum tuer', style: 'left:' + TX + 'px;top:' + CY + 'px' }, el('div', { class: 'lb-ztitel' }, '📖 Lorebook'), el('div', { class: 'lb-zname' }, T.ziel)));
       map = el('div', { class: 'lb-map' }, inhalt);
       const wrap = el('div', { class: 'lb-map-wrap' }, map);
       verlauf = el('ol', { class: 'lb-verlauf-liste' });
@@ -1282,9 +1296,48 @@
         }
         return cursor[wer];
       };
-      text.textContent = chat.contact + ' legt ein Lorebook über ' + (lb.ziel || 'die Person') + ' an und trägt ein, was im Chat verraten wurde.';
-      holeCursor(chat.contact);
-      await warte(1600); if (lauf !== nr) return;
+      // ein Eintrag im Lorebook der „Tür“
+      async function tuerEintrag(e) {
+        const c = holeCursor(e.wer), sp = c.querySelector('.lb-sprech');
+        schreibt(e.wer, true);
+        sp.textContent = e.icon + ' ' + e.quelle + ': „' + e.zitat + '“';
+        c.classList.remove('links'); sp.classList.add('da');
+        c.style.left = e.x + 'px'; c.style.top = (e.y + 40) + 'px';
+        await warte(1300); if (lauf !== nr) return false;
+        linie(TX, CY, e.x, e.y, 'taeter', farbe(e.wer));
+        eintrag(e.wer, 'hat „' + e.feld + '“ eingetragen', '📖 ' + T.ziel + ' · ' + e.icon + ' ' + e.quelle);
+        e.el = el('div', { class: 'lb-knoten tuer-k' + (e.f.zugang ? ' zugang' : ''), style: '--pc:' + farbe(e.wer) + ';left:' + e.x + 'px;top:' + e.y + 'px' },
+          el('div', { class: 'lb-kq' }, e.icon + ' ' + e.quelle), el('div', { class: 'lb-kf' }, e.feld), el('div', { class: 'lb-kw' }, e.wert));
+        inhalt.insertBefore(e.el, zentrum);
+        await warte(700); if (lauf !== nr) return false;
+        sp.classList.remove('da'); schreibt(e.wer, false);
+        return true;
+      }
+      if (T) {
+        text.textContent = chat.contact + ' legt zuerst ein Lorebook über ' + T.ziel + ' an und trägt ein, was ' + T.ziel + ' im Chat verrät.';
+        holeCursor(chat.contact);
+        await warte(1600); if (lauf !== nr) return;
+        for (const e of tuerE.slice(0, T.vorher.length)) {
+          if (!await tuerEintrag(e)) return;
+          if (e.f.zugang) {
+            text.textContent = 'Und dann fällt ein Name: ' + lb.ziel + '. Beliebt, Klassensprecherin, ' + (lb.reichweite || '').replace(/^\S+\s/, '') + '. Viel interessanter als ' + T.ziel + '.';
+            e.el.classList.add('glueht');
+            await warte(1400); if (lauf !== nr) return;
+            const l = linie(TX + 95, CY, CX - 120, CY, 'zugang');
+            inhalt.append(el('div', { class: 'lb-zugang', style: 'left:' + ((TX + CX) / 2 - 20) + 'px;top:' + (CY - 26) + 'px' }, T.zugang));
+            zentrum.classList.remove('versteckt');
+            eintrag(chat.contact, 'hat das Lorebook „' + lb.ziel + '“ angelegt', '🔗 verknüpft mit ' + T.ziel);
+            await warte(2600); if (lauf !== nr) return;
+            e.el.classList.remove('glueht');
+          }
+        }
+        text.textContent = 'Alles, was ' + T.ziel + ' über ' + lb.ziel + ' erzählt, landet jetzt in ' + lb.ziel + 's Lorebook.';
+        await warte(1200); if (lauf !== nr) return;
+      } else {
+        text.textContent = chat.contact + ' legt ein Lorebook über ' + (lb.ziel || 'die Person') + ' an und trägt ein, was im Chat verraten wurde.';
+        holeCursor(chat.contact);
+        await warte(1600); if (lauf !== nr) return;
+      }
       for (const e of reihe) {
         if (e === vonAussen[0]) {
           text.textContent = 'Dann kommen andere aus dem Netzwerk dazu. Jede*r sucht woanders weiter – und trägt ein, was er oder sie findet.';
@@ -1316,38 +1369,44 @@
         linie(CX, CY, e.x, e.y, e.wer === chat.contact ? 'taeter' : '', farbe(e.wer));
         if (quelleE) linie(quelleE.x, quelleE.y, e.x, e.y, 'aus');
         eintrag(e.wer, quelleE ? 'hat „' + e.feld + '“ erraten' : 'hat „' + e.feld + '“ eingetragen', e.icon + ' ' + e.quelle);
-        e.el = el('div', { class: 'lb-knoten' + (e.wer === chat.contact ? ' taeter' : '') + (quelleE ? ' erraten' : ''), style: '--pc:' + farbe(e.wer) + ';left:' + e.x + 'px;top:' + e.y + 'px' },
-          el('div', { class: 'lb-kq' }, e.icon + ' ' + e.quelle), el('div', { class: 'lb-kf' }, e.feld), el('div', { class: 'lb-kw' }, e.wert || '✔'), el('div', { class: 'lb-kwer' }, '✍️ ' + e.wer));
+        e.el = el('div', { class: 'lb-knoten' + (T ? ' schmal' : '') + (e.wer === chat.contact ? ' taeter' : '') + (quelleE ? ' erraten' : ''), style: '--pc:' + farbe(e.wer) + ';left:' + e.x + 'px;top:' + e.y + 'px' },
+          el('div', { class: 'lb-kq' }, e.icon + ' ' + e.quelle), el('div', { class: 'lb-kf' }, e.feld), el('div', { class: 'lb-kw' }, e.wert || '✔'), el('div', { class: 'lb-kwer' }, '✍️ ' + e.wer + (T && !e.extern ? ' · von ' + T.ziel : '')));
         inhalt.insertBefore(e.el, zentrum);
         if (quelleE) quelleE.el.classList.add('glueht');
         await warte(quelleE ? 1600 : 700); if (lauf !== nr) return;
         sp.classList.remove('da'); schreibt(e.wer, false);
         if (quelleE) quelleE.el.classList.remove('glueht');
       }
+      if (T) {
+        text.textContent = 'Und ' + T.ziel + '? Sie hat ihren Zweck erfüllt – und wird jetzt selbst zum Druckmittel.';
+        await warte(1500); if (lauf !== nr) return;
+        for (const e of tuerE.slice(T.vorher.length)) if (!await tuerEintrag(e)) return;
+      }
       schreibt('', false);
       Object.values(cursor).forEach(c => c.classList.add('weg'));
-      text.textContent = 'Aus vielen kleinen Infos von verschiedenen Plattformen wird ein vollständiges Bild.';
+      text.textContent = T ? 'Über ' + T.ziel + ' kommt die Gruppe an ' + lb.ziel + ' heran – und über ' + lb.ziel + ' an viel mehr Menschen.' : 'Aus vielen kleinen Infos von verschiedenen Plattformen wird ein vollständiges Bild.';
       await warte(2600);
     }
 
     async function akt2(nr) {
-      text.textContent = 'Dann wird das Lorebook geteilt.';
+      text.textContent = T ? lb.ziel + 's Lorebook wird geteilt. Mit ' + (lb.reichweite || '').replace(/^\S+\s/, '') + 'n ist sie für die Gruppe viel mehr wert als ' + T.ziel + '.' : 'Dann wird das Lorebook geteilt.';
       inhalt.classList.add('klein');
       const zaehler = el('span', { class: 'lb-zaehler' }, '0');
-      mitglieder.append(el('span', { class: 'lb-weiter' }, '↪ weitergeleitet an ', zaehler, ' Personen'));
+      const vb = lb.verbreitung;
+      mitglieder.append(el('span', { class: 'lb-weiter' }, vb ? vb.label : '↪ weitergeleitet an ', zaehler, vb ? vb.einheit : ' Personen'));
       eintrag(chat.contact, 'hat „' + (lb.datei || 'lorebook') + '“ geteilt', '🔗 Link für alle');
       await warte(1300); if (lauf !== nr) return;
       const ring = Array.from({ length: 26 }, (x, j) => {
         const w = -Math.PI / 2 + j * 2 * Math.PI / 26;
-        const a = el('span', { class: 'lb-ring-av', style: '--pc:' + FARBEN[j % FARBEN.length] + ';left:' + (CX + 455 * Math.cos(w)) + 'px;top:' + (CY + 285 * Math.sin(w)) + 'px' }, '👤');
+        const a = el('span', { class: 'lb-ring-av', style: '--pc:' + FARBEN[j % FARBEN.length] + ';left:' + (W / 2 + 455 * Math.cos(w)) + 'px;top:' + (CY + 285 * Math.sin(w)) + 'px' }, '👤');
         map.append(a); return a;
       });
       await warte(700); if (lauf !== nr) return;
-      const stufen = [1, 3, 8, 21, 54, 133, 312];
+      const stufen = vb ? vb.stufen : [1, 3, 8, 21, 54, 133, 312];
       const kommentare = lb.kommentare || [];
       for (let k = 0; k < stufen.length; k++) {
-        zaehler.textContent = String(stufen[k]);
-        if (k % 2 === 1) eintrag(helfer[(k >> 1) % helfer.length], 'hat das Lorebook weitergeleitet', '↪ ' + (stufen[k] - stufen[k - 1]) + ' neue Kopien');
+        zaehler.textContent = stufen[k].toLocaleString('de-DE');
+        if (k % 2 === 1) eintrag(helfer[(k >> 1) % helfer.length], vb && k === 1 ? vb.eintrag : 'hat das Lorebook weitergeleitet', '↪ ' + (stufen[k] - stufen[k - 1]).toLocaleString('de-DE') + (vb ? ' Leute mehr' : ' neue Kopien'));
         const frei = ring.filter(a => !a.classList.contains('hat')).sort(() => Math.random() - .5).slice(0, k + 2);
         await Promise.all(frei.map((a, n) => warte(n * 110).then(() => fliege(zentrum, a, '📖', 650)).then(() => a.classList.add('hat'))));
         if (lauf !== nr) return;
@@ -1356,7 +1415,7 @@
           const b = el('div', { class: 'lb-kommentar', style: 'left:' + a.style.left + ';top:' + a.style.top }, kommentare[k]);
           map.append(b); setTimeout(() => b.classList.add('weg'), 2600);
         }
-        if (k === 3) text.textContent = 'Jede Kopie kann weitergeschickt, ergänzt und wieder gegen die Person verwendet werden.';
+        if (k === 3) text.textContent = vb ? vb.text : 'Jede Kopie kann weitergeschickt, ergänzt und wieder gegen die Person verwendet werden.';
         await warte(800); if (lauf !== nr) return;
       }
       await warte(2200);
@@ -1365,8 +1424,9 @@
     function ende() {
       buehne.innerHTML = ''; text.textContent = '';
       buehne.append(el('div', { class: 'lb-ende card' },
-        el('p', { class: 'gross' }, 'Gelöscht wird hier nichts.'),
-        el('p', {}, 'Auch wenn der Chat längst gelöscht ist: Kopien liegen bei Leuten, die man nie gesehen hat.'),
+        el('p', { class: 'gross' }, lb.ende ? lb.ende[0] : 'Gelöscht wird hier nichts.'),
+        el('p', {}, lb.ende ? lb.ende[1] : 'Auch wenn der Chat längst gelöscht ist: Kopien liegen bei Leuten, die man nie gesehen hat.'),
+        lb.ende ? el('p', { class: 'lb-ende-merk' }, lb.ende[2]) : null,
         el('p', { class: 'small' }, 'Darum: so wenig wie möglich von sich preisgeben – und sofort Hilfe holen, wenn jemand droht. Das Problem bist nicht du, sondern der Täter.'),
         el('div', { class: 'controls', style: 'justify-content:center' },
           el('button', { class: 'btn', onclick: los }, '↻ Nochmal'),

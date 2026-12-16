@@ -787,6 +787,18 @@ details.sektion > summary:focus-visible { outline: 3px solid var(--orange); outl
 @keyframes lbBlink { 50% { opacity: .2; } }
 .lb-zentrum { position: absolute; transform: translate(-50%, -50%); width: 190px; padding: 14px 10px; text-align: center; background: var(--gelb); color: var(--tinte); border: var(--rand); border-left: 14px solid var(--tinte); border-radius: 6px 16px 16px 6px; box-shadow: var(--schatten); z-index: 2; }
 .lb-ztitel { font-weight: 800; font-size: .9rem; }
+.lb-zentrum.gross { width: 220px; padding: 16px 10px; transition: opacity .5s, transform .6s cubic-bezier(.3,1.5,.5,1); }
+.lb-zentrum.gross .lb-zname { font-size: 1.7rem; }
+.lb-zentrum.versteckt { opacity: 0; transform: translate(-50%, -50%) scale(.4); }
+.lb-zentrum.tuer { width: 150px; padding: 10px 8px; background: #fff; border-left-color: var(--grau); }
+.lb-zentrum.tuer .lb-zname { font-size: 1.15rem; }
+.lb-reichweite { margin-top: 6px; display: inline-block; font-weight: 900; font-size: .95rem; background: #fff; border: 2px solid var(--tinte); border-radius: 999px; padding: 2px 10px; }
+.lb-knoten.tuer-k { width: 165px; font-size: 12px; padding: 4px 8px; }
+.lb-knoten.schmal { width: 165px; font-size: 12.5px; }
+.lb-knoten.zugang { border-top-color: var(--gelb); }
+.lb-l.zugang { stroke: var(--tinte); stroke-width: 5; stroke-dasharray: 12 8; stroke-dashoffset: 0; animation: lbBlink .5s 3; }
+.lb-zugang { position: absolute; transform: translate(-50%, -50%); z-index: 3; white-space: nowrap; font-weight: 900; font-size: 14px; background: var(--gelb); border: 2px solid var(--tinte); border-radius: 999px; padding: 3px 12px; box-shadow: 2px 2px 0 var(--tinte); animation: lbPop .4s; }
+.lb-ende-merk { font-weight: 800; background: var(--gelb); border: 2px solid var(--tinte); border-radius: 12px; padding: 8px 12px; }
 .lb-zname { font-weight: 900; font-size: 1.4rem; }
 .lb-knoten { position: absolute; transform: translate(-50%, -50%); width: 180px; background: #fff; color: var(--tinte); border: var(--rand); border-top: 9px solid var(--pc); border-radius: 12px; padding: 6px 9px; box-shadow: 4px 4px 0 var(--tinte); font-size: 13px; line-height: 1.25; z-index: 2; animation: lbKnoten .45s cubic-bezier(.3,1.5,.5,1); transition: box-shadow .3s; }
 .lb-knoten.erraten { border-style: dashed; border-top-style: solid; }
