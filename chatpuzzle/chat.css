@@ -699,6 +699,8 @@ select.reason { font: inherit; padding: 8px 10px; border-radius: 10px; border: 2
 .ab-schritt.da { opacity: 1; transform: none; }
 .ab-icon { flex: 0 0 auto; position: relative; z-index: 1; width: 46px; height: 46px; display: grid; place-items: center; font-size: 22px; background: var(--pc); border: 3px solid var(--tinte); border-radius: 50%; box-shadow: var(--schatten-klein); }
 .ab-schritt.da .ab-icon { animation: abPop .5s cubic-bezier(.3,1.6,.5,1); }
+.ab-liste.nummern .ab-icon { font-size: 1.35rem; font-weight: 900; color: var(--tinte); }
+.ab-liste.nummern .ab-wort { font-size: 1.15rem; }
 .ab-inhalt { display: grid; padding-top: 1px; }
 .ab-phase { font-size: .68rem; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; color: var(--grau); }
 .ab-wort { font-size: 1.08rem; font-weight: 900; line-height: 1.2; background: linear-gradient(transparent 60%, color-mix(in srgb, var(--pc) 55%, transparent) 60%); background-size: 0% 100%; background-repeat: no-repeat; transition: background-size .6s .25s ease; justify-self: start; }
