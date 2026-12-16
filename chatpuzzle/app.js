@@ -48,9 +48,11 @@
       starts: { 2: null, 3: null, 4: null, 5: null },
       kipps: {},                 // msgIndex -> reason ('' = ohne Grund)
       sel: null,
-      karten: {},                // Übung A: msgIndex -> zugeordnete Art
-      sb: {},                    // Übung B: Feldnummer -> { i } oder { extern }
-      sbAktiv: null
+      karten: {},                // Übung 1: msgIndex -> [Art, 2. Art (optional)]
+      sb: {},                    // Übung 2: Feldnummer -> { i } oder { extern }
+      sbAktiv: null,
+      aus: { i: null, taten: [] },   // Übung 3: Ausstieg bei Nachricht i + gewählte Handlungen
+      ausAktiv: false
     };
   }
   const cPos = i => S.cIdx.indexOf(i);
@@ -78,12 +80,13 @@
         TEACHER
           ? el('p', { class: 'muted', style: 'margin:0' }, 'Wähle einen Chat, um die Lösung mit allen Phasen, Kipppunkten und Erklärungen zu sehen (z. B. für den Beamer).')
           : el('div', {},
-              el('p', {}, 'Du bekommst gleich einen Chatverlauf zu sehen. Lies ihn genau.'),
+              el('p', {}, 'Du bekommst gleich einen Chatverlauf zu sehen. Lies ihn genau. Danach:'),
               el('ol', {},
-                el('li', {}, el('strong', {}, 'Entscheide: '), 'Ist das eine Manipulation – oder ein ganz normaler Chat?'),
-                el('li', {}, el('strong', {}, 'Phasen: '), 'Wenn es eine Manipulation ist, markiere, wo jede der fünf Phasen beginnt.'),
-                el('li', {}, el('strong', {}, 'Kipppunkte: '), 'Markiere die Nachrichten, bei denen man hätte stutzig werden und aussteigen können.')
+                el('li', {}, el('strong', {}, 'Tricks erkennen: '), 'Welcher Trick steckt in den markierten Nachrichten?'),
+                el('li', {}, el('strong', {}, 'Steckbrief: '), 'Was weiß der Täter über dich – und woher?'),
+                el('li', {}, el('strong', {}, 'Dein Ausstieg: '), 'Wo wärst du ausgestiegen – und was hättest du dann getan?')
               ),
+              el('p', {}, 'Am Ende siehst du, was mit den gesammelten Daten passiert.'),
               el('p', { class: 'muted small', style: 'margin:0' }, 'Alle Personen und Chats sind frei erfunden.')
             )
       ),
@@ -507,6 +510,21 @@
   const heu = m => [m.text, m.media, m.img].filter(Boolean).join(' ');
   const kartenIdx = chat => chat.karten.map(k => chat.messages.findIndex(m => m.t === 'c' && heu(m).includes(k)));
   const kurz = m => { const t = [m.media, m.text].filter(Boolean).join(' ') || 'Bild'; return t.length > 46 ? t.slice(0, 44) + '…' : t; };
+  const akzeptiert = m => [m.kipp.reason].concat(m.kipp.alt || []);
+  const kartenWahl = i => (S.karten[i] || []).filter(Boolean);
+  const karteOk = (chat, i) => kartenWahl(i).some(r => akzeptiert(chat.messages[i]).includes(r));
+
+  // Übung 3: mögliche Handlungen beim Ausstieg (ok = hilft, sonst Falle)
+  const AUSSTIEG = [
+    { t: 'Nicht mehr antworten', ok: true, fb: 'Gut. Allein reicht das aber oft nicht, wenn er schon Bilder oder Daten hat.' },
+    { t: 'Blockieren und melden', ok: true, fb: 'Richtig. Melden hilft, dass der Account auch bei anderen gestoppt wird.' },
+    { t: 'Screenshots machen', ok: true, fb: 'Richtig. Screenshots mit Datum und Namen sind Beweise.' },
+    { t: 'Mit Eltern oder einer Vertrauensperson reden', ok: true, fb: 'Der wichtigste Schritt. Allein kommt man aus so etwas kaum heraus.' },
+    { t: 'Rat auf Draht anrufen (147)', ok: true, fb: 'Richtig. Anonym, kostenlos und rund um die Uhr erreichbar.' },
+    { t: 'Chat löschen, damit alles weg ist', ok: false, fb: 'Lieber nicht: Damit sind deine Beweise weg – beim Täter bleibt trotzdem alles gespeichert.' },
+    { t: 'Machen, was verlangt wird – dann hört es auf', ok: false, fb: 'Leider nein: Wer nachgibt, bekommt fast immer neue Forderungen.' }
+  ];
+
   function sbRichtig(chat, f, w) {
     if (!w) return false;
     if (w.extern) return (f.extern || []).includes(w.extern);
@@ -536,32 +554,41 @@
       if (kn >= 0) { node.classList.add('karte-msg'); node.appendChild(el('span', { class: 'karte-nr', title: 'Karte ' + (kn + 1) }, String(kn + 1))); }
       const felder = Object.entries(S.sb).filter(([, w]) => w && w.i === i).map(([k]) => chat.steckbrief[k].feld);
       if (felder.length) node.appendChild(el('span', { class: 'sb-tag' }, '📋 ' + felder.join(', ')));
+      if (S.aus.i === i) node.appendChild(el('span', { class: 'sb-tag aus-tag' }, '🚪 hier steige ich aus'));
       if (S.sel === i) node.classList.add('sel');
-      if (S.sbAktiv != null && ['c', 'v', 'o'].includes(m.t)) {
+      if ((S.sbAktiv != null || S.ausAktiv) && ['c', 'v', 'o'].includes(m.t)) {
         node.classList.add('waehlbar');
-        node.addEventListener('click', () => { S.sb[S.sbAktiv] = { i }; S.sbAktiv = null; S.sel = null; renderUebung(); });
+        node.addEventListener('click', () => {
+          if (S.ausAktiv) { S.aus.i = i; S.ausAktiv = false; }
+          else { S.sb[S.sbAktiv] = { i }; S.sbAktiv = null; }
+          S.sel = null; renderUebung();
+        });
       }
       box.appendChild(node);
     });
-    if (S.sbAktiv != null) phone.classList.add('waehlen');
-    app.append(el('div', { class: 'puzzle' }, phone, el('div', { class: 'side' }, kartenCard(kIdx), steckbriefCard(), spickCard(), uebungUebersicht())));
+    if (S.sbAktiv != null || S.ausAktiv) phone.classList.add('waehlen');
+    app.append(el('div', { class: 'puzzle' }, phone, el('div', { class: 'side' }, kartenCard(kIdx), steckbriefCard(), ausstiegCard(), spickCard(), uebungUebersicht())));
     const f = document.getElementById('feed');
     if (prevScroll != null) { f.style.scrollBehavior = 'auto'; f.scrollTop = prevScroll; f.style.scrollBehavior = ''; }
   }
 
   function kartenCard(kIdx) {
     const chat = S.chat;
-    const card = el('div', { class: 'card karten' }, kopf('var(--gelb)', '1', 'Kipppunkte zuordnen'));
-    card.append(el('p', { class: 'small' }, 'Jede dieser Nachrichten ist ein Kipppunkt. Welche Art ist es? Mit „im Chat ↗“ siehst du, was davor und danach passiert.'));
+    const card = el('div', { class: 'card karten' }, kopf('var(--gelb)', '1', 'Tricks erkennen'));
+    card.append(el('p', { class: 'small' }, 'Jede dieser Nachrichten ist ein Kipppunkt. Welcher Trick steckt darin? Oft sind es zwei auf einmal – dann kannst du eine zweite Art dazunehmen. Mit „im Chat ↗“ siehst du, was davor und danach passiert.'));
     kIdx.forEach((i, n) => {
       const m = chat.messages[i];
-      card.append(el('div', { class: 'karte' + (S.karten[i] ? ' fertig' : '') },
+      const w = S.karten[i] || ['', ''];
+      const setze = (k, v) => { const neu = [w[0] || '', w[1] || '']; neu[k] = v; if (!neu[0]) { neu[0] = neu[1]; neu[1] = ''; } if (neu[0] === neu[1]) neu[1] = ''; S.karten[i] = neu; renderAnalyse(); };
+      const auswahl = (k, leer) => el('select', { class: 'reason', 'aria-label': (k ? 'Zweite Art' : 'Art') + ' des Kipppunkts ' + (n + 1), onchange: e => setze(k, e.target.value) },
+        el('option', { value: '' }, leer),
+        REASONS.filter(r => !k || r !== w[0]).map(r => el('option', { value: r, selected: w[k] === r }, REASON_INFO[r].icon + ' ' + r)));
+      card.append(el('div', { class: 'karte' + (w[0] ? ' fertig' : '') },
         el('div', { class: 'karte-kopf' }, el('span', { class: 'karte-nr' }, String(n + 1)),
           el('button', { class: 'linkbtn', onclick: () => jumpTo(i) }, 'im Chat ↗')),
         el('div', { class: 'quote' }, m.media ? '[' + m.media + '] ' : '', m.text || ''),
-        el('select', { class: 'reason', 'aria-label': 'Art des Kipppunkts ' + (n + 1), onchange: e => { S.karten[i] = e.target.value; renderAnalyse(); } },
-          el('option', { value: '' }, '– Art wählen –'),
-          REASONS.map(r => el('option', { value: r, selected: S.karten[i] === r }, REASON_INFO[r].icon + ' ' + r)))));
+        auswahl(0, '– Art wählen –'),
+        w[0] ? auswahl(1, '+ zweite Art (wenn es passt)') : null));
     });
     return card;
   }
@@ -576,24 +603,41 @@
       card.append(el('div', { class: 'sb-row' + (aktiv ? ' aktiv' : '') + (w ? ' fertig' : '') },
         el('div', { class: 'sb-feld' }, el('strong', {}, f.feld), el('div', { class: 'small sb-stand' }, stand)),
         el('div', { class: 'chips' },
-          el('button', { class: 'chip' + (aktiv ? ' on' : ''), onclick: () => { S.sbAktiv = aktiv ? null : k; renderAnalyse(); } }, aktiv ? '👆 jetzt im Chat tippen' : '💬 im Chat'),
+          el('button', { class: 'chip' + (aktiv ? ' on' : ''), onclick: () => { S.sbAktiv = aktiv ? null : k; S.ausAktiv = false; renderAnalyse(); } }, aktiv ? '👆 jetzt im Chat tippen' : '💬 im Chat'),
           (chat.quellen || []).map(q => el('button', { class: 'chip' + (w && w.extern === q ? ' on' : ''), onclick: () => { S.sb[k] = { extern: q }; S.sbAktiv = null; renderAnalyse(); } }, '🌐 ' + q)))));
     });
     return card;
   }
 
+  function ausstiegCard() {
+    const chat = S.chat, a = S.aus;
+    const card = el('div', { class: 'card ausstieg' }, kopf('var(--gruen)', '3', 'Dein Ausstieg'));
+    card.append(el('p', { class: 'small' }, el('strong', {}, 'Ab welcher Nachricht wärst du ausgestiegen?'), ' Es gibt kein Richtig oder Falsch – entscheide so, wie du es in echt machen würdest.'));
+    card.append(el('div', { class: 'sb-row' + (S.ausAktiv ? ' aktiv' : '') + (a.i != null ? ' fertig' : ''), style: 'border-top:0;margin-top:0;padding-top:0' },
+      el('div', { class: 'small sb-stand' }, a.i != null ? '🚪 „' + kurz(chat.messages[a.i]) + '“' : el('span', { class: 'muted' }, 'noch offen')),
+      el('div', { class: 'chips' }, el('button', { class: 'chip' + (S.ausAktiv ? ' on' : ''), onclick: () => { S.ausAktiv = !S.ausAktiv; S.sbAktiv = null; renderAnalyse(); } },
+        S.ausAktiv ? '👆 jetzt im Chat tippen' : (a.i != null ? '💬 andere Nachricht wählen' : '💬 im Chat wählen')))));
+    card.append(el('p', { class: 'small', style: 'margin:10px 0 4px' }, el('strong', {}, 'Und was hättest du dann getan?'), ' (mehrere möglich)'));
+    card.append(el('div', { class: 'chips aus-taten' }, AUSSTIEG.map((x, k) => {
+      const on = a.taten.includes(k);
+      return el('button', { class: 'chip' + (on ? ' on' : ''), style: '--pc:var(--gruen)', 'aria-pressed': on ? 'true' : 'false',
+        onclick: () => { a.taten = on ? a.taten.filter(t => t !== k) : a.taten.concat(k); renderAnalyse(); } }, x.t);
+    })));
+    return card;
+  }
+
   function uebungUebersicht() {
     const chat = S.chat;
-    const nK = Object.values(S.karten).filter(Boolean).length, nS = Object.values(S.sb).filter(Boolean).length;
+    const nK = Object.values(S.karten).filter(w => w && w[0]).length, nS = Object.values(S.sb).filter(Boolean).length;
     return el('div', { class: 'card' },
-      kopf('var(--petrol)', '3', 'Übersicht'),
+      kopf('var(--petrol)', '4', 'Übersicht'),
       el('div', { class: 'phase-legend' }, PHASES.map(ph => el('div', { class: 'row' },
         el('span', { class: 'dot', style: 'background:' + ph.color }),
         el('div', {}, el('strong', {}, ph.n + ' ' + ph.name), el('div', { class: 'muted small' }, ph.desc))))),
-      el('p', { style: 'margin-top:12px' }, '🃏 Karten: ', el('strong', {}, nK + '/' + chat.karten.length), ' · 📋 Steckbrief: ', el('strong', {}, nS + '/' + chat.steckbrief.length)),
+      el('p', { style: 'margin-top:12px' }, '🃏 Karten: ', el('strong', {}, nK + '/' + chat.karten.length), ' · 📋 Steckbrief: ', el('strong', {}, nS + '/' + chat.steckbrief.length), ' · 🚪 Ausstieg: ', el('strong', {}, S.aus.i != null ? '✔' : 'offen')),
       el('div', { class: 'controls' },
         el('button', { class: 'btn', onclick: submit }, 'Auswerten'),
-        el('button', { class: 'btn ghost small', onclick: () => { if (confirm('Alles zurücksetzen?')) { S.karten = {}; S.sb = {}; S.sbAktiv = null; renderAnalyse(); } } }, 'Zurücksetzen')));
+        el('button', { class: 'btn ghost small', onclick: () => { if (confirm('Alles zurücksetzen?')) { S.karten = {}; S.sb = {}; S.sbAktiv = null; S.aus = { i: null, taten: [] }; S.ausAktiv = false; renderAnalyse(); } } }, 'Zurücksetzen')));
   }
 
   /* ---------- Analyse ---------- */
@@ -771,9 +815,11 @@
 
   function submit() {
     if (S.chat.karten) {
-      const offen = S.chat.karten.length - Object.values(S.karten).filter(Boolean).length + S.chat.steckbrief.length - Object.values(S.sb).filter(Boolean).length;
+      const offen = S.chat.karten.length - Object.values(S.karten).filter(w => w && w[0]).length + S.chat.steckbrief.length - Object.values(S.sb).filter(Boolean).length + (S.aus.i == null ? 1 : 0);
       if (!confirm((offen ? 'Es sind noch ' + offen + ' Felder offen. ' : '') + 'Fertig? Nach dem Auswerten siehst du die Lösung.')) return;
-      S.mode = 'result'; renderResult(); window.scrollTo({ top: 0, behavior: 'smooth' }); return;
+      S.mode = 'result'; S.sbAktiv = null; S.ausAktiv = false; renderResult(); window.scrollTo({ top: 0 });
+      if (S.chat.lorebook) setTimeout(() => playLorebook(S.chat), 500);
+      return;
     }
     if (!S.judge) { alert('Bitte triff zuerst deine Einschätzung (Schritt 1).'); return; }
     if (S.judge === 'harmful') {
@@ -843,16 +889,18 @@
       const node = msgNode(chat, m, i);
       if (m.t === 'c' && chat.harmful) { node.dataset.phasecolor = '1'; node.style.setProperty('--pc', phaseByN(m.phase).color); }
       if (m.t === 'c' && !sol && (i in S.kipps)) node.appendChild(el('span', { class: 'flag' }, '🚩'));
+      if (chat.karten && !sol && S.aus.i === i) node.appendChild(el('span', { class: 'sb-tag aus-tag' }, '🚪 hier wärst du ausgestiegen'));
       box.appendChild(node);
 
       // Erklärungen
       const kn = chat.karten ? kartenIdx(chat).indexOf(i) : -1;
       if (kn >= 0) node.appendChild(el('span', { class: 'karte-nr' }, String(kn + 1)));
       if (m.kipp && chat.karten) {
-        const r = S.karten[i], ok = r === m.kipp.reason;
-        const head = kn < 0 || sol ? '🚩 Kipppunkt · ' + m.kipp.reason
-          : ok ? '✅ Karte ' + (kn + 1) + ' richtig · ' + m.kipp.reason
-          : '❌ Karte ' + (kn + 1) + (r ? ' · deine Wahl: ' + r : ' · nicht zugeordnet') + ' · richtig: ' + m.kipp.reason;
+        const wahl = kartenWahl(i), ok = karteOk(chat, i), acc = akzeptiert(m);
+        const auch = m.kipp.alt ? ' (auch richtig: ' + m.kipp.alt.join(', ') + ')' : '';
+        const head = kn < 0 || sol ? '🚩 Kipppunkt · ' + m.kipp.reason + auch
+          : ok ? '✅ Karte ' + (kn + 1) + ' richtig · ' + m.kipp.reason + auch
+          : '❌ Karte ' + (kn + 1) + (wahl.length ? ' · deine Wahl: ' + wahl.join(' + ') : ' · nicht zugeordnet') + ' · richtig: ' + acc.join(' oder ');
         box.appendChild(el('div', { class: 'explain ' + (kn < 0 || sol || ok ? 'kipp-found' : 'kipp-missed') }, el('b', {}, head), m.kipp.why));
       } else if (m.kipp) {
         let cls = 'kipp-missed', head = '🚩 Kipppunkt · ' + m.kipp.reason;
@@ -873,6 +921,16 @@
 
     const side = el('div', { class: 'side' });
     if (!sol) side.append(scoreCard(evaluate()));
+    if (chat.lorebook) side.append(el('div', { class: 'card' }, kopf('var(--lila)', '📖', 'Was mit den Daten passiert'),
+      el('p', { class: 'small' }, 'Alles aus dem Steckbrief landet in einem „Lorebook“ – und bleibt nicht bei einer Person.'),
+      el('button', { class: 'btn', onclick: () => playLorebook(chat) }, '▶ Animation abspielen')));
+    if (chat.karten) side.append(el('div', { class: 'card' }, kopf('var(--gelb)', '🧩', 'Für eure Dreiergruppe'),
+      el('p', { class: 'small' }, 'Setzt euch mit je einer Person aus Chat 1, 2 und 3 zusammen:'),
+      el('ol', { class: 'small' },
+        el('li', {}, 'Erzählt euch in 1 Minute, was in eurem Chat passiert ist.'),
+        el('li', {}, 'Welche Tricks kamen in allen drei Chats vor – obwohl es ganz andere Apps und Geschichten waren?'),
+        el('li', {}, 'Was wusste der Täter jeweils über die Person – und woher?'),
+        el('li', {}, 'Wo wärt ihr ausgestiegen? Seid ihr euch einig?'))));
     side.append(el('div', { class: 'card' },
       kopf(chat.harmful ? 'var(--lachs)' : 'var(--gruen)', chat.harmful ? '🔎' : '✅', chat.harmful ? 'Was hier passiert ist' : 'Dieser Chat war unbedenklich'),
       el('p', {}, chat.summary),
@@ -935,11 +993,11 @@
   function uebungErgebnis() {
     const chat = S.chat;
     const kIdx = kartenIdx(chat);
-    const kOk = kIdx.filter(i => S.karten[i] === chat.messages[i].kipp.reason).length;
+    const kOk = kIdx.filter(i => karteOk(chat, i)).length;
     const sOk = chat.steckbrief.filter((f, k) => sbRichtig(chat, f, S.sb[k])).length;
     const card = el('div', { class: 'card' }, kopf('var(--gelb)', '🏆', 'Dein Ergebnis'));
     card.append(el('div', { class: 'score' },
-      el('div', { class: 'box' }, el('div', { class: 'v' }, kOk + '/' + kIdx.length), el('div', { class: 'l' }, 'Kipppunkte richtig zugeordnet')),
+      el('div', { class: 'box' }, el('div', { class: 'v' }, kOk + '/' + kIdx.length), el('div', { class: 'l' }, 'Tricks richtig erkannt')),
       el('div', { class: 'box' }, el('div', { class: 'v' }, sOk + '/' + chat.steckbrief.length), el('div', { class: 'l' }, 'Quellen im Steckbrief richtig'))));
     card.append(el('p', { class: 'muted small', style: 'margin-top:6px' }, 'Die Erklärungen zu den Karten findest du im Chat bei den Nummern.'));
     card.append(el('h4', { style: 'margin:14px 0 6px' }, (chat.sbText && chat.sbText.ergebnis) || '📋 Steckbrief – woher er es weiß'));
@@ -952,7 +1010,152 @@
     });
     const sl = (chat.sbText && chat.sbText.schluss) || ['„Hast du mir doch alles selbst erzählt.“', ' – fast alles davon kam nebenbei, in Gesprächen, die sich nach Freundschaft angefühlt haben.'];
     card.append(el('p', { class: 'small', style: 'margin-top:10px' }, el('strong', {}, sl[0]), sl[1]));
+
+    // Übung 3: Ausstieg
+    card.append(el('h4', { style: 'margin:16px 0 6px' }, '🚪 Dein Ausstieg'));
+    const a = S.aus;
+    const erster = chat.messages.findIndex(m => m.kipp);
+    const drohung = chat.messages.findIndex(m => (m.phase || 0) >= 4);
+    const zitat = i => '„' + kurz(chat.messages[i]) + '“';
+    if (a.i == null) card.append(el('p', { class: 'small muted' }, 'Du hast keine Nachricht gewählt. Der erste Kipppunkt war ' + zitat(erster) + '.'));
+    else {
+      const vorher = chat.messages.filter((m, k) => m.kipp && k <= a.i).length;
+      let txt;
+      if (a.i < erster) txt = '🌱 Du wärst schon vor dem ersten Kipppunkt ausgestiegen – sehr vorsichtig. Im echten Leben merkt man es oft erst später.';
+      else if (drohung < 0 || a.i < drohung) txt = '✅ Du wärst ausgestiegen, bevor es zur Erpressung kam. Bis dahin gab es schon ' + vorher + ' Kipppunkt' + (vorher === 1 ? '' : 'e') + '. Der erste war ' + zitat(erster) + '.';
+      else txt = '⚠️ Da war die Drohung schon da. Jetzt reicht Aussteigen allein nicht mehr – jetzt braucht es Hilfe von Erwachsenen. Der erste Kipppunkt kam schon viel früher: ' + zitat(erster) + '.';
+      card.append(el('p', { class: 'small' }, txt));
+    }
+    if (a.taten.length) a.taten.slice().sort((x, y) => x - y).forEach(k => card.append(el('div', { class: 'sb-ergebnis ' + (AUSSTIEG[k].ok ? 'ok' : 'falsch') },
+      el('strong', {}, (AUSSTIEG[k].ok ? '✅ ' : '⚠️ ') + AUSSTIEG[k].t), el('div', { class: 'small muted' }, AUSSTIEG[k].fb))));
+    else card.append(el('p', { class: 'small muted' }, 'Du hast keine Handlung gewählt.'));
+    if (!a.taten.includes(3)) card.append(el('p', { class: 'small' }, el('strong', {}, '💡 Das Wichtigste: '), 'mit Eltern oder einer anderen erwachsenen Vertrauensperson reden. Du bist nicht schuld.'));
     return card;
+  }
+
+  /* ---------- Lorebook-Animation: was mit den gesammelten Daten passiert ---------- */
+  function playLorebook(chat) {
+    const lb = chat.lorebook;
+    if (!lb || document.querySelector('.lb-overlay')) return;
+    const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let lebt = true;
+    const warte = ms => new Promise(r => setTimeout(r, reduce ? Math.min(ms, 200) : ms));
+    const vorher = document.activeElement;
+    const buehne = el('div', { class: 'lb-buehne' });
+    const text = el('p', { class: 'lb-text', 'aria-live': 'polite' });
+    const zu = () => { lebt = false; ov.remove(); document.removeEventListener('keydown', esc); if (vorher && vorher.focus) vorher.focus(); };
+    const esc = e => { if (e.key === 'Escape') zu(); };
+    const btnZu = el('button', { class: 'btn ghost small lb-zu', onclick: zu }, '✕ Schließen');
+    const ov = el('div', { class: 'lb-overlay', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Animation: Was mit den Daten passiert' }, btnZu, buehne, text);
+    document.body.appendChild(ov);
+    document.addEventListener('keydown', esc);
+    btnZu.focus();
+
+    async function fliege(von, nach, inhalt, cls, dauer) {
+      if (reduce || !lebt) return;
+      const a = von.getBoundingClientRect(), b = nach.getBoundingClientRect();
+      const f = el('div', { class: cls }, inhalt);
+      ov.appendChild(f);
+      const x0 = a.left + a.width / 2 - f.offsetWidth / 2, y0 = a.top + a.height / 2 - f.offsetHeight / 2;
+      const x1 = b.left + Math.min(b.width / 2, 40) - Math.min(f.offsetWidth / 2, 40), y1 = b.top + b.height / 2 - f.offsetHeight / 2;
+      const an = f.animate([{ transform: 'translate(' + x0 + 'px,' + y0 + 'px) scale(1)' }, { transform: 'translate(' + x1 + 'px,' + y1 + 'px) scale(.9)', opacity: .9 }],
+        { duration: dauer, easing: 'cubic-bezier(.5,0,.3,1)', fill: 'forwards' });
+      try { await an.finished; } catch (e) { /* abgebrochen */ }
+      f.remove();
+    }
+
+    // Quelle jedes Steckbrief-Felds: Nachricht im Chat oder Quelle von außerhalb
+    const felder = chat.steckbrief.map(f => {
+      const m = (f.bei || []).length ? chat.messages.findIndex(m => (m.phase || 0) < 4 && (f.bei || []).some(b => heu(m).includes(b)) && (!f.nurIch || m.t === 'v')) : -1;
+      return { f, i: m >= 0 ? m : null, extern: m >= 0 ? null : (f.extern || [])[0] };
+    });
+
+    async function akt1() {
+      buehne.innerHTML = ''; text.textContent = '';
+      const quellen = el('div', { class: 'lb-quellen' }, el('h4', {}, '💬 Aus dem Chat'));
+      const idx = [...new Set(felder.filter(x => x.i != null).map(x => x.i))].sort((a, b) => a - b);
+      const bubble = {};
+      // Ausschnitt rund um die Stelle, aus der die Info stammt
+      const ausschnitt = (m, bei) => {
+        const t = [m.media, m.text].filter(Boolean).join(' '), L = 54;
+        if (m.img && !m.text) return m.media + ' · ' + (felder.find(x => x.i === chat.messages.indexOf(m)) || { f: {} }).f.wert;
+        const b = (bei || []).find(b => t.includes(b));
+        if (t.length <= L || !b) return t.length <= L ? t : kurz(m);
+        let e = Math.min(t.length, Math.max(0, t.indexOf(b) - 14) + L), a = Math.max(0, e - L);
+        return (a > 0 ? '…' : '') + t.slice(a, e).trim() + (e < t.length ? '…' : '');
+      };
+      idx.forEach(i => { const m = chat.messages[i]; const x = felder.find(x => x.i === i); bubble[i] = el('div', { class: 'lb-bubble ' + (m.t === 'v' ? 'v' : 'c') }, ausschnitt(m, x.f.bei)); quellen.append(bubble[i]); });
+      const ext = [...new Set(felder.filter(x => x.extern).map(x => x.extern))];
+      const chip = {};
+      if (ext.length) { quellen.append(el('h4', { style: 'margin-top:16px' }, '🌐 Von außerhalb des Chats')); ext.forEach(q => { chip[q] = el('span', { class: 'lb-extern' }, q); quellen.append(chip[q]); }); }
+      const eintraege = felder.map(x => el('div', { class: 'lb-eintrag' }, el('b', {}, x.f.feld), el('span', {}, x.f.wert || '✔')));
+      const buch = el('div', { class: 'lb-buch' }, el('h3', {}, '📖 ' + lb.titel), lb.intro ? el('p', { class: 'small', style: 'margin:0 0 8px' }, lb.intro) : null, eintraege);
+      buehne.append(el('div', { class: 'lb-zwei' }, quellen, buch));
+      text.textContent = 'Jede Info aus dem Chat landet im Lorebook …';
+      await warte(900);
+      for (let k = 0; k < felder.length && lebt; k++) {
+        const x = felder[k], src = x.i != null ? bubble[x.i] : chip[x.extern];
+        if (x.extern && k === felder.findIndex(y => y.extern)) text.textContent = '… dazu kommt, was man auch ohne Chat herausfinden kann.';
+        src.classList.add('lb-glow');
+        src.scrollIntoView({ block: 'nearest' });
+        await warte(380);
+        eintraege[k].scrollIntoView({ block: 'nearest' });
+        await fliege(src, eintraege[k], x.f.wert || x.f.feld, 'lb-flug', 650);
+        if (!lebt) return;
+        eintraege[k].classList.add('da');
+        src.classList.remove('lb-glow'); src.classList.add('lb-used');
+        await warte(250);
+      }
+      await warte(1300);
+    }
+
+    async function akt2() {
+      buehne.innerHTML = '';
+      text.textContent = 'Dann wird das Lorebook geteilt.';
+      const avatare = Array.from({ length: 24 }, () => el('span', { class: 'lb-av' }, '👤'));
+      const zaehler = el('span', { class: 'lb-zaehler' }, '0');
+      const datei = el('div', { class: 'lb-datei' }, el('span', { style: 'font-size:1.6rem' }, '📖'), el('div', {}, lb.datei || 'lorebook.pdf', el('div', { class: 'small', style: 'font-weight:400' }, chat.steckbrief.length + ' Einträge · Fotos · Chatverläufe')));
+      const verlauf = el('div', { class: 'lb-verlauf' });
+      const gruppe = el('div', { class: 'lb-gruppe' },
+        el('div', { class: 'lb-gkopf' }, el('span', {}, '🔒 private Gruppe · 1.284 Mitglieder'), el('span', { class: 'small' }, '↪ weitergeleitet: ', zaehler)),
+        el('div', { class: 'lb-avatare' }, avatare),
+        el('div', { class: 'lb-msg' }, el('div', { class: 'wer' }, chat.contact), datei),
+        verlauf);
+      buehne.append(gruppe);
+      await warte(900);
+      const stufen = [1, 3, 8, 21, 54, 133, 312];
+      const namen = ['acc_7731', 'n0_name', 'xx_4040', 'ghost.22', 'user_9', 'k1ng_lnz'];
+      const kommentare = lb.kommentare || [];
+      for (let k = 0; k < stufen.length && lebt; k++) {
+        zaehler.textContent = String(stufen[k]);
+        const ziele = avatare.filter(a => !a.classList.contains('hat'));
+        const neu = ziele.sort(() => Math.random() - .5).slice(0, Math.min(ziele.length, k + 2));
+        await Promise.all(neu.map((a, n) => warte(n * 90).then(() => fliege(datei, a, '📄', 'lb-flug klein', 600)).then(() => a.classList.add('hat'))));
+        if (!lebt) return;
+        if (kommentare[k]) verlauf.append(el('div', { class: 'lb-msg' }, el('div', { class: 'wer' }, namen[k % namen.length]), kommentare[k]));
+        if (k === 3) text.textContent = 'Jede Kopie kann weitergeschickt, ergänzt und wieder gegen die Person verwendet werden.';
+        await warte(650);
+      }
+      await warte(1500);
+    }
+
+    function akt3() {
+      buehne.innerHTML = ''; text.textContent = '';
+      buehne.append(el('div', { class: 'lb-ende' },
+        el('p', { class: 'gross' }, 'Gelöscht wird hier nichts.'),
+        el('p', {}, 'Auch wenn der Chat längst gelöscht ist: Kopien liegen bei Leuten, die man nie gesehen hat.'),
+        el('p', { class: 'small' }, 'Darum: so wenig wie möglich von sich preisgeben – und sofort Hilfe holen, wenn jemand droht. Das Problem bist nicht du, sondern der Täter.'),
+        el('div', { class: 'controls', style: 'justify-content:center' },
+          el('button', { class: 'btn', onclick: () => { lebt = true; los(); } }, '↻ Nochmal'),
+          el('button', { class: 'btn secondary', onclick: zu }, 'Weiter zur Auswertung'))));
+    }
+
+    async function los() {
+      await akt1(); if (!lebt) return;
+      await akt2(); if (!lebt) return;
+      akt3();
+    }
+    los();
   }
 
   /* ---------- Start ---------- */

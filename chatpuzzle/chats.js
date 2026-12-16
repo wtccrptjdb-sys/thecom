@@ -96,16 +96,18 @@ const CHATS = [
     karten: ['tiktok dms sind so mühsam', 'dann lass sie halt', 'gib mir mal deine nummer', 'sag ihr am besten nicht', 'hab dir auf whatsapp geschrieben', 'nur für dich', 'ich hab mir das bild gespeichert'],
     // Übung B: Was weiß der Täter? bei = Textausschnitte der Nachrichten, aus denen er es hat; extern = Quelle außerhalb des Chats
     quellen: ['Google', 'Snap Map', 'erraten'],
+    // Animation nach dem Auswerten: was mit den gesammelten Daten passiert
+    lorebook: { titel: 'Lorebook · Patrizia L.', datei: 'lorebook_patrizia.pdf', kommentare: ['+clout 🏆', 'wer kennt die schule?', 'hab ihr tiktok gefunden 👀', 'gespeichert ✅', 'schick mehr'] },
     steckbrief: [
-      { feld: 'Vor- und Nachname', bei: ['Kontakt geteilt'], wie: 'Sie hat ihm ihren Kontakt geschickt – mit vollem Namen.' },
-      { feld: 'Geburtsdatum', extern: ['Google'], wie: 'Steht in alten Wettkampf-Ergebnislisten im Internet. Dass sie Wettkämpfe getanzt hat, hat sie ihm selbst erzählt.' },
-      { feld: 'Wohnadresse', extern: ['Snap Map'], wie: 'Sie teilt ihren Standort mit allen Snapchat-Freund*innen – nachts zeigt die Snap Map, wo sie wohnt.' },
-      { feld: 'Schule', bei: ['brg hofgasse'], wie: 'Sie hat es ihm nach der Straßenbahn-Geschichte selbst geschrieben.' },
-      { feld: 'Heimweg und Uhrzeit', bei: ['in der 3er beim taubenmarkt', 'sprich mich nächstes mal'], wie: 'Er behauptet, sie in der Straßenbahn gesehen zu haben – und sie bestätigt es.' },
-      { feld: 'Trainingszeiten', bei: ['di und do um 5'], wie: 'Er hat zuerst seine eigenen Trainingstage erzählt – sie hat ganz automatisch ihre verraten.' },
-      { feld: 'Wann sie allein daheim ist', bei: ['bei uns mittwoch und freitag', 'außer wenn sie nachtdienst'], wie: 'Patrizia erzählt beim Schreiben über die Nachtdienste, wann sie mit ihrem Bruder allein ist.' },
-      { feld: 'Beste Freundin', bei: ['sophie hat mich voll ignoriert', 'sophiiie.x die immer'], wie: 'Ihr Name kam im Chat vor – den Account hat er in den öffentlichen TikTok-Kommentaren gefunden.' },
-      { feld: 'Passwort', extern: ['erraten'], wie: 'Geburtsdatum plus Rufzeichen – leicht zu erraten, wenn man das Geburtsdatum googeln kann. Und sie verwendet überall dasselbe.' }
+      { feld: 'Vor- und Nachname', wert: 'Patrizia Leitner', bei: ['Kontakt geteilt'], wie: 'Sie hat ihm ihren Kontakt geschickt – mit vollem Namen.' },
+      { feld: 'Geburtsdatum', wert: '14.05.2009', extern: ['Google'], wie: 'Steht in alten Wettkampf-Ergebnislisten im Internet. Dass sie Wettkämpfe getanzt hat, hat sie ihm selbst erzählt.' },
+      { feld: 'Wohnadresse', wert: 'Lerchenweg 7, Leonding', extern: ['Snap Map'], wie: 'Sie teilt ihren Standort mit allen Snapchat-Freund*innen – nachts zeigt die Snap Map, wo sie wohnt.' },
+      { feld: 'Schule', bei: ['brg hofgasse'], wert: 'BRG Hofgasse', wie: 'Sie hat es ihm nach der Straßenbahn-Geschichte selbst geschrieben.' },
+      { feld: 'Heimweg und Uhrzeit', wert: '3er ab Taubenmarkt, ca. 13:30', bei: ['in der 3er beim taubenmarkt', 'sprich mich nächstes mal'], wie: 'Er behauptet, sie in der Straßenbahn gesehen zu haben – und sie bestätigt es.' },
+      { feld: 'Trainingszeiten', wert: 'Di + Do um 17 Uhr', bei: ['di und do um 5'], wie: 'Er hat zuerst seine eigenen Trainingstage erzählt – sie hat ganz automatisch ihre verraten.' },
+      { feld: 'Wann sie allein daheim ist', wert: 'Mi + Fr: Mama Nachtdienst, nur der kleine Bruder da', bei: ['bei uns mittwoch und freitag', 'außer wenn sie nachtdienst'], wie: 'Patrizia erzählt beim Schreiben über die Nachtdienste, wann sie mit ihrem Bruder allein ist.' },
+      { feld: 'Beste Freundin', wert: 'Sophie · sophiiie.x', bei: ['sophie hat mich voll ignoriert', 'sophiiie.x die immer'], wie: 'Ihr Name kam im Chat vor – den Account hat er in den öffentlichen TikTok-Kommentaren gefunden.' },
+      { feld: 'Passwort', wert: '14052009! – überall gleich', extern: ['erraten'], wie: 'Geburtsdatum plus Rufzeichen – leicht zu erraten, wenn man das Geburtsdatum googeln kann. Und sie verwendet überall dasselbe.' }
     ],
     harmful: true,
     messages: [
@@ -159,7 +161,7 @@ const CHATS = [
       { t: 'c', time: '23:48', text: 'schläfst du schon? 🌙', phase: 2 },
       { t: 'v', time: '23:50', text: 'nein kann nicht schlafen' },
       { t: 'c', time: '23:51', text: 'same. gib mir mal deine nummer, dann kann ich dich auch auf whatsapp schreiben oder anrufen wenn du nicht schlafen kannst 📞', phase: 2,
-        kipp: { reason: 'Grenzüberschreitung', why: 'Die Chats rutschen in die Nacht – und die Handynummer ist ein persönliches Datum. Damit sieht er Patrizias WhatsApp-Profilbild, ihren Status und oft ihren echten Namen und kann sie über mehrere Apps erreichen. Auf einer App blockieren reicht dann nicht mehr.' } },
+        kipp: { reason: 'Grenzüberschreitung', alt: ['Plattformwechsel'], why: 'Die Chats rutschen in die Nacht – und die Handynummer ist ein persönliches Datum. Damit sieht er Patrizias WhatsApp-Profilbild, ihren Status und oft ihren echten Namen und kann sie über mehrere Apps erreichen. Auf einer App blockieren reicht dann nicht mehr.' } },
       { t: 'v', time: '23:55', media: '👤 Kontakt geteilt · Patrizia Leitner', text: 'aber nicht anrufen, meine mama hört das' },
       { t: 'c', time: '23:56', media: '📸 Snap · Zimmer mit schlafendem Hund', text: 'versprochen 🤐 ignorier mein zimmer, chaos 😅 und das ist luna, die schläft immer bei mir', phase: 2, reakt: '😍' },
       { t: 'v', time: '23:58', text: 'awww luna 😍 gute nacht' },
@@ -290,16 +292,17 @@ const CHATS = [
     lock: { app: 'Roblox', farbe: '#e2231a', title: 'Neue Nachricht von Vexx' },
     karten: ['ehrlich stef, du bist der beste', 'der chat hier filtert eh alles weg', 'meiner war auch so', 'neue regel im server', 'der macher traut sich nicht', 'ihr wollt doch nicht, dass eure videos', 'freitag um 7, ihr drei'],
     quellen: ['Google', 'Spielername'],
+    lorebook: { titel: 'Lorebook · stef_thegoat11409', datei: 'lorebook_stef.zip', kommentare: ['+clout 🏆', 'video vom laden 😂😂', 'wer geht noch auf die dornach?', 'gespeichert ✅', 'der macht eh alles'] },
     steckbrief: [
-      { feld: 'Vorname und Geburtsdatum', extern: ['Spielername'], wie: 'Sein Spielername „stef_thegoat11409“ verrät beides – für alle im Spiel sichtbar.' },
-      { feld: 'Wohnort', bei: ['urfahr'], wie: 'Nebenbei gefragt – „max is auch aus linz glaub ich“.' },
-      { feld: 'Schule', extern: ['Google'], bei: ['zwirnbacher gegoogelt', 'ausweis-selfie'], wie: 'Den seltenen Namen des Mathelehrers gegoogelt – die Schulwebsite zeigt, wo er unterrichtet. Später bestätigt das Selfie mit Schülerausweis alles.' },
-      { feld: 'Schwachstelle: Mathe', bei: ['mathe schularbeit total verhaut', 'morgen mathe schularbeit'], wie: 'Stefan hat ihm von der Schularbeit erzählt – genau in seinem schwächsten Moment.' },
-      { feld: 'Vater: streng, Anwalt', bei: ['er is anwalt', 'mein vater dreht durch'], wie: 'Stefan hat ihm im Vertrauen vom Streit mit dem Vater erzählt.' },
-      { feld: 'Mathelehrer und sein Rad', bei: ['der zwirnbacher. kommt jeden tag'], wie: 'Name, grünes Rennrad – und dass Stefan wütend auf ihn ist.' },
-      { feld: 'Gesicht und Ausweis', bei: ['ausweis-selfie'], wie: 'Das „Steckbrief“-Selfie mit Schülerausweis.' },
-      { feld: 'Beweis: Cybermobbing', bei: ['screenshot-kommentar'], wie: 'Der Screenshot von seinem gemeinen Kommentar – als „Proof“ geschickt.' },
-      { feld: 'Beweis: Diebstahl', bei: ['Knopf in der Jackentasche'], nurIch: true, wie: 'Das Video aus dem Handarbeitsladen – als „Proof“ geschickt.' }
+      { feld: 'Vorname und Geburtsdatum', wert: 'Stefan, 11.4.2009', extern: ['Spielername'], wie: 'Sein Spielername „stef_thegoat11409“ verrät beides – für alle im Spiel sichtbar.' },
+      { feld: 'Wohnort', wert: 'Linz-Urfahr', bei: ['urfahr'], wie: 'Nebenbei gefragt – „max is auch aus linz glaub ich“.' },
+      { feld: 'Schule', extern: ['Google'], wert: 'Gymnasium Dornach', bei: ['zwirnbacher gegoogelt', 'ausweis-selfie'], wie: 'Den seltenen Namen des Mathelehrers gegoogelt – die Schulwebsite zeigt, wo er unterrichtet. Später bestätigt das Selfie mit Schülerausweis alles.' },
+      { feld: 'Schwachstelle: Mathe', wert: 'Schularbeit verhaut, Angst vor dem Fünfer', bei: ['mathe schularbeit total verhaut', 'morgen mathe schularbeit'], wie: 'Stefan hat ihm von der Schularbeit erzählt – genau in seinem schwächsten Moment.' },
+      { feld: 'Vater: streng, Anwalt', wert: 'Anwalt, streng, „alles muss perfekt sein“', bei: ['er is anwalt', 'mein vater dreht durch'], wie: 'Stefan hat ihm im Vertrauen vom Streit mit dem Vater erzählt.' },
+      { feld: 'Mathelehrer und sein Rad', wert: 'Prof. Zwirnbacher, grünes Rennrad', bei: ['der zwirnbacher. kommt jeden tag'], wie: 'Name, grünes Rennrad – und dass Stefan wütend auf ihn ist.' },
+      { feld: 'Gesicht und Ausweis', wert: 'Selfie mit Schülerausweis', bei: ['ausweis-selfie'], wie: 'Das „Steckbrief“-Selfie mit Schülerausweis.' },
+      { feld: 'Beweis: Cybermobbing', wert: 'Screenshot: gemeiner Kommentar', bei: ['screenshot-kommentar'], wie: 'Der Screenshot von seinem gemeinen Kommentar – als „Proof“ geschickt.' },
+      { feld: 'Beweis: Diebstahl', wert: 'Video: Knopf aus dem Handarbeitsladen', bei: ['Knopf in der Jackentasche'], nurIch: true, wie: 'Das Video aus dem Handarbeitsladen – als „Proof“ geschickt.' }
     ],
     harmful: true,
     messages: [
@@ -474,7 +477,7 @@ const CHATS = [
       { t: 'c', time: '18:06', text: 'hast du mir doch alles selbst geschickt 🙂 und dein papa, der anwalt, boxt dich da auch nicht raus. nicht bei den beweisen 🙂', phase: 4,
         note: 'Jedes Foto und jedes Video war ein „Proof“ für die Gruppe – und ist jetzt ein Druckmittel. Das hat Stefan ihm selbst erzählt – jetzt wird es gegen ihn verwendet. Stefan soll glauben, dass ihm niemand mehr helfen kann. Das stimmt nicht: Wer erpresst wird, ist Opfer einer Straftat. Eltern, Vertrauenspersonen und Polizei helfen – auch wenn man selbst Fehler gemacht hat.' },
       { t: 'c', time: '18:08', text: 'freitag um 7, ihr drei, fahrradständer. live im voice-channel, alle schauen zu. und wenn du wem was sagst, gehts sofort raus. danach bist du platz 1. denk dran, was du davon hast 🏆', phase: 5,
-        kipp: { reason: 'Geheimhaltung', why: 'Schweigegebot plus größere Forderung, live gefilmt. Typisch für solche Netzwerke: Jede Tat wird zum neuen Druckmittel, und die Forderungen werden immer schlimmer – bis hin zu Gewalt gegen andere oder gegen sich selbst. Drohung und Belohnung gleichzeitig – Zuckerbrot und Peitsche.' } },
+        kipp: { reason: 'Geheimhaltung', alt: ['Drohung', 'Belohnung & Status'], why: 'Schweigegebot plus größere Forderung, live gefilmt. Typisch für solche Netzwerke: Jede Tat wird zum neuen Druckmittel, und die Forderungen werden immer schlimmer – bis hin zu Gewalt gegen andere oder gegen sich selbst. Drohung und Belohnung gleichzeitig – Zuckerbrot und Peitsche.' } },
       { t: 'sys', text: 'Direktnachricht von n0ob_kev' },
       { t: 'o', von: 'n0ob_kev', time: '18:20', text: 'hat er dir auch geschrieben? er hat mein video auch 😰 ich glaub ich muss das machen' },
       { t: 'v', time: '18:24', text: '…' }
@@ -514,6 +517,7 @@ const CHATS = [
     lock: { app: 'TikTok', farbe: '#111', title: 'mara hat dein Video kommentiert' },
     karten: ['gib mir deine nummer', 'wer zeigt, dass er zur family gehört', 'bleibt in der nachtschicht', 'blockier sie', 'nur ein foto. für die family', 'nie wirklich family', 'wenn wer fragt, warst das du'],
     quellen: ['Instagram', 'Google'],
+    lorebook: { titel: 'Lorebook · Sabrina', datei: 'sabrina_luise.zip', intro: 'Fast alles über Sabrina kam von Luise – und Luises eigenes Video liegt jetzt mit dabei.', kommentare: ['+clout 🏆', 'live war crazy', 'die neue hat echt geliefert 😂', 'gespeichert ✅', 'nächstes ziel?'] },
     sbText: {
       titel: 'Steckbrief: Was wusste die Gruppe über Sabrina – und von wem?',
       intro: 'Woher hatte die Gruppe das? Tippe auf „💬 im Chat“ und dann auf die Nachricht, aus der sie es erfahren hat. Steht es nirgends im Chat, wähle eine Quelle von außerhalb.',
@@ -521,14 +525,14 @@ const CHATS = [
       schluss: ['„Hast du uns doch alles selbst geschickt.“', ' – fast alles, was die Gruppe über Sabrina wusste, kam von Luise. So wurde sie selbst zur Täterin gemacht – und genau das ist jetzt das Druckmittel gegen sie.']
     },
     steckbrief: [
-      { feld: 'Name, Klasse, Klassensprecherin', bei: ['sabrina aus meiner klasse'], wie: 'Luise hat Sabrina selbst beschrieben – nach dem Referat, als sie gekränkt war.' },
-      { feld: 'Instagram-Account', bei: ['sabsii.lnz'], wie: 'Luise hat den Account gleich mitgeschickt.' },
-      { feld: 'Nachname und Aussehen', extern: ['Instagram'], wie: 'Steht in Sabrinas öffentlichem Instagram-Profil. Luise hat nur den Account verraten – den Rest sieht dort jeder.' },
-      { feld: 'Wo sie wohnt', bei: ['das gelbe haus'], wie: 'Luise ist ihr nachgegangen und hat das Haus fotografiert – „nur ein Foto, für die family“.' },
-      { feld: 'Kleiner Bruder', bei: ['kleinen bruder'], wie: 'Nebenbei erwähnt, als Luise das Foto vom Haus geschickt hat.' },
-      { feld: 'Wann alle daheim sind', bei: ['am wochenende sind', 'alle 4 sind daheim'], wie: 'Zuerst nebenbei erzählt, in der Nacht selbst von Luise bestätigt.' },
-      { feld: 'Ob die Angriffe „wirken“', bei: ['am klo geweint'], wie: 'Luise hat der Gruppe berichtet, dass Sabrina geweint hat – dafür wurde sie gefeiert.' },
-      { feld: 'Beweis gegen Luise', bei: ['Live-Video'], nurIch: true, wie: 'Ihr eigener Livestream vom Tatort – gefilmt mit ihrem Handy, gespeichert von der Gruppe.' }
+      { feld: 'Name, Klasse, Klassensprecherin', wert: 'Sabrina, Klassensprecherin, Volleyball', bei: ['sabrina aus meiner klasse'], wie: 'Luise hat Sabrina selbst beschrieben – nach dem Referat, als sie gekränkt war.' },
+      { feld: 'Instagram-Account', wert: 'sabsii.lnz · 3k Follower', bei: ['sabsii.lnz'], wie: 'Luise hat den Account gleich mitgeschickt.' },
+      { feld: 'Nachname und Aussehen', wert: 'voller Name + über 200 Fotos', extern: ['Instagram'], wie: 'Steht in Sabrinas öffentlichem Instagram-Profil. Luise hat nur den Account verraten – den Rest sieht dort jeder.' },
+      { feld: 'Wo sie wohnt', wert: 'das gelbe Haus mit dem Trampolin', bei: ['das gelbe haus'], wie: 'Luise ist ihr nachgegangen und hat das Haus fotografiert – „nur ein Foto, für die family“.' },
+      { feld: 'Kleiner Bruder', wert: 'kleiner Bruder, spielt im Garten', bei: ['kleinen bruder'], wie: 'Nebenbei erwähnt, als Luise das Foto vom Haus geschickt hat.' },
+      { feld: 'Wann alle daheim sind', wert: 'am Wochenende alle 4 daheim', bei: ['am wochenende sind', 'alle 4 sind daheim'], wie: 'Zuerst nebenbei erzählt, in der Nacht selbst von Luise bestätigt.' },
+      { feld: 'Ob die Angriffe „wirken“', wert: 'hat am Klo geweint', bei: ['am klo geweint'], wie: 'Luise hat der Gruppe berichtet, dass Sabrina geweint hat – dafür wurde sie gefeiert.' },
+      { feld: 'Beweis gegen Luise', wert: 'Luises Live-Video vom Tatort', bei: ['Live-Video'], nurIch: true, wie: 'Ihr eigener Livestream vom Tatort – gefilmt mit ihrem Handy, gespeichert von der Gruppe.' }
     ],
     harmful: true,
     messages: [
@@ -544,7 +548,7 @@ const CHATS = [
         note: 'Spiegeln: mara sagt, was Luise fühlt, bevor sie es selbst sagt. Das wirkt wie tiefes Verständnis.' },
       { t: 'v', time: '23:57', text: 'ja voll' },
       { t: 'c', time: '23:58', text: 'bin übrigens mara, 15. wir sind ein paar leute, die nachts nie schlafen können 😅 hier liest jeder mit. gib mir deine nummer, wir haben eine whatsapp-gruppe', phase: 1,
-        kipp: { reason: 'Plattformwechsel', why: 'Weg von TikTok, hin zu WhatsApp – und dafür gibt Luise ihre Handynummer her. Damit ist sie auch außerhalb der App erreichbar, und in einer privaten Gruppe liest niemand mit, der eingreifen könnte.' } },
+        kipp: { reason: 'Plattformwechsel', alt: ['Grenzüberschreitung'], why: 'Weg von TikTok, hin zu WhatsApp – und dafür gibt Luise ihre Handynummer her. Damit ist sie auch außerhalb der App erreichbar, und in einer privaten Gruppe liest niemand mit, der eingreifen könnte.' } },
       { t: 'v', time: '23:59', media: '👤 Kontakt geteilt · Luise', text: '' },
       { t: 'sys', text: 'Wechsel zu WhatsApp', wechsel: 'whatsapp' },
       { t: 'sys', raum: 'privat', text: 'Einzelchat mit mara' },
@@ -608,7 +612,7 @@ const CHATS = [
       { t: 'o', von: 'nox 🖤🖤🖤', time: '15:50', text: 'lu. wo wohnt diese sabrina' },
       { t: 'v', time: '15:52', text: 'weiß nicht genau. sie fährt mit mir im bus heim' },
       { t: 'c', time: '15:53', gruppe: true, text: 'dann steig halt einmal mit ihr aus 👀 nur ein foto. für die family', phase: 3,
-        kipp: { reason: 'Grenzüberschreitung', why: 'Luise soll einem anderen Mädchen nachgehen und ihr Zuhause fotografieren. Ab hier hilft sie selbst dabei, jemandem zu schaden.' } },
+        kipp: { reason: 'Grenzüberschreitung', alt: ['Belohnung & Status'], why: 'Luise soll einem anderen Mädchen nachgehen und ihr Zuhause fotografieren. Ab hier hilft sie selbst dabei, jemandem zu schaden.' } },
       { t: 'date', text: 'Mo, 17. November' },
       { t: 'v', time: '14:18', text: 'bin heut mit ihr ausgestiegen. sie hat mich nicht mal bemerkt' },
       { t: 'v', time: '14:20', media: '📷 Foto', text: 'das gelbe haus mit dem trampolin. sie hat einen kleinen bruder, der hat im garten gespielt' },
