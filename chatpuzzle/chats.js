@@ -576,7 +576,7 @@ const CHATS = [
     rolle: [
       'Im Sommer haben sich deine Eltern getrennt. Du bist mit deiner Mama von Steyr nach Linz gezogen. Sie arbeitet als Pflegerin im Schichtdienst – oft bist du abends und nachts allein daheim.',
       'In der neuen Klasse kennst du niemanden. Die anderen haben ihre Gruppen seit Jahren, in der Pause sitzt du meistens allein. Deine alte Kindergartenfreundin Jana ist in Steyr geblieben, ihr schreibt euch kaum noch.',
-      'Heute Nacht hast du auf TikTok einen traurigen Edit gepostet: „niemand würds merken wenn ich weg wär“. Eigentlich glaubst du nicht, dass irgendwer reagiert …'
+      'Heute Nacht hast du auf TikTok einen traurigen Edit gepostet: „niemand würds merken, wenn ich weg wär“. Eigentlich glaubst du nicht, dass irgendwer reagiert …'
     ],
     gefuehl: 'Du willst endlich irgendwo dazugehören – und nicht mehr allein sein.',
     lock: { app: 'TikTok', farbe: '#111', title: 'mara hat dein Video kommentiert' },
@@ -587,7 +587,7 @@ const CHATS = [
       tuer: {
         ziel: 'Luise', zugang: '🔑 Zugang über Luise',
         vorher: [
-          { feld: 'Schwachstelle', wert: 'fühlt sich allein, unsichtbar', bei: ['TikTok – dein Video'], zitat: 'niemand würds merken wenn ich weg wär' },
+          { feld: 'Schwachstelle', wert: 'fühlt sich allein, unsichtbar', bei: ['TikTok – dein Video'], zitat: 'niemand würds merken, wenn ich weg wär' },
           { feld: 'Allein daheim', wert: 'neu in Linz, Mama oft Nachtdienst', bei: ['bin neu in linz'] },
           { feld: 'Handynummer', wert: 'per „Kontakt geteilt“', bei: ['Kontakt geteilt · Luise'] },
           { feld: 'Klasse', wert: 'geht mit Sabrina in eine Klasse', bei: ['sabrina aus meiner klasse'], zugang: true }
@@ -625,10 +625,10 @@ const CHATS = [
     harmful: true,
     messages: [
       { t: 'date', text: 'Mo, 3. November' },
-      { t: 'sys', text: 'TikTok – dein Video', post: { img: 'bilder/edit-nacht.jpg', name: 'lu.wieder.allein', time: '23:31', zeilen: ['niemand würds merken', 'wenn ich weg wär'], caption: 'neue stadt, gleiche nacht 🌧️ #linz #neuhier #nachts', likes: 14, kommentare: 1 } },
+      { t: 'sys', text: 'TikTok – dein Video', post: { img: 'bilder/edit-nacht.jpg', name: 'lu.wieder.allein', time: '23:31', zeilen: ['niemand würds merken,', 'wenn ich weg wär'], caption: 'neue stadt, gleiche nacht 🌧️ #linz #neuhier #nachts', likes: 14, kommentare: 1 } },
       { t: 'sys', text: 'TikTok – Kommentar unter deinem Video' },
       { t: 'c', time: '23:48', kommentar: true, text: 'ich würds merken 🖤', phase: 1,
-        note: 'Die Antwort auf „niemand würds merken wenn ich weg wär“ – genau der Satz, den Luise hören will. Wer so etwas postet, ist verletzlich, und genau danach suchen solche Gruppen.' },
+        note: 'Die Antwort auf „niemand würds merken, wenn ich weg wär“ – genau der Satz, den Luise hören will. Wer so etwas postet, ist verletzlich, und genau danach suchen solche Gruppen.' },
       { t: 'sys', text: 'TikTok – Direktnachrichten' },
       { t: 'v', time: '23:52', text: 'kennen wir uns?' },
       { t: 'c', time: '23:53', text: 'nö. aber dein edit hat mich voll erwischt. so hab ich mich letztes jahr auch gefühlt', phase: 1 },
