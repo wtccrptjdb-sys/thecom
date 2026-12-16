@@ -235,7 +235,7 @@ const CHATS = [
     person: 'Stefan, 15',
     contact: 'Vexx',
     personImg: 'bilder/stefan-profil.jpg',   // KI-generiert, fiktive Person
-    nick: 'stef_11409',   // Stefans Name im Spiel und auf Discord
+    nick: 'stef_thegoat11409',   // Stefans Name im Spiel und auf Discord
     theme: 'discord',
     platformTitle: 'Discord',
     start: { theme: 'game' },   // beginnt im Spiel-Chat am PC (animierte Spielszene), wechselt dann zu Discord am Handy
@@ -249,7 +249,7 @@ const CHATS = [
     karten: ['ehrlich stef, du bist der beste', 'der chat hier filtert eh alles weg', 'meiner war auch so', 'neue regel im server', 'der macher traut sich nicht', 'ihr wollt doch nicht, dass eure videos', 'freitag um 7, ihr drei'],
     quellen: ['Google', 'Spielername'],
     steckbrief: [
-      { feld: 'Vorname und Geburtsdatum', extern: ['Spielername'], wie: 'Sein Spielername „stef_11409“ verrät beides – für alle im Spiel sichtbar.' },
+      { feld: 'Vorname und Geburtsdatum', extern: ['Spielername'], wie: 'Sein Spielername „stef_thegoat11409“ verrät beides – für alle im Spiel sichtbar.' },
       { feld: 'Wohnort', bei: ['urfahr'], wie: 'Nebenbei gefragt – „max is auch aus linz glaub ich“.' },
       { feld: 'Schule', extern: ['Google'], bei: ['zwirnbacher gegoogelt', 'ausweis-selfie'], wie: 'Den seltenen Namen des Mathelehrers gegoogelt – die Schulwebsite zeigt, wo er unterrichtet. Später bestätigt das Selfie mit Schülerausweis alles.' },
       { feld: 'Schwachstelle: Mathe', bei: ['mathe schularbeit total verhaut', 'morgen mathe schularbeit'], wie: 'Stefan hat ihm von der Schularbeit erzählt – genau in seinem schwächsten Moment.' },
@@ -266,7 +266,7 @@ const CHATS = [
       { t: 'c', time: '16:12', text: 'gg 😂 du hast mich voll gecarried', phase: 1 },
       { t: 'o', von: 'n0ob_kev', time: '16:12', text: 'stef mvp 🔥' },
       { t: 'v', time: '16:12', text: 'haha np',
-        note: 'Stefans Spielername „stef_11409“ verrät seinen Vornamen und sein Geburtsdatum – für alle im Spiel sichtbar. Ein Name ohne echte Daten wäre sicherer.' },
+        note: 'Stefans Spielername „stef_thegoat11409“ verrät seinen Vornamen und sein Geburtsdatum – für alle im Spiel sichtbar. Ein Name ohne echte Daten wäre sicherer.' },
       { t: 'c', time: '16:13', text: 'wie bist du auf die idee mit dem tunnel unter der mauer gekommen?? die haben null gecheckt 😂', phase: 1,
         note: 'Ein ganz normales Kompliment unter Spielern – und zwar für eine Idee, nicht nur fürs Können. Genau damit trifft er Stefans Stolz.' },
       { t: 'v', time: '16:13', text: 'keine ahnung, kam mir einfach so' },
