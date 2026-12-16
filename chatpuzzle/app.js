@@ -638,7 +638,8 @@
   function steckbriefCard() {
     const chat = S.chat, sbt = chat.sbText || {};
     const nS = Object.values(S.sb).filter(Boolean).length;
-    const kids = [el('p', { class: 'small' }, sbt.intro || 'Woher weiß er das? Wähle bei jeder Zeile: Hat er es aus dem Chat (dann auf „💬 im Chat“ und auf die Nachricht tippen) oder von außerhalb? Nochmal tippen hebt die Auswahl wieder auf.')];
+    const kids = [sbt.hinweis ? el('div', { class: 'sb-hinweis' }, el('span', { class: 'sb-hinweis-i', 'aria-hidden': 'true' }, '👀'), el('div', {}, el('strong', {}, sbt.hinweis[0]), el('div', {}, sbt.hinweis[1]))) : null,
+      el('p', { class: 'small' }, sbt.intro || 'Woher weiß er das? Wähle bei jeder Zeile: Hat er es aus dem Chat (dann auf „💬 im Chat“ und auf die Nachricht tippen) oder von außerhalb? Nochmal tippen hebt die Auswahl wieder auf.')];
     if (S.sbAktiv != null) kids.push(el('div', { class: 'waehl-hinweis' },
       el('span', {}, '👆 Tippe jetzt im Chat auf die Nachricht, aus der ', el('b', {}, chat.steckbrief[S.sbAktiv].feld), ' stammt.'),
       el('button', { class: 'linkbtn', onclick: () => { S.sbAktiv = null; renderAnalyse(); } }, 'Abbrechen')));

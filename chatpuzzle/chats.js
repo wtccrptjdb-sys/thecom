@@ -605,6 +605,7 @@ const CHATS = [
       ende: ['Luise war nur die Tür.', 'Die Gruppe wollte nie Luise. Sie wollte an Sabrina heran – an ihre 3.000 Follower, ihre Freundinnen, ihre Familie. Und als Nächstes an Jana.', 'Manche Jugendliche werden nur benutzt, um an andere heranzukommen. Und was einmal im Lorebook steht, wird nicht mehr gelöscht.'] },
     sbText: {
       titel: 'Steckbrief: Was wusste die Gruppe über Sabrina – und von wem?',
+      hinweis: ['Achtung: Hier geht es nicht um Luise, sondern um Sabrina!', 'Sabrina ist die Klassensprecherin aus Luises Klasse – beliebt, Volleyball, 3.000 Follower auf Instagram. Die Gruppe „nachtschicht“ sammelt Infos über sie. Finde heraus, woher die Gruppe das alles weiß.'],
       intro: 'Woher hatte die Gruppe das? Wähle bei jeder Zeile: Kam es aus dem Chat (dann auf „💬 im Chat“ und auf die Nachricht tippen) oder von außerhalb? Nochmal tippen hebt die Auswahl wieder auf.',
       weiss: 'Die Gruppe weiß: ',
       ergebnis: '📋 Steckbrief – woher die Gruppe es wusste',

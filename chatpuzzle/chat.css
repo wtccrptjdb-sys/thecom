@@ -735,6 +735,9 @@ details.sektion:not([open]) .sek-pfeil { transform: rotate(-90deg); }
 details.sektion > summary:focus-visible { outline: 3px solid var(--orange); outline-offset: 2px; }
 
 /* ---------- Steckbrief ---------- */
+.sb-hinweis { display: flex; gap: 10px; align-items: flex-start; margin: 0 0 10px; padding: 10px 12px; background: var(--gelb); border: var(--rand); border-radius: 14px; box-shadow: var(--schatten-klein); font-size: .9rem; line-height: 1.35; }
+.sb-hinweis strong { display: block; font-size: 1rem; margin-bottom: 2px; }
+.sb-hinweis-i { font-size: 1.6rem; line-height: 1; }
 .sb-liste { display: grid; gap: 8px; }
 .steckbrief .sb-row { border: 2px solid #d0d4da; border-radius: 12px; padding: 8px 10px; margin: 0; background: #fff; }
 .steckbrief .sb-row.fertig { border-color: #8fd19e; background: #f3fbf5; }
