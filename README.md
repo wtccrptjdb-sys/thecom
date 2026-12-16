@@ -9,7 +9,7 @@ Alles läuft als statische Webseite im Browser – **ohne Server, ohne Datenbank
 | Bereich | Pfad | Beschreibung |
 |---|---|---|
 | Startseite | `index.html` | Einstieg mit Links zu allen Bereichen |
-| Chat-Puzzle | `chatpuzzle/` | 3 erfundene, realistisch wirkende Chats mit verschiedenen Manipulationen. Tricks erkennen, Steckbrief, Nein-Test, Notfallplan, Lorebook-Animation, Auswertung mit Erklärungen |
+| Chat-Puzzle | `chatpuzzle/` | 3 erfundene, realistisch wirkende Chats mit verschiedenen Manipulationen. Tricks erkennen, Steckbrief, Nein-Test, Lorebook-Animation, Auswertung mit Erklärungen |
 | IT-Sicherheitscheck | `it-check/` | Gegenseitige Recherche → Perspektivenwechsel → Konten absichern → Notfallkarte. Mit Übungsprofil für alle, die nicht mitmachen |
 | Regelkarte | `it-check/regelkarte.html` | A4-Druckvorlage mit Unterschrift |
 | Hilfe | `hilfe/` | Hilfsangebote in Österreich, Verhalten bei Erpressung |
