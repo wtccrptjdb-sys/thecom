@@ -415,7 +415,7 @@ const CHATS = [
       { t: 'c', time: '17:50', text: 'willkommen im server 🏰 is nur für leute, die wir wirklich mögen', phase: 2,
         note: 'Exklusivität: Stefan soll sich auserwählt fühlen. Das bindet stärker als jedes Kompliment.' },
       { t: 'o', von: 'n0ob_kev', time: '17:51', text: 'yooo stef endlich' },
-      { t: 'o', von: 'm4x_lnz', time: '17:51', text: 'der macher is da 😎' },
+      { t: 'o', von: 'm4x_lnz', time: '17:51', text: 'der checker is da 😎' },
       { t: 'v', time: '17:52', text: 'haha hi' },
 
       { t: 'date', text: 'Mi, 15. Jänner' },
