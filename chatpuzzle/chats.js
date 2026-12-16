@@ -426,7 +426,7 @@ const CHATS = [
         kipp: { reason: 'Isolation', why: 'Der Vater wird zum Gegner, die Gruppe zum eigentlichen Zuhause. Seine eigene Geschichte – ob sie stimmt oder nicht – macht es leicht, ihm zu glauben.' } },
       { t: 'v', time: '21:18', text: 'ja hier is irgendwie anders' },
       { t: 'c', time: '21:18', text: 'und dein mathelehrer? is der auch so ein spast?', phase: 3 },
-      { t: 'v', time: '21:19', text: 'voll. der zwirnbacher. kommt jeden tag mit seinem grünen rennrad und tut so cool als wäre er taff 🙄' },
+      { t: 'v', time: '21:19', text: 'voll. der zwirnbacher. kommt jeden tag mit seinem grünen rennrad und tut so taff 🙄' },
       { t: 'c', time: '21:19', text: 'rede 😂 kenn ich. wo wohnst du eig? max is auch aus linz glaub ich', phase: 3,
         note: 'Nebenbei erfährt er den Namen des Mathelehrers – und dass Stefan wütend auf ihn ist. Ein so seltener Nachname ist im Internet leicht zu finden. Eine harmlose Frage nebenbei. Wohnort und Schule sind aber genau die Daten, mit denen man später Druck machen kann.' },
       { t: 'v', time: '21:20', text: 'urfahr' },
