@@ -130,7 +130,7 @@ const CHATS = [
       { t: 'sys', text: 'Wechsel zu Snapchat', wechsel: 'snap' },
       { t: 'sys', text: 'Du und jay.k seid jetzt Freunde 👋',
         note: 'Viele teilen ihren Standort auf der Snap Map mit allen Freund*innen. Mit dem Hinzufügen sieht jay ab jetzt also auch, wo Patrizia gerade ist – ohne je danach fragen zu müssen.' },
-      { t: 'c', time: '21:15', media: '🎥 Video', img: 'bilder/training-video.svg', text: 'das ist der move den ich nicht hinbekomm 😂 wir haben immer di und do training, danach bin ich komplett tot 💀', phase: 1, reakt: '🔥',
+      { t: 'c', time: '21:15', media: '🎥 Video', img: 'bilder/training-video.jpg', text: 'das ist der move den ich nicht hinbekomm 😂 wir haben immer di und do training, danach bin ich komplett tot 💀', phase: 1, reakt: '🔥',
         note: 'Er erzählt zuerst etwas über sich. Wer etwas von sich preisgibt, bekommt fast automatisch etwas zurück – das nennt man Gegenseitigkeit.' },
       { t: 'v', time: '21:20', text: 'hahaha sieht eh gut aus. wir auch! di und do um 5', reakt: '😄' },
       { t: 'c', time: '21:21', text: 'haha wie witzig, gleiche tage 😄', phase: 1,

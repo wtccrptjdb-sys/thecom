@@ -684,3 +684,7 @@ select.reason { font: inherit; padding: 8px 10px; border-radius: 10px; border: 2
 @keyframes lbPop { from { transform: scale(.85); opacity: 0; } to { transform: none; opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .lb-eintrag.da, .lb-msg { animation: none; } }
 @media print { .lb-overlay { display: none; } }
+
+/* Video-Vorschau: Play-Symbol (unten links, damit das Gesicht frei bleibt) */
+.m .foto.video::before { content: ""; position: absolute; left: 10px; bottom: 10px; width: 34px; height: 34px; border-radius: 50%; background: rgba(0,0,0,.5); box-shadow: 0 0 0 2px rgba(255,255,255,.85); z-index: 1; }
+.m .foto.video::after { content: ""; position: absolute; left: 23px; bottom: 19px; border-style: solid; border-width: 8px 0 8px 13px; border-color: transparent transparent transparent #fff; z-index: 2; }
