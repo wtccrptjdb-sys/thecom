@@ -829,3 +829,15 @@ details.sektion > summary:focus-visible { outline: 3px solid var(--orange); outl
 /* Video-Vorschau: Play-Symbol (unten links, damit das Gesicht frei bleibt) */
 .m .foto.video::before { content: ""; position: absolute; left: 10px; bottom: 10px; width: 34px; height: 34px; border-radius: 50%; background: rgba(0,0,0,.5); box-shadow: 0 0 0 2px rgba(255,255,255,.85); z-index: 1; }
 .m .foto.video::after { content: ""; position: absolute; left: 23px; bottom: 19px; border-style: solid; border-width: 8px 0 8px 13px; border-color: transparent transparent transparent #fff; z-index: 2; }
+
+/* Eigenes TikTok-Video (Chat 3: Luises Edit) */
+.tt-post { display: flex; flex-direction: column; align-items: center; gap: 4px; margin: 6px 0 10px; }
+.tt-video { position: relative; width: 62%; aspect-ratio: 9 / 16; border-radius: 12px; overflow: hidden; background: #0b0f24; box-shadow: 0 4px 14px rgba(0,0,0,.35); }
+.tt-video img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.tt-zeilen { position: absolute; left: 8%; right: 8%; top: 30%; display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; }
+.tt-zeilen span { font-weight: 700; font-size: .95em; line-height: 1.2; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.9), 0 0 10px rgba(0,0,0,.6); }
+.tt-leiste { position: absolute; right: 6px; bottom: 58px; display: flex; flex-direction: column; gap: 10px; align-items: center; color: #fff; font-size: 1.05em; text-shadow: 0 1px 3px rgba(0,0,0,.8); }
+.tt-leiste span { display: flex; flex-direction: column; align-items: center; line-height: 1; }
+.tt-leiste small { font-size: .6em; font-weight: 700; margin-top: 2px; }
+.tt-unten { position: absolute; left: 8px; right: 34px; bottom: 8px; display: flex; flex-direction: column; gap: 2px; color: #fff; font-size: .72em; line-height: 1.25; text-align: left; text-shadow: 0 1px 3px rgba(0,0,0,.9); }
+.tt-info { font-size: .7em; color: #8a8b91; }

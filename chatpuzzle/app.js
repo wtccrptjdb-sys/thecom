@@ -278,6 +278,16 @@
         el('span', { class: 'w-info' }, 'Ab hier schreiben sie auf ' + (PLATTFORM[nach] || nach)));
     }
     if (m.t === 'sys' && m.raum) return el('div', { class: 'raum-marke', 'data-i': i });   // Chatwechsel: sichtbar über den Abschnittskopf
+    if (m.t === 'sys' && m.post) {   // eigenes TikTok-Video, auf das der Kontakt reagiert
+      const po = m.post;
+      return el('div', { class: 'tt-post', 'data-i': i },
+        el('div', { class: 'tt-video' },
+          el('img', { src: po.img, alt: 'Video: ' + po.zeilen.join(' ') }),
+          el('div', { class: 'tt-zeilen' }, po.zeilen.map(z => el('span', {}, z))),
+          el('div', { class: 'tt-leiste', 'aria-hidden': 'true' }, el('span', {}, '♥', el('small', {}, String(po.likes))), el('span', {}, '💬', el('small', {}, String(po.kommentare))), el('span', {}, '↪')),
+          el('div', { class: 'tt-unten' }, el('b', {}, '@' + po.name), el('span', {}, po.caption))),
+        el('div', { class: 'tt-info' }, 'Gepostet um ' + po.time));
+    }
     if (m.t === 'sys' && m.screenshot) return el('div', { class: 'sys screenshot' }, el('span', {}, el('i', { 'aria-hidden': 'true' }), m.text));
     if (m.t === 'sys') return el('div', { class: 'sys' }, m.text);
     const isO = m.t === 'o';   // anderer Mitspieler

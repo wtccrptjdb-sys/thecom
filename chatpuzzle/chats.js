@@ -8,6 +8,7 @@
  *   chat.start: { theme: 'tiktok' }           Optik am Anfang, bis zum ersten „wechsel“ (sonst chat.theme)
  *   { t: 'noti', app, farbe, title, time, text }  Push-Benachrichtigung einer anderen App (erscheint oben am Bildschirm)
  *   kommentar: true                           erste Nachricht als Kommentar unter einem Video darstellen
+ *   { t: 'sys', post: { img, name, time, zeilen, caption, likes, kommentare } }   eigenes TikTok-Video mit Text darüber
  *   { t: 'v',    text, time, media?, img?, snap? }   img = Bild im Chat, snap = Snapchat-Hinweis ohne Bild         eigene Nachricht (die Schüler*innen schlüpfen in diese Rolle)
  *   { t: 'o',    von, text, time, media? }  Nachricht eines anderen Mitspielers (nicht anklickbar, kein Kipppunkt)
  *   { t: 'sys', szene: 'sieg'|'niederlage'|'quest', banner }  im Spiel: Spielszene umschalten
@@ -604,6 +605,7 @@ const CHATS = [
     harmful: true,
     messages: [
       { t: 'date', text: 'Mo, 3. November' },
+      { t: 'sys', text: 'TikTok – dein Video', post: { img: 'bilder/edit-nacht.svg', name: 'lu.wieder.allein', time: '23:31', zeilen: ['niemand würds merken', 'wenn ich weg wär'], caption: 'neue stadt, gleiche nacht 🌧️ #linz #neuhier #nachts', likes: 14, kommentare: 1 } },
       { t: 'sys', text: 'TikTok – Kommentar unter deinem Video' },
       { t: 'c', time: '23:48', kommentar: true, text: 'ich würds merken 🖤', phase: 1,
         note: 'Die Antwort auf „niemand würds merken wenn ich weg wär“ – genau der Satz, den Luise hören will. Wer so etwas postet, ist verletzlich, und genau danach suchen solche Gruppen.' },
