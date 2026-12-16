@@ -858,3 +858,12 @@ details.sektion > summary:focus-visible { outline: 3px solid var(--orange); outl
 .tt-leiste small { font-size: .6em; font-weight: 700; margin-top: 2px; }
 .tt-unten { position: absolute; left: 8px; right: 34px; bottom: 8px; display: flex; flex-direction: column; gap: 2px; color: #fff; font-size: .72em; line-height: 1.25; text-align: left; text-shadow: 0 1px 3px rgba(0,0,0,.9); }
 .tt-info { font-size: .7em; color: #8a8b91; }
+
+/* Fotos per Klick groß ansehen */
+.m:not(.waehlbar) .foto img { cursor: zoom-in; }
+.m:not(.waehlbar) .foto:not(.video)::after { content: "🔍"; position: absolute; right: 8px; top: 8px; width: 24px; height: 24px; border-radius: 50%; background: rgba(0,0,0,.45); font-size: 12px; line-height: 24px; text-align: center; pointer-events: none; }
+.zoom-ov { position: fixed; inset: 0; z-index: 9999; background: rgba(0,0,0,.82); display: flex; align-items: center; justify-content: center; padding: 3vh 3vw; cursor: zoom-out; animation: zoomRein .2s ease-out; }
+.zoom-ov img { max-width: min(94vw, 520px); max-height: 94vh; width: auto; height: auto; border-radius: 12px; box-shadow: 0 10px 40px rgba(0,0,0,.5); background: #fff; }
+.zoom-zu { position: absolute; top: 14px; right: 16px; width: 40px; height: 40px; border-radius: 50%; border: 0; background: rgba(255,255,255,.9); font-size: 18px; cursor: pointer; }
+@keyframes zoomRein { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .zoom-ov { animation: none; } }

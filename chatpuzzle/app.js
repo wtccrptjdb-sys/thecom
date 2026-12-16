@@ -1443,6 +1443,22 @@
     los();
   }
 
+  /* ---------- Fotos groß ansehen ---------- */
+  document.addEventListener('click', e => {
+    const img = e.target.closest && e.target.closest('.m .foto img');
+    if (!img || img.closest('.waehlbar')) return;
+    const vorher = document.activeElement;
+    const ov = el('div', { class: 'zoom-ov', role: 'dialog', 'aria-modal': 'true', 'aria-label': img.alt || 'Bild' },
+      el('img', { src: img.src, alt: img.alt || '' }),
+      el('button', { class: 'zoom-zu', type: 'button', 'aria-label': 'Schließen' }, '✕'));
+    const zu = () => { ov.remove(); document.removeEventListener('keydown', esc); if (vorher && vorher.focus) vorher.focus(); };
+    const esc = ev => { if (ev.key === 'Escape') zu(); };
+    ov.addEventListener('click', zu);
+    document.addEventListener('keydown', esc);
+    document.body.appendChild(ov);
+    ov.querySelector('.zoom-zu').focus();
+  });
+
   /* ---------- Start ---------- */
   const pre = params.get('chat');
   if (pre && CHATS.some(c => c.id === pre)) start(pre); else renderChoose();
