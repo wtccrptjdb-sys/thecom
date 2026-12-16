@@ -546,13 +546,13 @@
     return teile.join(' oder ');
   }
 
-  // Aufklappbarer Abschnitt, anfangs zugeklappt; ob er offen ist, bleibt beim Neuzeichnen erhalten.
+  // Aufklappbarer Abschnitt, anfangs zugeklappt (außer „Dein Ergebnis“); ob er offen ist, bleibt beim Neuzeichnen erhalten.
   // info: true/false = Status „ausgefüllt“/„offen“, Text = eigene Angabe (z. B. Punkte), null = nichts
   function sektion(key, farbe, icon, titel, info, kids, cls) {
     const status = typeof info === 'boolean'
       ? el('span', { class: 'sek-info ' + (info ? 'fertig' : 'offen') }, info ? '✔ ausgefüllt' : 'offen')
       : info != null ? el('span', { class: 'sek-info' }, info) : null;
-    const d = el('details', { class: 'card sektion ' + (cls || ''), open: S.zu[key] === false, ontoggle: e => { S.zu[key] = !e.target.open; } },
+    const d = el('details', { class: 'card sektion ' + (cls || ''), open: S.zu[key] == null ? key === 'r-ergebnis' : !S.zu[key], ontoggle: e => { S.zu[key] = !e.target.open; } },
       el('summary', { class: 'card-kopf', style: '--f:' + farbe },
         el('span', { class: 'plakette' }, icon), el('h3', {}, titel),
         el('span', { class: 'sek-pfeil', 'aria-hidden': 'true' }, '▾'),
