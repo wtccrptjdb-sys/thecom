@@ -625,7 +625,7 @@ const CHATS = [
     harmful: true,
     messages: [
       { t: 'date', text: 'Mo, 3. November' },
-      { t: 'sys', text: 'TikTok – dein Video', post: { img: 'bilder/edit-nacht.svg', name: 'lu.wieder.allein', time: '23:31', zeilen: ['niemand würds merken', 'wenn ich weg wär'], caption: 'neue stadt, gleiche nacht 🌧️ #linz #neuhier #nachts', likes: 14, kommentare: 1 } },
+      { t: 'sys', text: 'TikTok – dein Video', post: { img: 'bilder/edit-nacht.jpg', name: 'lu.wieder.allein', time: '23:31', zeilen: ['niemand würds merken', 'wenn ich weg wär'], caption: 'neue stadt, gleiche nacht 🌧️ #linz #neuhier #nachts', likes: 14, kommentare: 1 } },
       { t: 'sys', text: 'TikTok – Kommentar unter deinem Video' },
       { t: 'c', time: '23:48', kommentar: true, text: 'ich würds merken 🖤', phase: 1,
         note: 'Die Antwort auf „niemand würds merken wenn ich weg wär“ – genau der Satz, den Luise hören will. Wer so etwas postet, ist verletzlich, und genau danach suchen solche Gruppen.' },
