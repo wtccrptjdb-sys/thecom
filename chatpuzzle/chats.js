@@ -216,7 +216,7 @@ const CHATS = [
       { t: 'v', time: '21:09', text: 'sorry war bei oma' },
       { t: 'c', time: '21:09', text: 'ahh ok 😅 sorry fürs spammen. war halt komisch heute ohne dich. zeig mal dein outfit von heute 👀', phase: 3,
         kipp: { reason: 'Grenzüberschreitung', why: 'Love Bombing: erst eine Flut an Nachrichten und Anrufen, dann sofort wieder Zuneigung – so wirkt Kontrolle wie Fürsorge. Gleich danach eine harmlos wirkende Bitte um ein Foto. Sie testet, wie bereitwillig Patrizia Bilder von sich schickt.' } },
-      { t: 'v', time: '21:15', media: '📸 Snap', img: 'bilder/outfit.svg', text: '', reakt: '😍' },
+      { t: 'v', time: '21:15', media: '📸 Snap', img: 'bilder/outfit.jpg', text: '', reakt: '😍' },
       { t: 'c', time: '21:16', text: 'wow 😍 steht dir voll', phase: 3 },
       { t: 'c', time: '21:17', text: 'schreib mal jay auf deine hand und schick ein foto 🥺 dann weiß ich dass du an mich denkst', phase: 3,
         note: 'Ein sogenanntes „Fansign“: Seinen Namen auf die Hand zu schreiben, wirkt wie ein süßer Liebesbeweis. Tatsächlich ist es ein Test, ob Patrizia macht, was er sagt – und er hat jetzt ein Foto mit seinem Namen auf ihrer Haut. In solchen Netzwerken steigern sich diese „Beweise“ später bis zur Selbstverletzung.' },
