@@ -728,8 +728,6 @@ details.sektion:not([open]) > summary { margin-bottom: -20px; border-bottom: 0; 
 .sek-info.fertig { background: var(--ok); color: #fff; }
 .sek-pfeil { flex: 0 0 auto; display: inline-block; font-size: 1.45rem; line-height: 1; color: var(--tinte); transition: transform .2s; }
 details.sektion > summary:hover h3 { text-decoration: underline; text-underline-offset: 3px; }
-.sek-stand { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 6px; }
-.sek-stand li { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-weight: 700; }
 details.sektion:not([open]) .sek-pfeil { transform: rotate(-90deg); }
 details.sektion > summary:focus-visible { outline: 3px solid var(--orange); outline-offset: 2px; }
 

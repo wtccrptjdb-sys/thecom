@@ -722,18 +722,10 @@
   }
 
   function uebungUebersicht() {
-    const chat = S.chat;
-    const nK = Object.values(S.karten).filter(w => w && w[0]).length, nS = Object.values(S.sb).filter(Boolean).length;
     return sektion('uebersicht', 'var(--petrol)', '5', 'Übersicht & Auswerten', null, [
       el('div', { class: 'phase-legend' }, PHASES.map(ph => el('div', { class: 'row' },
         el('span', { class: 'dot', style: 'background:' + ph.color }),
         el('div', {}, el('strong', {}, ph.n + ' ' + ph.name), el('div', { class: 'muted small' }, ph.desc))))),
-      el('ul', { class: 'sek-stand' }, [
-        ['1 Tricks erkennen', nK === chat.karten.length],
-        ['2 Steckbrief', nS === chat.steckbrief.length],
-        ['3 Der Nein-Test', Object.keys(S.nein).length === chat.neinTest.length],
-        ['4 Notfallplan', Object.keys(S.not).length === NOTFALL.length]
-      ].map(([t, ok]) => el('li', {}, el('span', {}, t), el('span', { class: 'sek-info ' + (ok ? 'fertig' : 'offen') }, ok ? '✔ ausgefüllt' : 'offen')))),
       el('div', { class: 'controls' },
         el('button', { class: 'btn', onclick: submit }, 'Auswerten'),
         el('button', { class: 'btn ghost small', onclick: () => { if (confirm('Alles zurücksetzen?')) { S.karten = {}; S.sb = {}; S.sbAktiv = null; S.nein = {}; S.frei = {}; S.not = {}; renderAnalyse(); } } }, 'Zurücksetzen'))
