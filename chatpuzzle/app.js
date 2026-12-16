@@ -546,13 +546,17 @@
     return teile.join(' oder ');
   }
 
-  // Aufklappbarer Abschnitt; ob er zu ist, bleibt beim Neuzeichnen erhalten
+  // Aufklappbarer Abschnitt, anfangs zugeklappt; ob er offen ist, bleibt beim Neuzeichnen erhalten.
+  // info: true/false = Status „ausgefüllt“/„offen“, Text = eigene Angabe (z. B. Punkte), null = nichts
   function sektion(key, farbe, icon, titel, info, kids, cls) {
-    const d = el('details', { class: 'card sektion ' + (cls || ''), open: !S.zu[key], ontoggle: e => { S.zu[key] = !e.target.open; } },
+    const status = typeof info === 'boolean'
+      ? el('span', { class: 'sek-info ' + (info ? 'fertig' : 'offen') }, info ? '✔ ausgefüllt' : 'offen')
+      : info != null ? el('span', { class: 'sek-info' }, info) : null;
+    const d = el('details', { class: 'card sektion ' + (cls || ''), open: S.zu[key] === false, ontoggle: e => { S.zu[key] = !e.target.open; } },
       el('summary', { class: 'card-kopf', style: '--f:' + farbe },
         el('span', { class: 'plakette' }, icon), el('h3', {}, titel),
-        info != null ? el('span', { class: 'sek-info' }, info) : null,
-        el('span', { class: 'sek-pfeil', 'aria-hidden': 'true' }, '▾')));
+        el('span', { class: 'sek-pfeil', 'aria-hidden': 'true' }, '▾'),
+        status));
     kids.flat().forEach(k => { if (k) d.appendChild(k); });
     return d;
   }
@@ -624,7 +628,7 @@
         auswahl(0, '– Art wählen –'),
         w[0] ? auswahl(1, '+ zweite Art (wenn es passt)') : null));
     });
-    return sektion('karten', 'var(--gelb)', '1', 'Tricks erkennen', nK + '/' + kIdx.length, kids, 'karten');
+    return sektion('karten', 'var(--gelb)', '1', 'Tricks erkennen', nK === kIdx.length, kids, 'karten');
   }
 
   function steckbriefCard() {
@@ -652,7 +656,7 @@
         el('div', { class: 'sb-wahl' }, chatChip, el('span', { class: 'sb-oder' }, 'oder'), extern)));
     });
     kids.push(liste);
-    return sektion('steckbrief', 'var(--lachs)', '2', sbt.titel || 'Steckbrief: Was weiß ' + chat.contact + ' über dich?', nS + '/' + chat.steckbrief.length, kids, 'steckbrief');
+    return sektion('steckbrief', 'var(--lachs)', '2', sbt.titel || 'Steckbrief: Was weiß ' + chat.contact + ' über dich?', nS === chat.steckbrief.length, kids, 'steckbrief');
   }
 
   // „Was wäre, wenn …“: eigene Antwort und Reaktion als gedachte Nachrichten im Chat
@@ -693,7 +697,7 @@
       if (typ) box.append(el('p', { class: 'small nt-erkl' }, '💡 ' + sit.erklaerung));
       kids.push(box);
     });
-    return sektion('neintest', 'var(--gruen)', '3', 'Der Nein-Test', n0 + '/' + chat.neinTest.length, kids, 'neintest');
+    return sektion('neintest', 'var(--gruen)', '3', 'Der Nein-Test', n0 === chat.neinTest.length, kids, 'neintest');
   }
   // nur im Chatfenster hinscrollen; mit seite = true auch die Seite zum Handy bewegen
   function zeigeGedacht(n, seite) {
@@ -714,7 +718,7 @@
       return el('div', { class: 'nf-karte' + (w ? ' fertig ' + w : '') }, el('span', { class: 'nf-text' }, x.t),
         el('span', { class: 'nf-wahl' }, knopf('ja', '✅ mach ich'), knopf('nein', '🚫 lieber nicht')));
     })));
-    return sektion('notfall', 'var(--lila)', '4', 'Notfallplan: Was tust du – und was auf keinen Fall?', n0 + '/' + NOTFALL.length, kids, 'notfall');
+    return sektion('notfall', 'var(--lila)', '4', 'Notfallplan: Was tust du – und was auf keinen Fall?', n0 === NOTFALL.length, kids, 'notfall');
   }
 
   function uebungUebersicht() {
@@ -724,7 +728,12 @@
       el('div', { class: 'phase-legend' }, PHASES.map(ph => el('div', { class: 'row' },
         el('span', { class: 'dot', style: 'background:' + ph.color }),
         el('div', {}, el('strong', {}, ph.n + ' ' + ph.name), el('div', { class: 'muted small' }, ph.desc))))),
-      el('p', { style: 'margin-top:12px' }, '🃏 Karten: ', el('strong', {}, nK + '/' + chat.karten.length), ' · 📋 Steckbrief: ', el('strong', {}, nS + '/' + chat.steckbrief.length), ' · ✋ Nein-Test: ', el('strong', {}, Object.keys(S.nein).length + '/' + chat.neinTest.length), ' · 🧭 Notfallplan: ', el('strong', {}, Object.keys(S.not).length + '/' + NOTFALL.length)),
+      el('ul', { class: 'sek-stand' }, [
+        ['1 Tricks erkennen', nK === chat.karten.length],
+        ['2 Steckbrief', nS === chat.steckbrief.length],
+        ['3 Der Nein-Test', Object.keys(S.nein).length === chat.neinTest.length],
+        ['4 Notfallplan', Object.keys(S.not).length === NOTFALL.length]
+      ].map(([t, ok]) => el('li', {}, el('span', {}, t), el('span', { class: 'sek-info ' + (ok ? 'fertig' : 'offen') }, ok ? '✔ ausgefüllt' : 'offen')))),
       el('div', { class: 'controls' },
         el('button', { class: 'btn', onclick: submit }, 'Auswerten'),
         el('button', { class: 'btn ghost small', onclick: () => { if (confirm('Alles zurücksetzen?')) { S.karten = {}; S.sb = {}; S.sbAktiv = null; S.nein = {}; S.frei = {}; S.not = {}; renderAnalyse(); } } }, 'Zurücksetzen'))
