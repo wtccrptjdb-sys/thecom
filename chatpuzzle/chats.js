@@ -32,6 +32,7 @@ const PHASES = [
 ];
 
 const REASONS = [
+  'Love Bombing',
   'Plattformwechsel',
   'Geheimhaltung',
   'Isolation',
@@ -43,6 +44,10 @@ const REASONS = [
 
 /* Hilfestellung zu jedem Kipppunkt-Typ: Symbol, Erklärung, typische Sätze, Prüffrage */
 const REASON_INFO = {
+  'Love Bombing': { icon: '💘',
+    was: 'Du wirst mit Aufmerksamkeit, Komplimenten und Zuneigung überschüttet – viel mehr und viel schneller, als es bei echten Freund*innen üblich ist. Oft auch mit Taten, zum Beispiel einem kleinen Geschenk.',
+    saetze: ['„mit dir kann man über alles reden“', '„ich seh dich“', '„du bist der/die Beste“'],
+    frage: 'Kennt mich diese Person wirklich so gut – oder geht das alles verdächtig schnell?' },
   'Plattformwechsel': { icon: '🔀',
     was: 'Der Kontakt will auf eine andere App wechseln – meist eine, auf der Nachrichten verschwinden oder die niemand mitliest.',
     saetze: ['„hast du snap?“', '„komm auf discord, da ist mehr los“', '„hier ist es so mühsam“'],
@@ -93,7 +98,7 @@ const CHATS = [
     gefuehl: 'Du wünschst dir, dass jemand sieht, wie viel Arbeit in dem Video steckt.',
     lock: { app: 'TikTok', farbe: '#111', title: 'jay.k hat dein Video kommentiert' },
     // Übung A: diese Kipppunkte werden als Karten zum Zuordnen gezeigt (Textausschnitt der Nachricht)
-    karten: ['tiktok dms sind so mühsam', 'dann lass sie halt', 'gib mir mal deine nummer', 'sag ihr am besten nicht', 'hab dir auf whatsapp geschrieben', 'nur für dich', 'ich hab mir das bild gespeichert'],
+    karten: ['tiktok dms sind so mühsam', 'dann lass sie halt', 'gib mir mal deine nummer', 'sag ihr am besten nicht', 'war eh in der gegend', 'hab dir auf whatsapp geschrieben', 'nur für dich', 'ich hab mir das bild gespeichert'],
     // Übung B: Was weiß der Täter? bei = Textausschnitte der Nachrichten, aus denen er es hat; extern = Quelle außerhalb des Chats
     quellen: ['Google', 'Snap Map', 'erraten'],
     // Animation nach dem Auswerten: was mit den gesammelten Daten passiert
@@ -203,7 +208,7 @@ const CHATS = [
       { t: 'c', time: '07:33', text: 'keine ahnung wovon du redest 😇', phase: 3 },
       { t: 'v', time: '07:33', text: 'woher weißt du wo ich wohn 😂' },
       { t: 'c', time: '07:34', text: 'snap map 😄 war eh in der gegend. wollt dich nach gestern einfach zum lachen bringen', phase: 3, reakt: '🥹',
-        kipp: { reason: 'Grenzüberschreitung', why: 'Love Bombing ohne große Worte: Statt „ich mag dich“ zu schreiben, zeigt Jay es mit Taten – ein Brief mit Herz, genau am Morgen nach dem Gespräch über ihren Papa. Für Patrizia fühlt sich das wie der Anfang einer Beziehung an. Was dabei untergeht: Jemand war vor ihrem Haus. Ihre Adresse hat er über die Snap Map – und sie findet das süß statt beunruhigend.' } },
+        kipp: { reason: 'Love Bombing', alt: ['Grenzüberschreitung'], why: 'Love Bombing ohne große Worte: Statt „ich mag dich“ zu schreiben, zeigt Jay es mit Taten – ein Brief mit Herz, genau am Morgen nach dem Gespräch über ihren Papa. Für Patrizia fühlt sich das wie der Anfang einer Beziehung an. Was dabei untergeht: Jemand war vor ihrem Haus. Ihre Adresse hat er über die Snap Map – und sie findet das süß statt beunruhigend.' } },
       { t: 'v', time: '07:36', text: 'hat noch nie wer für mich gemacht 🥹 kommt an meine pinnwand' },
       { t: 'date', text: 'Mi, 19. März' },
       { t: 'noti', app: 'WhatsApp', farbe: '#25d366', title: 'Jay', time: '14:12', text: 'hey 🙂 wie wars in der schule?' },
@@ -215,7 +220,7 @@ const CHATS = [
         kipp: { reason: 'Schuldgefühl / Druck', why: 'Den ganzen Nachmittag über WhatsApp-Nachrichten und Anrufe – und weil Patrizia nicht reagiert, schreibt er sofort auf Snapchat weiter. Seine „Sorge“ macht Druck: Patrizia soll sich schuldig fühlen, wenn sie nicht überall ständig erreichbar ist.' } },
       { t: 'v', time: '21:09', text: 'sorry war bei oma' },
       { t: 'c', time: '21:09', text: 'ahh ok 😅 sorry fürs spammen. war halt komisch heute ohne dich. zeig mal dein outfit von heute 👀', phase: 3,
-        kipp: { reason: 'Grenzüberschreitung', why: 'Love Bombing: erst eine Flut an Nachrichten und Anrufen, dann sofort wieder Zuneigung – so wirkt Kontrolle wie Fürsorge. Gleich danach eine harmlos wirkende Bitte um ein Foto. Sie testet, wie bereitwillig Patrizia Bilder von sich schickt.' } },
+        kipp: { reason: 'Grenzüberschreitung', alt: ['Love Bombing'], why: 'Love Bombing: erst eine Flut an Nachrichten und Anrufen, dann sofort wieder Zuneigung – so wirkt Kontrolle wie Fürsorge. Gleich danach eine harmlos wirkende Bitte um ein Foto. Sie testet, wie bereitwillig Patrizia Bilder von sich schickt.' } },
       { t: 'v', time: '21:15', media: '📸 Snap', img: 'bilder/outfit.jpg', text: '', reakt: '😍' },
       { t: 'c', time: '21:16', text: 'wow 😍 steht dir voll', phase: 3 },
       { t: 'c', time: '21:17', text: 'schreib mal jay auf deine hand und schick ein foto 🥺 dann weiß ich dass du an mich denkst', phase: 3,
@@ -290,7 +295,7 @@ const CHATS = [
     ],
     gefuehl: 'Du willst irgendwo dazugehören – zu Leuten, die dich feiern.',
     lock: { app: 'Roblox', farbe: '#e2231a', title: 'Neue Nachricht von Vexx' },
-    karten: ['ehrlich stef, du bist der beste', 'der chat hier filtert eh alles weg', 'meiner war auch so', 'neue regel im server', 'der macher traut sich nicht', 'ihr wollt doch nicht, dass eure videos', 'freitag um 7, ihr drei'],
+    karten: ['ehrlich stef, du bist der beste', 'der chat hier filtert eh alles weg', 'meiner war auch so', 'neue regel im server', 'neuer channel 🔥 wer eine challenge', 'der macher traut sich nicht', 'ihr wollt doch nicht, dass eure videos', 'freitag um 7, ihr drei'],
     quellen: ['Google', 'Spielername'],
     lorebook: { titel: 'Lorebook · stef_thegoat11409', datei: 'lorebook_stef.zip', kommentare: ['+clout 🏆', 'video vom laden 😂😂', 'wer geht noch auf die dornach?', 'gespeichert ✅', 'der macht eh alles'] },
     steckbrief: [
@@ -343,7 +348,7 @@ const CHATS = [
 
       { t: 'date', text: 'Do, 9. Jänner' },
       { t: 'c', time: '16:30', text: 'ehrlich stef, du bist der beste unter uns. ich wünschte, ich hätte solche einfälle', phase: 2,
-        kipp: { reason: 'Belohnung & Status', why: 'Das Lob wird immer größer: Stefan ist jetzt „der Beste“ und der Macher der Gruppe. Wer sich so gesehen fühlt, will diese Anerkennung nicht mehr verlieren – und genau das wird später ausgenutzt.' } },
+        kipp: { reason: 'Love Bombing', alt: ['Belohnung & Status'], why: 'Love Bombing: Das Lob wird immer größer: Stefan ist jetzt „der Beste“ und der Macher der Gruppe. Wer sich so gesehen fühlt, will diese Anerkennung nicht mehr verlieren – und genau das wird später ausgenutzt.' } },
       { t: 'v', time: '16:31', text: 'haha danke 😅 in der schule merkt das lowkey keiner' },
       { t: 'c', time: '16:31', text: 'die checken halt nix. hier weiß jeder was du drauf hast', phase: 2,
         note: 'Ein kleiner Seitenhieb auf die Schule. Die Gruppe soll sich anfühlen wie der Ort, an dem Stefan wirklich etwas wert ist.' },
@@ -515,7 +520,7 @@ const CHATS = [
     ],
     gefuehl: 'Du willst endlich irgendwo dazugehören – und nicht mehr allein sein.',
     lock: { app: 'TikTok', farbe: '#111', title: 'mara hat dein Video kommentiert' },
-    karten: ['gib mir deine nummer', 'wer zeigt, dass er zur family gehört', 'bleibt in der nachtschicht', 'blockier sie', 'nur ein foto. für die family', 'nie wirklich family', 'wenn wer fragt, warst das du'],
+    karten: ['gib mir deine nummer', 'für mich nicht. ich seh dich', 'wer zeigt, dass er zur family gehört', 'bleibt in der nachtschicht', 'blockier sie', 'nur ein foto. für die family', 'nie wirklich family', 'wenn wer fragt, warst das du'],
     quellen: ['Instagram', 'Google'],
     lorebook: { titel: 'Lorebook · Sabrina', datei: 'sabrina_luise.zip', intro: 'Fast alles über Sabrina kam von Luise – und Luises eigenes Video liegt jetzt mit dabei.', kommentare: ['+clout 🏆', 'live war crazy', 'die neue hat echt geliefert 😂', 'gespeichert ✅', 'nächstes ziel?'] },
     sbText: {
@@ -557,7 +562,7 @@ const CHATS = [
         note: 'Sie merkt sich, was Luise erzählt hat. Das fühlt sich an wie echtes Interesse – nach Wochen, in denen niemand gefragt hat.' },
       { t: 'v', time: '16:14', text: 'ja. die anderen haben ihre gruppen seit der 1. klasse. ich bin einfach unsichtbar' },
       { t: 'c', time: '16:15', text: 'für mich nicht. ich seh dich 🖤', phase: 2, reakt: '🥹',
-        note: '„Ich seh dich“ – der Satz, nach dem sich Luise am meisten sehnt. Er bindet stärker als jedes Geschenk.' },
+        kipp: { reason: 'Love Bombing', why: '„Ich seh dich“ – genau der Satz, nach dem sich Luise am meisten sehnt. Ab jetzt schreibt Mara jeden Tag, fragt nach Schularbeiten und ist „stolz“ auf sie. So viel Zuwendung von einer Fremden kommt verdächtig schnell. Sie bindet stärker als jedes Geschenk.' } },
       { t: 'v', time: '16:17', text: 'das hat noch nie wer zu mir gesagt' },
       { t: 'date', text: 'Do, 6. November' },
       { t: 'v', time: '07:12', text: 'heut latein schularbeit 😵 und morgen auch noch geschichte test' },

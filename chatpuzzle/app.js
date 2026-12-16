@@ -748,9 +748,9 @@
   function spickCard() {
     const chat = S.chat;
     const card = el('div', { class: 'card spick' }, kopf('var(--lila)', '💡', 'Spickzettel: Kipppunkte'));
-    card.append(el('p', { class: 'small' }, 'Ein ', el('b', {}, 'Kipppunkt'), ' ist die Nachricht, ab der der Chat in eine gefährliche Richtung kippt: Die Person verlangt etwas von dir, das du sonst nicht tun würdest. Meist ist es eine einzelne Nachricht des Kontakts – nicht deine Antwort.'));
+    card.append(el('p', { class: 'small' }, 'Ein ', el('b', {}, 'Kipppunkt'), ' ist die Nachricht, ab der der Chat in eine gefährliche Richtung kippt: Die Person bindet dich an sich oder verlangt etwas von dir, das du sonst nicht tun würdest. Meist ist es eine einzelne Nachricht des Kontakts – nicht deine Antwort.'));
     const liste = el('details', { class: 'spick-liste', open: S.spickOffen || null, ontoggle: e => { S.spickOffen = e.target.open; } },
-      el('summary', {}, 'Die 7 Arten von Kipppunkten'),
+      el('summary', {}, 'Die ' + REASONS.length + ' Arten von Kipppunkten'),
       REASONS.map(r => el('div', { class: 'sp' },
         el('span', { class: 'gi' }, REASON_INFO[r].icon),
         el('div', {}, el('strong', {}, r), el('div', { class: 'small' }, REASON_INFO[r].was),
