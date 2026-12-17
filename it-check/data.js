@@ -73,92 +73,91 @@ const CATEGORIES = [
     fix: 'Vor dem Posten den Hintergrund prüfen: Fenster, Straße, Hausnummer, Briefe, Schulsachen.' }
 ];
 
-const SECURE_STEPS = {
+/* Konten absichern: pro Plattform nur die wichtigsten Schritte.
+   schalter: true = Einstellung in der App (wird als Schalter gezeigt), sonst eine Aufgabe. */
+const SECURE = {
   google: [
-    'Such nach dir selbst: „Vorname Nachname“, „Vorname Nachname + Ort“ und deinen Benutzernamen (in Anführungszeichen).',
-    'Funde auf Seiten von Verein, Schule oder Zeitung: gemeinsam mit Eltern oder Trainer*in bitten, Name oder Foto zu entfernen. Danach verschwindet es auch bei Google.',
-    'In der EU kann man bei Google die Entfernung von Suchergebnissen mit persönlichen Daten beantragen („Recht auf Vergessenwerden“) – am besten gemeinsam mit den Eltern.'
+    { s: 'Nach dir selbst googeln', wo: '„Vorname Nachname“ und deinen Benutzernamen – in Anführungszeichen' },
+    { s: 'Verein oder Schule bitten, Name und Foto zu entfernen', wo: 'am besten gemeinsam mit Eltern oder Trainer*in' },
+    { s: 'Suchergebnis bei Google entfernen lassen', wo: '„Recht auf Vergessenwerden“ – gemeinsam mit den Eltern' }
   ],
   gbilder: [
-    'Such in Google Bilder nach deinem Namen (nur Text, kein Foto hochladen).',
-    'Fotos von Vereins- oder Schulseiten: um Entfernung oder Unkenntlichmachung bitten.'
+    { s: 'Google Bilder nach deinem Namen durchsuchen', wo: 'nur Text eingeben – nie ein Foto hochladen' },
+    { s: 'Fotos auf Vereins- oder Schulseiten entfernen lassen', wo: 'oder bitten, dass dein Gesicht unkenntlich gemacht wird' }
   ],
   instagram: [
-    'Privates Konto einschalten (Einstellungen → Kontoprivatsphäre).',
-    'Festlegen, wer dir Nachrichten schicken darf – Anfragen von Fremden nicht annehmen.',
-    'Markierungen und Erwähnungen nur von Personen, denen du folgst – oder manuell genehmigen.',
-    'Bio prüfen: kein Ort, keine Schule oder Klasse, kein Geburtsdatum.',
-    'Story-Highlights und alte Posts durchsehen: Standort-Tags, Schulgebäude, Vereinstrikots.',
-    'Aktivitätsstatus ausschalten (dann sieht niemand, wann du online bist).'
+    { s: 'Privates Konto', wo: 'Einstellungen → Kontoprivatsphäre', schalter: true },
+    { s: 'Nachrichten nur von Leuten, denen du folgst', wo: 'Einstellungen → Nachrichten und Story-Antworten', schalter: true },
+    { s: 'Aktivitätsstatus aus', wo: 'Einstellungen → Nachrichten → Aktivitätsstatus anzeigen', schalter: true }
   ],
   tiktok: [
-    'Privates Konto einschalten (Einstellungen → Privatsphäre).',
-    'Direktnachrichten nur von Freund*innen oder niemandem erlauben.',
-    '„Konto anderen vorschlagen“ ausschalten.',
-    'Duett, Stitch und Downloads deiner Videos einschränken.',
-    'Alte Videos prüfen: Hintergrund (Fenster, Straße, Schule), was du über Orte sagst.'
+    { s: 'Privates Konto', wo: 'Einstellungen → Privatsphäre', schalter: true },
+    { s: 'Direktnachrichten nur von Freund*innen', wo: 'Einstellungen → Privatsphäre → Direktnachrichten', schalter: true },
+    { s: '„Konto anderen vorschlagen“ aus', wo: 'Einstellungen → Privatsphäre', schalter: true }
   ],
   facebook: [
-    'Mit Eltern und Verwandten reden: Welche Fotos und Infos über dich sind bei ihnen öffentlich? Bitten, sie auf „Freunde“ zu stellen oder zu löschen.',
-    'Falls du selbst ein Profil hast: Beiträge nur für Freunde, Freundesliste verbergen, Profil nicht über Suchmaschinen auffindbar.'
+    { s: 'Mit Eltern über öffentliche Posts reden', wo: 'Welche Fotos und Infos über dich sind bei ihnen öffentlich?' },
+    { s: 'Beiträge nur für Freunde', wo: 'Einstellungen → Privatsphäre', schalter: true }
   ],
   snapchat: [
-    'Snap Map: Ghost-Modus einschalten, damit niemand deinen Standort sieht.',
-    '„Wer kann mich kontaktieren“ auf „Freunde“ stellen.',
-    '„Schnell hinzufügen“ ausschalten, damit dich Fremde nicht vorgeschlagen bekommen.',
-    'Deinen Benutzernamen nicht öffentlich in anderen Profilen verlinken.'
+    { s: 'Ghost-Modus auf der Snap Map', wo: 'Snap Map → Einstellungen', schalter: true },
+    { s: 'Kontaktieren nur durch Freunde', wo: 'Einstellungen → Datenschutz → Wer kann mich kontaktieren', schalter: true },
+    { s: '„Schnell hinzufügen“ aus', wo: 'Einstellungen → Datenschutz', schalter: true }
   ],
   youtube: [
-    'Abos und Playlists auf privat stellen.',
-    'Kanal-Info ohne Ort und Schule, alte Videos und Kommentare durchsehen.'
+    { s: 'Abos und Playlists privat', wo: 'Einstellungen → Datenschutz', schalter: true },
+    { s: 'Kanal-Info ohne Ort und Schule', wo: 'alte Videos und Kommentare durchsehen' }
   ],
   gaming: [
-    'Discord: Direktnachrichten von Server-Mitgliedern ausschalten (Privatsphäre & Sicherheit), Freundschaftsanfragen einschränken.',
-    'Roblox & Co.: einstellen, dass nur Freund*innen mit dir chatten dürfen – die Elterneinstellungen gemeinsam mit den Eltern anschauen.',
-    'Beim Spielen einen anderen Benutzernamen als auf Instagram oder TikTok verwenden.',
-    'Keine Einladungen in private Server von Leuten, die du nur aus dem Spiel kennst.'
+    { s: 'Discord: Nachrichten von Server-Mitgliedern aus', wo: 'Einstellungen → Privatsphäre & Sicherheit', schalter: true },
+    { s: 'Roblox: Chat nur mit Freund*innen', wo: 'Einstellungen → Privatsphäre – gemeinsam mit den Eltern', schalter: true },
+    { s: 'Anderer Benutzername als auf Instagram oder TikTok', wo: 'damit niemand deine Profile verknüpfen kann' }
   ],
   whatsapp: [
-    'Datenschutz: Profilbild, Info und Status nur für „Meine Kontakte“.',
-    'Gruppen: nur „Meine Kontakte“ dürfen dich hinzufügen.',
-    '„Unbekannte Anrufer stummschalten“ einschalten.'
+    { s: 'Profilbild und Info nur für Kontakte', wo: 'Einstellungen → Datenschutz', schalter: true },
+    { s: 'Gruppen: nur Kontakte dürfen dich hinzufügen', wo: 'Einstellungen → Datenschutz → Gruppen', schalter: true },
+    { s: 'Unbekannte Anrufer stummschalten', wo: 'Einstellungen → Datenschutz → Anrufe', schalter: true }
   ]
 };
 
+/* Aus den Funden baut sich in der Enthüllung die erste Nachricht eines Täters.
+   real: Text mit [Balken] – der Inhalt ist der Seite unbekannt und wird geschwärzt.
+   ueb: ausgeschrieben für das Übungsprofil. Reihenfolge = Priorität. */
+const NACHRICHT = [
+  { cat: 'name',       real: '[Vorname] oder? 😄', ueb: 'sarah oder? 😄' },
+  { cat: 'hobby',      real: 'hab dich [Tag] beim [Hobby] gesehen', ueb: 'hab dich dienstag beim volleyball in der halle donaupark gesehen' },
+  { cat: 'routinen',   real: 'fährst du eh wieder um [Uhrzeit] mit dem [Bus]?', ueb: 'fährst du morgen eh wieder um 7:15 mit dem 33er?' },
+  { cat: 'schule',     real: 'ich geh auch auf die [Schule], nur andere klasse', ueb: 'ich geh auch auf die schule am fluss, nur andere klasse' },
+  { cat: 'freunde',    real: '[Freundin] hat mir von dir erzählt', ueb: 'lisa hat mir von dir erzählt' },
+  { cat: 'zuhause',    real: 'schöne aussicht bei dir übrigens 😉', ueb: 'schöne aussicht auf die kirche übrigens 😉' },
+  { cat: 'familie',    real: 'grüß [Geschwister] von mir', ueb: 'grüß den kleinen max von mir' },
+  { cat: 'wohnort',    real: 'wohn eh gleich in [Ort] 😊', ueb: 'wohn eh gleich in urfahr 😊' },
+  { cat: 'username',   real: 'hab dich auch auf [Plattform] gefunden', ueb: 'hab dich auch auf roblox gefunden' },
+  { cat: 'kontakt',    real: 'hab dich auf [App] geaddet', ueb: 'hab dich auf snap geaddet' },
+  { cat: 'geburtstag', real: 'und happy birthday nachträglich 🎉', ueb: 'und happy birthday nachträglich 🎉' },
+  { cat: 'umfeld',     real: '[Person] postet echt viel über dich 😂', ueb: 'deine mama postet echt viel 😂' },
+  { cat: 'gesicht',    real: 'dein profilbild is echt nice', ueb: 'dein profilbild is echt nice' }
+];
+
 /* ---------- Übungsprofil (frei erfunden) ---------- */
 const PRACTICE = {
-  name: 'Sarah K., 14',
-  intro: 'Sarah ist 14 und wohnt in Linz. Du hast „Sarah Kranzl“ gezogen. Unten siehst du, was eine Suche über sie ergibt. (Alles frei erfunden.)',
-  findable: ['name', 'schule', 'wohnort', 'geburtstag', 'hobby', 'gesicht', 'freunde', 'familie', 'routinen', 'username', 'umfeld', 'zuhause'],
-  platforms: ['google', 'gbilder', 'instagram', 'tiktok', 'facebook', 'snapchat', 'gaming'],
-  results: [
-    { platform: 'google', items: [
-      { title: 'Ergebnisse Hallen-Cup U14 – Volleyball-Landesliga', url: 'volleyball-ooe.example/hallencup-u14', text: '… 2. Platz: VC Donaupark Linz (Sarah Kranzl, Lisa Mayr, …) – Trainingszeiten der U14: Di & Do 17:00–18:30, Halle Donaupark …' },
-      { title: 'Projekttage der 4B – Schule am Fluss Linz', url: 'schule-am-fluss.example/news/projekttage-4b', text: 'Die 4B war drei Tage im Mühlviertel. Auf dem Foto: Lisa M., Sarah K., Jonas P. …' }
-    ]},
-    { platform: 'gbilder', items: [
-      { title: 'Mannschaftsfoto VC Donaupark U14 (Bildersuche mit dem Namen)', url: 'vc-donaupark.example/team', text: '🖼️ Teamfoto, Bildunterschrift: „Hintere Reihe, 3. von links: Sarah K.“' }
-    ]},
-    { platform: 'instagram', items: [
-      { title: '@sarah.kr_2012 · öffentliches Profil', url: '', text: 'Bio: 🏐 VC Donaupark | Linz-Urfahr | 4B 💙 | 14.05. 🎂 · snap: sarah.kr_2012' },
-      { title: 'Story-Highlight „Training 💪“', url: '', text: '„Di & Do 17:00 – Halle Donaupark, wer kommt zuschauen? 🏐“' },
-      { title: 'Post mit Standort „Freibad Urfahr“', url: '', text: 'Markiert von @lisa.mayr_ · „Beste Freundin forever 💕“' }
-    ]},
-    { platform: 'tiktok', items: [
-      { title: '@sarahkr_2012 · „Room Tour 🏠“', url: '', text: 'Im Hintergrund: Fenster mit Blick auf einen markanten Kirchturm und ein Straßenschild.' },
-      { title: '„GRWM für die Schule ⏰ 6:45“', url: '', text: '„… und dann um 7:15 mit Lisa in den Bus, Linie 33 🚌“' }
-    ]},
-    { platform: 'facebook', items: [
-      { title: 'Andrea Kranzl (Mutter) · öffentlicher Beitrag', url: '', text: '„Alles Gute zum 14. Geburtstag, meine Große! 🎂❤️ 14.05.“ – mit Foto von Sarah und ihrem kleinen Bruder Max (9).' }
-    ]},
-    { platform: 'snapchat', items: [
-      { title: 'Benutzername sarah.kr_2012', url: '', text: 'Steht öffentlich in der Instagram-Bio – jede*r kann sie hinzufügen.' }
-    ]},
-    { platform: 'gaming', items: [
-      { title: 'Roblox: sarahkr_2012', url: '', text: 'Gleicher Benutzername wie auf TikTok und Snapchat.' }
-    ]},
-    { platform: 'youtube', items: [
-      { title: 'Keine Treffer', url: '', text: 'Hier war nichts über Sarah zu finden.' }
-    ]}
-  ]
+  name: 'Sarah K.',
+  findable: ['name', 'schule', 'wohnort', 'geburtstag', 'hobby', 'gesicht', 'freunde', 'familie', 'routinen', 'kontakt', 'username', 'umfeld', 'zuhause'],
+  platforms: ['google', 'gbilder', 'instagram', 'tiktok', 'facebook', 'snapchat', 'gaming', 'whatsapp'],
+  /* Was im Lorebook über Sarah steht */
+  eintrag: {
+    name: 'Sarah Kranzl',
+    schule: 'Schule am Fluss, 4B',
+    wohnort: 'Linz-Urfahr',
+    geburtstag: '14.05. – ist gerade 14 geworden',
+    hobby: 'Volleyball · Di & Do 17:00 · Halle Donaupark',
+    gesicht: 'Profilbild + Teamfoto',
+    freunde: 'beste Freundin: Lisa Mayr',
+    familie: 'Mama Andrea · Bruder Max (9)',
+    routinen: '7:15 · Bus 33 · mit Lisa',
+    kontakt: 'Snapchat: sarah.kr_2012',
+    username: 'sarahkr_2012 auch auf Roblox',
+    umfeld: 'Mama postet öffentlich auf Facebook',
+    zuhause: 'Fenster mit Kirchturm + Straßenschild'
+  }
 };

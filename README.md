@@ -10,7 +10,7 @@ Alles läuft als statische Webseite im Browser – **ohne Server, ohne Datenbank
 |---|---|---|
 | Startseite | `index.html` | Einstieg mit Links zu allen Bereichen |
 | Chat-Puzzle | `chatpuzzle/` | 3 erfundene, realistisch wirkende Chats mit verschiedenen Manipulationen. Tricks erkennen, Steckbrief, Nein-Test, Lorebook-Animation, Auswertung mit Erklärungen |
-| IT-Sicherheitscheck | `it-check/` | Gegenseitige Recherche → Perspektivenwechsel → Konten absichern → Notfallkarte. Mit Übungsprofil für alle, die nicht mitmachen |
+| IT-Sicherheitscheck „Das Lorebook über dich“ | `it-check/` | Ermittlung mit wachsendem Lorebook → Enthüllung mit Täter-Nachricht → Gegenschlag (Lorebook leeren, Schutzschild) → Finale mit Notfallkarte. Übungsprofil Sarah mit klickbaren Fundstücken |
 | Regelkarte | `it-check/regelkarte.html` | A4-Druckvorlage mit Unterschrift |
 | Hilfe | `hilfe/` | Hilfsangebote in Österreich, Verhalten bei Erpressung |
 | Hilfekarte | `hilfe/karte.html` | Scheckkartenformat, 8 pro A4 |
