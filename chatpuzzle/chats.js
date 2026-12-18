@@ -130,11 +130,31 @@ const CHATS = [
         ],
         linkText: 'Und jetzt wird sichtbar, wie alles zusammenhängt: gleiche Usernamen, verknüpfte Konten, Freundeslisten, Markierungen.',
         vorschlag: {
-          text: 'jay.k folgt längst 9 Freundinnen von Patrizia. Darum schlägt ihn die App ihr vor – und ihm ihre ganze Clique. Wer ihre Nummer gespeichert hat, findet über „Kontakte synchronisieren“ jedes ihrer Konten.',
+          text: 'Warum taucht jay.k plötzlich bei „Personen, die du kennen könntest“ auf?',
+          grund: 'Follower',
+          schritte: [
+            'jay.k folgt 9 Freundinnen von Patrizia – die Namen hat er aus ihrer gespeicherten Follower-Liste.',
+            'Die App sieht: 9 gemeinsame Freundinnen. Für sie heißt das: „Die kennen sich bestimmt.“',
+            'Also schlägt sie jay.k bei Patrizia vor – und Patrizias Freundinnen bei jay.k. So findet er die Nächsten.'
+          ],
           karten: [
             { wo: 'auf Patrizias Handy', personen: [{ name: 'jay.k', info: '9 gemeinsame Freund*innen', taeter: true }] },
-            { wo: 'auf jay.ks Handy', personen: [{ name: 'sophiiie.x', info: 'in Patrizias Kontakten' }, { name: 'lena.dance', info: '6 gemeinsame Freund*innen' }] }
+            { wo: 'auf jay.ks Handy', personen: [{ name: 'sophiiie.x', info: '9 gemeinsame Freund*innen' }, { name: 'lena.dance', info: '6 gemeinsame Freund*innen' }] }
           ]
+        },
+        // Mit dem erratenen Passwort in ihre Konten – sie verwendet überall dasselbe
+        login: {
+          text: 'Mit dem erratenen Passwort probiert die Gruppe jetzt alle Konten durch. Patrizia verwendet überall dasselbe.',
+          passwort: '14052009!', wer: 'n0_name',
+          konten: [
+            { icon: '👻', konto: 'Snapchat', ok: true, feld: 'alle Chats und Memories', wert: 'gespeicherte Snaps, Chats mit Sophie', anker: 'Beste Freundin' },
+            { icon: '📷', konto: 'Instagram', ok: true, feld: 'private Nachrichten', wert: 'Klassen-Gruppenchat, alle DMs', anker: 'insta' },
+            { icon: '📧', konto: 'E-Mail', ok: true, feld: 'Postfach', wert: 'Anmeldungen aller Apps, Mails vom Tanzverein', anker: 'verein' },
+            { icon: '☁️', konto: 'Handy-Backup', ok: true, feld: 'Fotos und Kontakte', wert: 'alle Handyfotos mit Ort, alle Nummern', anker: 'Wohnadresse' },
+            { icon: '🔁', konto: 'über die E-Mail', verlauf: 'kann über die E-Mail jedes Passwort zurücksetzen', ok: true, feld: '„Passwort vergessen?“', wert: 'kann jedes Konto übernehmen und sie aussperren' },
+            { icon: '🏫', konto: 'Schul-Account', ok: false, wert: 'Bestätigungscode aufs Handy verlangt – kein Zugriff' }
+          ],
+          fazit: 'Ein Passwort für alles ist ein Schlüssel für alles. Nur beim Schul-Account war Schluss: Dort muss man zusätzlich einen Code vom Handy eingeben.'
         },
         schluss: '{n} Einträge – {m} davon hat Patrizia im Chat nie erzählt.'
       },
@@ -369,10 +389,16 @@ const CHATS = [
         ],
         linkText: 'Und jetzt wird sichtbar, wie alles zusammenhängt: verknüpfte Konten, fast gleiche Usernamen, Markierungen, der Nachname.',
         vorschlag: {
-          text: 'Vexx folgt schon 9 Leuten aus Stefans Klasse. Darum schlägt ihn die App Stefan vor – und Vexx bekommt Stefans Freunde vorgeschlagen. So findet er die Nächsten.',
+          text: 'Warum taucht Vexx plötzlich bei „Personen, die du kennen könntest“ auf?',
+          grund: 'schule',
+          schritte: [
+            'Vexx folgt 9 Leuten aus Stefans Klasse – die Namen stehen beim Klassenfoto auf der Schulwebsite.',
+            'Die App sieht: 9 gemeinsame Freunde. Für sie heißt das: „Die kennen sich bestimmt.“',
+            'Also schlägt sie Vexx bei Stefan vor – und Stefans Freunde bei Vexx. So findet er die Nächsten.'
+          ],
           karten: [
             { wo: 'auf Stefans Handy', personen: [{ name: 'vexx.irl', info: '9 gemeinsame Freunde', taeter: true }] },
-            { wo: 'auf Vexx’ Handy', personen: [{ name: 'lukas_5b', info: 'in Stefans Kontakten' }, { name: 'm4x_lnz', info: '5 gemeinsame Freunde' }] }
+            { wo: 'auf Vexx’ Handy', personen: [{ name: 'lukas_5b', info: '7 gemeinsame Freunde' }, { name: 'm4x_lnz', info: '5 gemeinsame Freunde' }] }
           ]
         },
         schluss: '{n} Einträge – {m} davon hat Stefan im Chat nie erzählt.'
@@ -654,7 +680,13 @@ const CHATS = [
         ],
         linkText: 'Und jetzt wird sichtbar, wie alles zusammenhängt: gleiche Usernamen, verknüpfte Konten, Freundeslisten, Markierungen.',
         vorschlag: {
-          text: 'Luise hat bei WhatsApp und Instagram ihr Adressbuch synchronisiert. Darum bekommt die Gruppe Luises Kontakte vorgeschlagen – auch Jana aus Steyr. Das nächste Ziel.',
+          text: 'Warum bekommt die Gruppe plötzlich Jana aus Steyr vorgeschlagen?',
+          grund: 'Handynummer',
+          schritte: [
+            'Luise hat bei Instagram „Kontakte synchronisieren“ eingeschaltet. Ihr ganzes Adressbuch liegt jetzt bei der App.',
+            'mara hat Luises Handynummer gespeichert. Die App verbindet die Nummern: „Die kennen sich bestimmt.“',
+            'Also schlägt sie mara Luises Kontakte vor – auch Jana aus Steyr. Das nächste Ziel.'
+          ],
           karten: [
             { wo: 'auf Luises Handy', personen: [{ name: 'nox.666', info: '4 gemeinsame Kontakte', taeter: true }] },
             { wo: 'auf maras Handy', personen: [{ name: 'jana.stry', info: 'in Luises Kontakten' }, { name: 'sabsii.lnz', info: '12 gemeinsame Freundinnen' }] }

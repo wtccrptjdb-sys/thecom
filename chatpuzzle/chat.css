@@ -812,8 +812,16 @@ details.sektion > summary:focus-visible { outline: 3px solid var(--orange); outl
 path.lb-l { fill: none; }
 .lb-l.verbindung { stroke: var(--tinte); stroke-width: 3; stroke-dasharray: 8 6; stroke-dashoffset: 0; animation: lbBlink .5s 2; }
 .lb-verb { position: absolute; transform: translate(-50%, -50%); z-index: 4; white-space: nowrap; font-weight: 900; font-size: 12.5px; background: var(--gelb); border: 2px solid var(--tinte); border-radius: 999px; padding: 2px 10px; box-shadow: 2px 2px 0 var(--tinte); animation: lbPopZ .35s; }
-.lb-vorschlag { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 8; display: flex; gap: 22px; align-items: stretch; animation: lbPopZ .4s; transition: opacity .5s; }
+.lb-vorschlag { position: absolute; transform: translate(-50%, -50%); z-index: 8; width: 780px; background: #fff; border: var(--rand); border-radius: 18px; box-shadow: var(--schatten); padding: 14px 18px 16px; cursor: pointer; animation: lbPopZ .35s; transition: opacity .3s; }
 .lb-vorschlag.weg { opacity: 0; }
+.lb-vs-frage { font-weight: 900; font-size: 21px; margin-bottom: 8px; }
+.lb-vs-schritte { margin: 0 0 10px; padding: 0; list-style: none; counter-reset: vs; display: grid; gap: 7px; }
+.lb-vs-schritte li { counter-increment: vs; display: flex; align-items: center; gap: 12px; font-size: 17.5px; font-weight: 700; line-height: 1.3; animation: lbPop .35s; }
+.lb-vs-schritte li::before { content: counter(vs); flex: 0 0 auto; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--gelb); border: 2px solid var(--tinte); font-weight: 900; }
+.lb-vs-schritte li > span { flex: 1; }
+.lb-knoten.mini { position: static; transform: none; flex: 0 0 170px; animation: none; box-shadow: 3px 3px 0 var(--tinte); }
+.lb-vs-handys { display: none; gap: 16px; justify-content: center; }
+.lb-vs-handys.da { display: flex; animation: lbPop .4s; }
 .lb-vs-karte { width: 300px; background: #fff; border: var(--rand); border-radius: 18px; box-shadow: var(--schatten); padding: 12px 14px; font-size: 15px; }
 .lb-vs-wo { font-size: 12px; font-weight: 800; color: var(--grau); text-transform: uppercase; letter-spacing: .05em; }
 .lb-vs-titel { font-weight: 900; font-size: 16px; margin: 4px 0 8px; }
@@ -830,3 +838,21 @@ path.lb-l { fill: none; }
 .tipp-frage { font-weight: 800; }
 .tipp-stufe { background: #fff; border: 2px dashed var(--tinte); border-radius: 10px; padding: 5px 9px; font-size: .88rem; animation: lbPop .3s; }
 .phone .m.tipp-zone .b { outline: 3px dashed var(--gelb); outline-offset: 2px; }
+
+/* Fortschritt in der Leiste: wo die Animation gerade ist – und wann sie fertig ist */
+.lb-fortschritt { display: flex; gap: 4px; list-style: none; margin: 0 0 0 auto; padding: 0; font-size: .8rem; font-weight: 800; }
+.lb-fortschritt li { padding: 2px 9px; border: 2px solid var(--tinte); border-radius: 999px; background: #fff; opacity: .45; white-space: nowrap; }
+.lb-fortschritt li b { display: inline-grid; place-items: center; width: 17px; height: 17px; border-radius: 50%; background: var(--tinte); color: #fff; font-size: .7rem; }
+.lb-fortschritt li.vorbei { opacity: .8; background: var(--mint); }
+.lb-fortschritt li.jetzt { opacity: 1; background: var(--orange); color: #fff; box-shadow: 2px 2px 0 var(--tinte); }
+.lb-fortschritt li.jetzt b { background: #fff; color: var(--tinte); }
+.lb-fortschritt li.fertig { display: none; }
+.lb-fortschritt li.fertig.jetzt { display: block; background: #55B077; }
+@media (max-width: 900px) { .lb-fortschritt li:not(.jetzt) { display: none; } }
+/* Passwort-Spalte: Logins mit dem erratenen Passwort */
+.lb-knoten.pw-kopf { border-style: dashed; border-top-style: solid; }
+.lb-knoten.pw-kopf .lb-kw { font-family: ui-monospace, Menlo, monospace; font-size: 15px; }
+.lb-knoten.login .lb-kq::after { content: " ✔"; }
+.lb-knoten.login-nein { --pc: #9aa6a6; background: #f1f4f4; border-top: 9px solid #9aa6a6; color: #556; }
+.lb-knoten.login-nein .lb-kf { color: #b0303f; }
+.lb-fortschritt + .lb-knoepfe { margin-left: 8px; }
