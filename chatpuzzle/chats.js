@@ -27,10 +27,14 @@
 
 const PHASES = [
   { n: 1, name: 'Kontakt',      color: '#7F95C2', desc: 'Erster Kontakt über ein gemeinsames Thema, Komplimente, Wechsel auf einen privateren Kanal.' },
-  { n: 2, name: 'Vertrauen',    color: '#55B077', desc: 'Viel Aufmerksamkeit und Verständnis („Ich versteh dich“), persönliche Dinge werden ausgetauscht.' },
-  { n: 3, name: 'Abhängigkeit', color: '#FFCC33', desc: 'Geheimhaltung, Abgrenzung von Familie und Freund*innen, ständige Erreichbarkeit, erste Grenzüberschreitungen.' },
-  { n: 4, name: 'Erpressung',   color: '#FF8A5B', desc: 'Etwas Persönliches (Bild, Info, Geheimnis) wird zum Druckmittel – die erste Drohung.' },
-  { n: 5, name: 'Eskalation',   color: '#FF4D6D', desc: 'Die Forderungen steigen, es geht um reale Taten oder weitere Personen, Schweigegebot.' }
+  { n: 2, name: 'Vertrauen',    color: '#55B077', desc: 'Viel Aufmerksamkeit und Verständnis („Ich versteh dich“), persönliche Dinge werden ausgetauscht.',
+    frage: 'Ab wann wird es persönlich?', zeichen: 'Lob, Trost, „ich versteh dich“ – und Fragen nach Gefühlen, Familie oder Problemen.' },
+  { n: 3, name: 'Abhängigkeit', color: '#FFCC33', desc: 'Geheimhaltung, Abgrenzung von Familie und Freund*innen, ständige Erreichbarkeit, erste Grenzüberschreitungen.',
+    frage: 'Ab wann soll etwas geheim bleiben – oder werden Familie und Freund*innen schlechtgemacht?', zeichen: '„Sag es niemandem“, „nur ich versteh dich“, ständig erreichbar sein, erste Bitten, die zu weit gehen.' },
+  { n: 4, name: 'Erpressung',   color: '#FF8A5B', desc: 'Etwas Persönliches (Bild, Info, Geheimnis) wird zum Druckmittel – die erste Drohung.',
+    frage: 'Wo kommt die erste Drohung?', zeichen: '„Wenn du nicht …, dann …“ – etwas, das geschickt oder erzählt wurde, wird zum Druckmittel.' },
+  { n: 5, name: 'Eskalation',   color: '#FF4D6D', desc: 'Die Forderungen steigen, es geht um reale Taten oder weitere Personen, Schweigegebot.',
+    frage: 'Ab wann wird noch mehr verlangt?', zeichen: 'Mehr Bilder, Geld, echte Taten oder weitere Personen – und dazu: kein Wort zu niemandem.' }
 ];
 
 const REASONS = [

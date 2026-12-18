@@ -814,3 +814,10 @@ path.lb-l { fill: none; }
 .lb-vs-txt small { font-size: 12.5px; color: var(--grau); font-weight: 700; }
 .lb-vs-btn { font-size: 13px; font-weight: 800; background: #0095f6; color: #fff; border-radius: 8px; padding: 5px 12px; }
 @media (prefers-reduced-motion: reduce) { .lb-verb, .lb-vorschlag, .lb-zahl, .lb-l.verbindung { animation: none !important; } }
+
+/* Hilfestellung beim Phasen-Setzen */
+.waehl-hinweis.tipp-box { display: grid; gap: 6px; justify-content: stretch; position: static; }
+.tipp-box .btn { justify-self: start; background: #fff; }
+.tipp-frage { font-weight: 800; }
+.tipp-stufe { background: #fff; border: 2px dashed var(--tinte); border-radius: 10px; padding: 5px 9px; font-size: .88rem; animation: lbPop .3s; }
+.phone .m.tipp-zone .b { outline: 3px dashed var(--gelb); outline-offset: 2px; }

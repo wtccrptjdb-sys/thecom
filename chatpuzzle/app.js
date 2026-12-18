@@ -47,6 +47,7 @@
       starts: { 2: null, 3: null, 4: null, 5: null },   // deine Phasen-Grenzen: Phase -> Nachrichtenindex
       aktiv: 2,                  // welche Phase du gerade setzt
       meldung: null,
+      tipps: {},                 // Hilfestellung je Phase: 1 = Tag, 2 = engerer Bereich
       zr: { k: 0, st: {} },      // Zurückspulen: aktuelle Stelle und Fortschritt je Stelle
       zu: {}                     // zugeklappte Abschnitte
     };
@@ -257,7 +258,7 @@
   const nameFarbe = n => ['#1f7aec', '#c2185b', '#00897b', '#e65100', '#6a1b9a'][[...n].reduce((a, c) => a + c.codePointAt(0), 0) % 5];
 
   function msgNode(chat, m, i) {
-    if (m.t === 'date') return el('div', { class: 'date' }, el('span', {}, m.text));
+    if (m.t === 'date') return el('div', { class: 'date', 'data-i': i }, el('span', {}, m.text));
     if (m.t === 'sys' && m.wechsel) {
       const von = themeAt(chat, i - 1), nach = m.wechsel;
       const BG = { tiktok: '#121212', snap: '#ffffff', game: '#3f8f3a', discord: '#313338', telegram: '#cfe3b9', whatsapp: '#efeae2', insta: '#ffffff' };
@@ -548,6 +549,30 @@
     const frei = [2, 3, 4, 5].filter(p => S.starts[p] == null);
     return frei.find(p => p > nach) || frei[0] || null;
   }
+  // Hilfestellung: Stufe 1 nennt den Tag, Stufe 2 markiert fünf Nachrichten, unter denen die richtige ist
+  function tippTag(p) {
+    for (let k = S.solStarts[p]; k >= 0; k--) if (S.chat.messages[k].t === 'date') return { text: S.chat.messages[k].text, i: k };
+    return null;
+  }
+  function tippZone(p) {
+    const pos = cPos(S.solStarts[p]), versatz = [1, 3, 2, 0][p - 2];
+    const a = Math.max(0, Math.min(S.cIdx.length - 5, pos - versatz));
+    return S.cIdx.slice(a, a + 5);
+  }
+  function scrolleChat(i) {
+    const feed = document.getElementById('feed');
+    const n = feed && feed.querySelector('[data-i="' + i + '"]');
+    if (!n) return;
+    feed.scrollTo({ top: feed.scrollTop + n.getBoundingClientRect().top - feed.getBoundingClientRect().top - 40, behavior: 'smooth' });
+    if (matchMedia('(max-width: 900px)').matches) n.closest('.phone').scrollIntoView({ block: 'center', behavior: 'smooth' });
+  }
+  function naechsterTipp(p) {
+    S.tipps[p] = Math.min(2, (S.tipps[p] || 0) + 1);
+    renderAnalyse();
+    if (S.tipps[p] === 1) { const t = tippTag(p); if (t) scrolleChat(t.i); }
+    else scrolleChat(tippZone(p)[0]);
+  }
+
   function setzeGrenze(i) {
     const p = S.aktiv;
     if (!p) { S.meldung = 'Wähle rechts zuerst die Phase aus, die du setzen willst.'; renderAnalyse(); return; }
@@ -583,6 +608,7 @@
       if (m.t === 'c') {
         node.dataset.phasecolor = '1'; node.style.setProperty('--pc', phaseByN(myPhaseOf(i)).color);
         if (S.aktiv) node.classList.add('waehlbar');
+        if (S.aktiv && S.tipps[S.aktiv] >= 2 && tippZone(S.aktiv).includes(i)) node.classList.add('tipp-zone');
         node.setAttribute('role', 'button'); node.tabIndex = 0;
         node.setAttribute('aria-label', 'Hier beginnt Phase ' + (S.aktiv || '') + ': ' + kurz(m));
         node.addEventListener('click', () => setzeGrenze(i));
@@ -616,14 +642,24 @@
     return el('div', { class: 'card phasen-card' },
       kopf('var(--gelb)', '🧩', 'Wann ist es gekippt?'),
       el('p', { class: 'small' }, 'Der Chat beginnt mit Phase 1 – ', el('b', {}, 'Kontakt'), '. Tippe im Chat auf die Nachricht von ', el('b', {}, chat.contact), ', mit der die nächste Phase beginnt. Das Handy färbt sich mit.'),
-      S.aktiv ? el('div', { class: 'waehl-hinweis', style: '--pc:' + phaseByN(S.aktiv).color },
-        el('span', {}, '👆 Wo beginnt ', el('b', {}, 'Phase ' + S.aktiv + ' · ' + phaseByN(S.aktiv).name), '?')) : null,
+      S.aktiv ? tippBox(S.aktiv) : null,
       S.meldung ? el('div', { class: 'notice warn small', role: 'status' }, S.meldung) : null,
       el('div', { class: 'ph-liste' }, rows),
       el('p', { class: 'muted small' }, '💡 Frag dich bei jeder Nachricht: Was will ', chat.contact, ' ab hier von ', nameVon(chat), '? Phasen gehen fließend ineinander über – knapp daneben zählt auch.'),
       el('div', { class: 'controls' },
         el('button', { class: 'btn', onclick: submit }, n === 4 ? 'Auswerten →' : 'Auswerten (' + n + '/4)'),
-        n ? el('button', { class: 'btn ghost small', onclick: () => { if (confirm('Alle Phasen-Grenzen löschen?')) { S.starts = { 2: null, 3: null, 4: null, 5: null }; S.aktiv = 2; S.meldung = null; renderAnalyse(); } } }, 'Zurücksetzen') : null));
+        n ? el('button', { class: 'btn ghost small', onclick: () => { if (confirm('Alle Phasen-Grenzen löschen?')) { S.starts = { 2: null, 3: null, 4: null, 5: null }; S.aktiv = 2; S.meldung = null; S.tipps = {}; renderAnalyse(); } } }, 'Zurücksetzen') : null));
+  }
+
+  function tippBox(p) {
+    const ph = phaseByN(p), stufe = S.tipps[p] || 0, tag = tippTag(p);
+    return el('div', { class: 'waehl-hinweis tipp-box', style: '--pc:' + ph.color },
+      el('div', {}, '👆 Wo beginnt ', el('b', {}, 'Phase ' + p + ' · ' + ph.name), '?'),
+      el('div', { class: 'tipp-frage' }, '❓ ' + ph.frage),
+      el('div', { class: 'small' }, el('b', {}, 'Woran du es erkennst: '), ph.zeichen),
+      stufe >= 1 && tag ? el('div', { class: 'tipp-stufe' }, '💡 Schau dir den Abschnitt ', el('b', {}, '„' + tag.text + '“'), ' an.') : null,
+      stufe >= 2 ? el('div', { class: 'tipp-stufe' }, '💡 Es ist eine der ', el('b', {}, '5 gelb umrandeten Nachrichten'), ' im Chat.') : null,
+      stufe < 2 ? el('button', { class: 'btn ghost small', onclick: () => naechsterTipp(p) }, stufe ? '💡 Noch ein Tipp' : '💡 Tipp') : null);
   }
 
   function submit() {
@@ -725,7 +761,7 @@
         return el('div', { class: 'row' },
           el('span', { class: 'dot', style: 'width:12px;height:12px;border-radius:3px;display:inline-block;background:' + ph.color }),
           el('span', {}, ph.n + ' ' + ph.name + ': '),
-          el('span', {}, lbl[x.grade] + (x.grade === 'close' || x.grade === 'off' ? ' (' + x.diff + ' Nachricht' + (x.diff > 1 ? 'en' : '') + (x.frueh ? ' zu früh)' : ' zu spät)') : '')),
+          el('span', {}, lbl[x.grade] + (x.grade === 'close' || x.grade === 'off' ? ' (' + x.diff + ' Nachricht' + (x.diff > 1 ? 'en' : '') + (x.frueh ? ' zu früh)' : ' zu spät)') : '') + (S.tipps[x.p] ? ' · 💡 mit Tipp' : '')),
           x.grade !== 'exact' ? el('button', { class: 'linkbtn', onclick: () => zeigeNachricht(S.solStarts[x.p], true) }, 'Lösung zeigen') : null);
       })),
       el('div', { class: 'ph-vergleich' },
