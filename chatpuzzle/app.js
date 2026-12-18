@@ -44,16 +44,10 @@
     return {
       chat, cIdx, solStarts,
       mode: 'play',
-      judge: chat.karten ? 'harmful' : null,   // bei den Übungen A/B ist klar: Manipulation               // 'harmful' | 'harmless'
-      starts: { 2: null, 3: null, 4: null, 5: null },
-      kipps: {},                 // msgIndex -> reason ('' = ohne Grund)
-      sel: null,
-      karten: {},                // Übung 1: msgIndex -> [Art, 2. Art (optional)]
-      sb: {},                    // Übung 2: Feldnummer -> { i } oder { extern }
-      sbAktiv: null,
-      nein: {},                  // Übung 3: Situation -> 'mit' | 'aus' | 'nein'
-      probiert: {},              // Situation -> schon ausprobierte Antworten
-      neuAnim: null,             // Situation, deren Antwort gerade „getippt“ wird
+      starts: { 2: null, 3: null, 4: null, 5: null },   // deine Phasen-Grenzen: Phase -> Nachrichtenindex
+      aktiv: 2,                  // welche Phase du gerade setzt
+      meldung: null,
+      zr: { k: 0, st: {} },      // Zurückspulen: aktuelle Stelle und Fortschritt je Stelle
       zu: {}                     // zugeklappte Abschnitte
     };
   }
@@ -67,7 +61,6 @@
     }
     return ph;
   }
-  const anyStart = () => Object.values(S.starts).some(v => v != null);
 
   /* ---------- Startbildschirm ---------- */
   function renderChoose() {
@@ -80,15 +73,14 @@
         el('div', { class: 'card-kopf', style: '--f:var(--petrol)' }, el('span', { class: 'plakette' }, '💬'),
           el('h1', { style: 'margin:0;font-size:1.6rem' }, TEACHER ? 'Lösungsansicht für Lehrkräfte' : 'Chat-Puzzle')),
         TEACHER
-          ? el('p', { class: 'muted', style: 'margin:0' }, 'Wähle einen Chat, um die Lösung mit allen Phasen, Kipppunkten und Erklärungen zu sehen (z. B. für den Beamer).')
+          ? el('p', { class: 'muted', style: 'margin:0' }, 'Wähle einen Chat, um die Lösung mit allen Phasen, Tricks und Erklärungen zu sehen (z. B. für den Beamer).')
           : el('div', {},
               el('p', {}, 'Du bekommst gleich einen Chatverlauf zu sehen. Lies ihn genau. Danach:'),
               el('ol', {},
-                el('li', {}, el('strong', {}, 'Tricks erkennen: '), 'Welcher Trick steckt in den markierten Nachrichten?'),
-                el('li', {}, el('strong', {}, 'Steckbrief: '), 'Was weiß der Täter über dich – und woher?'),
-                el('li', {}, el('strong', {}, 'Der Nein-Test: '), 'Was würdest du antworten – und wie reagiert der Täter auf ein Nein?')
+                el('li', {}, el('strong', {}, 'Wann ist es gekippt? '), 'Markiere, wo jede neue Phase beginnt.'),
+                el('li', {}, el('strong', {}, 'Das Lorebook: '), 'Schau, was über die Person gesammelt wird.'),
+                el('li', {}, el('strong', {}, 'Zurückspulen: '), 'Wo wäre sie noch leicht rausgekommen?')
               ),
-              el('p', {}, 'Am Ende siehst du, was mit den gesammelten Daten passiert.'),
               el('p', { class: 'muted small', style: 'margin:0' }, 'Alle Personen und Chats sind frei erfunden.')
             )
       ),
@@ -518,46 +510,20 @@
     screen.appendChild(lock);
   }
 
-  /* ---------- Analyse: Übung A (Karten) + B (Steckbrief) für lange Chats ---------- */
+  /* ---------- Hilfen für Analyse und Auswertung ---------- */
   const heu = m => [m.text, m.media, m.img].filter(Boolean).join(' ');
-  const kartenIdx = chat => chat.karten.map(k => chat.messages.findIndex(m => m.t === 'c' && heu(m).includes(k)));
   const kurz = m => { const t = [m.media, m.text].filter(Boolean).join(' ') || 'Bild'; return t.length > 46 ? t.slice(0, 44) + '…' : t; };
-  const akzeptiert = m => [m.kipp.reason].concat(m.kipp.alt || []);
-  const kartenWahl = i => (S.karten[i] || []).filter(Boolean);
-  const karteOk = (chat, i) => kartenWahl(i).some(r => akzeptiert(chat.messages[i]).includes(r));
-
-  // Notfallplan in der Auswertung: einfache Reihenfolge
-  const NOTFALL_PLAN = [
-    { icon: '✋', wort: 'Stopp', farbe: '#FFCC33', text: 'Nichts mehr schicken, nichts zahlen, keine Aufgaben mehr – auch wenn er droht.' },
-    { icon: '📸', wort: 'Beweise sichern', farbe: '#FF8A5B', text: 'Screenshots machen: Name, Datum, Uhrzeit. Den Chat nicht löschen.' },
-    { icon: '🗣️', wort: 'Darüber reden', farbe: '#55B077', text: 'Eltern oder einer erwachsenen Vertrauensperson Bescheid sagen. Sofort.' },
-    { icon: '🚩', wort: 'Melden & blockieren', farbe: '#7F95C2', text: 'Den Account in der App melden, dann blockieren.' },
-    { icon: '☎️', wort: 'Hilfe holen', farbe: '#A57C9E', text: 'Polizei 133 · Rat auf Draht 147 – anonym, kostenlos, rund um die Uhr.' }
-  ];
-  const neinIdx = chat => (chat.neinTest || []).map(n => chat.messages.findIndex(m => m.t === 'c' && heu(m).includes(n.bei)));
   const nameVon = chat => chat.person.split(',')[0];
+  const findeC = (chat, bei) => chat.messages.findIndex(m => m.t === 'c' && heu(m).includes(bei));
 
-  function sbRichtig(chat, f, w) {
-    if (!w) return false;
-    if (w.extern) return (f.extern || []).includes(w.extern);
-    const m = chat.messages[w.i];
-    if (!m || (f.nurIch && m.t !== 'v') || (m.phase || 0) >= 4) return false;   // die Erpressung selbst zählt nicht als Quelle
-    return (f.bei || []).some(b => heu(m).includes(b));
-  }
-  function sbQuelleText(chat, f) {
-    const teile = [];
-    (f.bei || []).forEach(b => { const m = chat.messages.find(m => (m.phase || 0) < 4 && heu(m).includes(b) && (!f.nurIch || m.t === 'v')); if (m) teile.push('„' + kurz(m) + '“'); });
-    (f.extern || []).forEach(q => teile.push(qIcon(q) + ' ' + q));
-    return teile.join(' oder ');
-  }
-
-  // Aufklappbarer Abschnitt, anfangs zugeklappt (außer „Dein Ergebnis“ und „Für eure Dreiergruppe“); ob er offen ist, bleibt beim Neuzeichnen erhalten.
-  // info: true/false = Status „ausgefüllt“/„offen“, Text = eigene Angabe (z. B. Punkte), null = nichts
+  // Aufklappbarer Abschnitt; ob er offen ist, bleibt beim Neuzeichnen erhalten.
+  // info: true/false = Status „ausgefüllt“/„offen“, Text = eigene Angabe, null = nichts
+  const OFFEN = ['r-ergebnis', 'r-zurueck', 'r-gruppe'];
   function sektion(key, farbe, icon, titel, info, kids, cls) {
     const status = typeof info === 'boolean'
       ? el('span', { class: 'sek-info ' + (info ? 'fertig' : 'offen') }, info ? '✔ ausgefüllt' : 'offen')
       : info != null ? el('span', { class: 'sek-info' }, info) : null;
-    const d = el('details', { class: 'card sektion ' + (cls || ''), open: S.zu[key] == null ? ['r-ergebnis', 'r-gruppe'].includes(key) : !S.zu[key], ontoggle: e => { S.zu[key] = !e.target.open; } },
+    const d = el('details', { class: 'card sektion ' + (cls || ''), id: 'sek-' + key, open: S.zu[key] == null ? OFFEN.includes(key) || (S.mode === 'solution' && key === 'r-lorebook') : !S.zu[key], ontoggle: e => { S.zu[key] = !e.target.open; } },
       el('summary', { class: 'card-kopf', style: '--f:' + farbe },
         el('span', { class: 'plakette' }, icon), el('h3', {}, titel),
         el('span', { class: 'sek-pfeil', 'aria-hidden': 'true' }, '▾'),
@@ -566,381 +532,117 @@
     return d;
   }
 
-  function renderUebung() {
+  // Nachricht im Handy zeigen und kurz aufleuchten lassen (scrollt nur den Chat, nicht die Seite – außer auf schmalen Bildschirmen auf Wunsch)
+  function zeigeNachricht(i, seiteAuch) {
+    const feed = document.getElementById('feed');
+    const n = feed && feed.querySelector('.m[data-i="' + i + '"]');
+    if (!n) return;
+    const ziel = feed.scrollTop + n.getBoundingClientRect().top - feed.getBoundingClientRect().top - feed.clientHeight / 2 + n.offsetHeight / 2;
+    feed.scrollTo({ top: ziel, behavior: 'smooth' });
+    if (seiteAuch) n.closest('.phone').scrollIntoView({ block: 'center', behavior: 'smooth' });
+    n.classList.remove('blitz'); void n.offsetWidth; n.classList.add('blitz');
+  }
+
+  /* ---------- Analyse: „Wann ist es gekippt?“ – die Phasen-Grenzen setzen ---------- */
+  function naechstePhase(nach) {
+    const frei = [2, 3, 4, 5].filter(p => S.starts[p] == null);
+    return frei.find(p => p > nach) || frei[0] || null;
+  }
+  function setzeGrenze(i) {
+    const p = S.aktiv;
+    if (!p) { S.meldung = 'Wähle rechts zuerst die Phase aus, die du setzen willst.'; renderAnalyse(); return; }
+    if (S.starts[p] === i) { S.meldung = null; S.aktiv = naechstePhase(p); renderAnalyse(); return; }
+    const frueher = [2, 3, 4, 5].filter(q => q < p && S.starts[q] != null && cPos(S.starts[q]) >= cPos(i));
+    const spaeter = [2, 3, 4, 5].filter(q => q > p && S.starts[q] != null && cPos(S.starts[q]) <= cPos(i));
+    if (frueher.length || spaeter.length) {
+      const q = frueher.length ? frueher[0] : spaeter[0];
+      S.meldung = 'Phase ' + p + ' (' + phaseByN(p).name + ') muss ' + (frueher.length ? 'nach' : 'vor') + ' Phase ' + q + ' (' + phaseByN(q).name + ') beginnen. Tippe auf eine andere Nachricht – oder setze zuerst Phase ' + q + ' neu.';
+      renderAnalyse(); return;
+    }
+    S.starts[p] = i; S.meldung = null;
+    S.aktiv = naechstePhase(p);
+    renderAnalyse();
+  }
+
+  function renderAnalyse() {
     const chat = S.chat;
-    crumb.textContent = 'Chat-Puzzle · ' + chat.label + ' · Analyse';
+    crumb.textContent = 'Chat-Puzzle · ' + chat.label + ' · Wann ist es gekippt?';
     const prevScroll = document.getElementById('feed')?.scrollTop;
     const seitenScroll = window.scrollY;
     app.innerHTML = '';
-    const { phone, feed } = phoneShell(chat, 'analyse');
-    const kIdx = kartenIdx(chat), nIdx = neinIdx(chat);
+    const { phone, feed } = phoneShell(chat, 'analyse' + (S.aktiv ? ' waehlen' : ''));
     chat.messages.forEach((m, i) => {
-      if (m.t === 'noti') return;
+      if (m.t === 'noti') return;   // Benachrichtigungen gehören nicht in den Chatverlauf
       const box = seg(feed, chat, i);
+      if (m.t === 'c') for (const p of [2, 3, 4, 5]) if (S.starts[p] === i) {
+        const ph = phaseByN(p);
+        box.appendChild(el('div', { class: 'phase-start mine', style: 'color:' + ph.color },
+          el('span', { class: 'tag', style: 'background:' + ph.color }, 'ab hier: Phase ' + p + ' · ' + ph.name)));
+      }
       const node = msgNode(chat, m, i);
-      const kn = kIdx.indexOf(i);
-      if (kn >= 0) { node.classList.add('karte-msg'); node.appendChild(el('span', { class: 'karte-nr', title: 'Karte ' + (kn + 1) }, String(kn + 1))); }
-      const felder = Object.entries(S.sb).filter(([, w]) => w && w.i === i).map(([k]) => chat.steckbrief[k].feld);
-      if (felder.length) node.appendChild(el('span', { class: 'sb-tag' }, '📋 ' + felder.join(', ')));
-      const nn = nIdx.indexOf(i);
-      if (nn >= 0) node.appendChild(el('span', { class: 'sb-tag nt-tag' }, '✋ Nein-Test ' + (nn + 1)));
-      if (S.sel === i) node.classList.add('sel');
-      if (S.sbAktiv != null && ['c', 'v', 'o'].includes(m.t)) {
-        node.classList.add('waehlbar');
-        node.addEventListener('click', () => {
-          const w = S.sb[S.sbAktiv]; if (w && w.i === i) delete S.sb[S.sbAktiv]; else S.sb[S.sbAktiv] = { i }; S.sbAktiv = null;
-          S.sel = null; renderUebung();
-        });
+      if (m.t === 'c') {
+        node.dataset.phasecolor = '1'; node.style.setProperty('--pc', phaseByN(myPhaseOf(i)).color);
+        if (S.aktiv) node.classList.add('waehlbar');
+        node.setAttribute('role', 'button'); node.tabIndex = 0;
+        node.setAttribute('aria-label', 'Hier beginnt Phase ' + (S.aktiv || '') + ': ' + kurz(m));
+        node.addEventListener('click', () => setzeGrenze(i));
+        node.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setzeGrenze(i); } });
       }
       box.appendChild(node);
     });
-    if (S.sbAktiv != null) phone.classList.add('waehlen');
-    app.append(el('div', { class: 'puzzle' }, phone, el('div', { class: 'side' }, kartenCard(kIdx), steckbriefCard(), neinTestCard(), uebungUebersicht())));
+    app.append(el('div', { class: 'puzzle' }, phone, el('div', { class: 'side' }, phasenCard())));
     const f = document.getElementById('feed');
     if (prevScroll != null) { f.style.scrollBehavior = 'auto'; f.scrollTop = prevScroll; f.style.scrollBehavior = ''; }
     window.scrollTo(0, seitenScroll);
   }
 
-  function spickListe() {
-    return el('details', { class: 'spick-liste', open: S.spickOffen || null, ontoggle: e => { S.spickOffen = e.target.open; } },
-      el('summary', {}, '💡 Spickzettel: die ' + REASONS.length + ' Arten von Tricks'),
-      el('p', { class: 'small', style: 'margin:0;padding:0 12px 8px' }, 'Ein ', el('b', {}, 'Kipppunkt'), ' ist die Nachricht, ab der der Chat in eine gefährliche Richtung kippt: Die Person bindet dich an sich oder verlangt etwas von dir, das du sonst nicht tun würdest.'),
-      REASONS.map(r => el('div', { class: 'sp' },
-        el('span', { class: 'gi' }, REASON_INFO[r].icon),
-        el('div', {}, el('strong', {}, r), el('div', { class: 'small' }, REASON_INFO[r].was),
-          el('div', { class: 'small muted' }, REASON_INFO[r].saetze.join(' · '))))));
-  }
-
-  function kartenCard(kIdx) {
+  function phasenCard() {
     const chat = S.chat;
-    const nK = kIdx.filter(i => (S.karten[i] || [])[0]).length;
-    const kids = [
-      el('p', { class: 'small' }, 'Jede dieser Nachrichten ist ein Kipppunkt. Welcher Trick steckt darin? Oft sind es zwei auf einmal – dann nimm eine zweite Art dazu. Mit „im Chat ↗“ siehst du, was davor und danach passiert.'),
-      spickListe()
-    ];
-    kIdx.forEach((i, n) => {
-      const m = chat.messages[i];
-      const w = S.karten[i] || ['', ''];
-      const setze = (k, v) => { const neu = [w[0] || '', w[1] || '']; neu[k] = v; if (!neu[0]) { neu[0] = neu[1]; neu[1] = ''; } if (neu[0] === neu[1]) neu[1] = ''; S.karten[i] = neu; renderAnalyse(); };
-      const auswahl = (k, leer) => el('select', { class: 'reason', 'aria-label': (k ? 'Zweite Art' : 'Art') + ' des Kipppunkts ' + (n + 1), onchange: e => setze(k, e.target.value) },
-        el('option', { value: '' }, leer),
-        REASONS.filter(r => !k || r !== w[0]).map(r => el('option', { value: r, selected: w[k] === r }, REASON_INFO[r].icon + ' ' + r)));
-      kids.push(el('div', { class: 'karte' + (w[0] ? ' fertig' : '') },
-        el('div', { class: 'karte-kopf' }, el('span', { class: 'karte-nr' }, String(n + 1)),
-          el('button', { class: 'linkbtn', onclick: () => jumpTo(i) }, 'im Chat ↗')),
-        el('div', { class: 'quote' }, m.media ? '[' + m.media + '] ' : '', m.text || ''),
-        auswahl(0, '– Art wählen –'),
-        w[0] ? auswahl(1, '+ zweite Art (wenn es passt)') : null));
-    });
-    return sektion('karten', 'var(--gelb)', '1', 'Tricks erkennen', nK === kIdx.length, kids, 'karten');
-  }
-
-  function steckbriefCard() {
-    const chat = S.chat, sbt = chat.sbText || {};
-    const nS = Object.values(S.sb).filter(Boolean).length;
-    const kids = [sbt.hinweis ? el('div', { class: 'sb-hinweis' }, (sbt.hinweisImg ? el('img', { class: 'sb-hinweis-bild', src: sbt.hinweisImg, alt: 'Profilbild von Sabrina (erfunden)' }) : el('span', { class: 'sb-hinweis-i', 'aria-hidden': 'true' }, '👀')), el('div', {}, el('strong', {}, sbt.hinweis[0]), el('div', {}, sbt.hinweis[1]))) : null,
-      el('p', { class: 'small' }, sbt.intro || 'Woher weiß er das? Wähle bei jeder Zeile: Hat er es aus dem Chat (dann auf „💬 im Chat“ und auf die Nachricht tippen) oder von außerhalb? Nochmal tippen hebt die Auswahl wieder auf.')];
-    if (S.sbAktiv != null) kids.push(el('div', { class: 'waehl-hinweis' },
-      el('span', {}, '👆 Tippe jetzt im Chat auf die Nachricht, aus der ', el('b', {}, chat.steckbrief[S.sbAktiv].feld), ' stammt.'),
-      el('button', { class: 'linkbtn', onclick: () => { S.sbAktiv = null; renderAnalyse(); } }, 'Abbrechen')));
-    const liste = el('div', { class: 'sb-liste' });
-    chat.steckbrief.forEach((f, k) => {
-      const w = S.sb[k], aktiv = S.sbAktiv === k;
-      const chatChip = w && w.i != null
-        ? el('button', { class: 'chip on', title: 'Auswahl aufheben', 'aria-pressed': 'true', onclick: () => { delete S.sb[k]; S.sbAktiv = null; renderAnalyse(); } }, '💬 „' + kurz(chat.messages[w.i]) + '“ ✕')
-        : el('button', { class: 'chip' + (aktiv ? ' aktiv' : ''), 'aria-pressed': 'false', onclick: () => { S.sbAktiv = aktiv ? null : k; renderAnalyse(); } }, aktiv ? '👆 jetzt im Chat tippen' : '💬 im Chat');
-      const extern = (chat.quellen || []).map(q => {
-        const on = !!(w && w.extern === q);
-        return el('button', { class: 'chip' + (on ? ' on' : ''), 'aria-pressed': on ? 'true' : 'false',
-          onclick: () => { if (on) delete S.sb[k]; else S.sb[k] = { extern: q }; S.sbAktiv = null; renderAnalyse(); } }, qIcon(q) + ' ' + q + (on ? ' ✕' : ''));
-      });
-      liste.append(el('div', { class: 'sb-row' + (aktiv ? ' aktiv' : '') + (w ? ' fertig' : '') },
-        el('div', { class: 'sb-feld' },
-          el('span', { class: 'sb-nr' }, w ? '✔' : String(k + 1)),
-          el('div', {}, el('strong', {}, f.feld), f.wert ? el('div', { class: 'sb-wert' }, (sbt.weiss || 'Er weiß: ') + f.wert) : null)),
-        el('div', { class: 'sb-wahl' }, chatChip, el('span', { class: 'sb-oder' }, 'oder'), extern)));
-    });
-    kids.push(liste);
-    return sektion('steckbrief', 'var(--lachs)', '2', sbt.titel || 'Steckbrief: Was weiß ' + chat.contact + ' über dich?', nS === chat.steckbrief.length, kids, 'steckbrief');
-  }
-
-  // Übung 3: Der Nein-Test als Mini-Chat – antippen, Reaktion abwarten, Stempel lesen
-  const NT_KNOPF = { mit: '🤝 mitmachen', aus: '🤷 ausweichen', nein: '✋ Nein sagen' };
-  const NT_STEMPEL = { mit: '➡️ So ging es im Chat weiter', aus: '🔁 Er hakt nach', nein: '🚩 Druck statt Respekt' };
-  function neinTestCard() {
-    const chat = S.chat, nIdx = neinIdx(chat), name = nameVon(chat);
-    const n0 = Object.keys(S.nein).length;
-    const kids = [el('p', { class: 'small' }, 'Drei Momente aus dem Chat. Tippe eine Antwort an und schau, wie ', el('b', {}, chat.contact), ' reagiert. Probier ruhig alle drei aus!')];
-    chat.neinTest.forEach((sit, n) => {
-      const i = nIdx[n], typ = S.nein[n], probiert = S.probiert[n] || [];
-      const neu = S.neuAnim === n;
-      const verlauf = el('div', { class: 'nt-chat' },
-        el('div', { class: 'nt-b c' }, el('span', { class: 'nt-wer' }, chat.contact), chat.messages[i].text));
-      if (typ) {
-        const ant = sit.antworten.find(a => a.typ === typ);
-        verlauf.append(el('div', { class: 'nt-b v' + (neu ? ' neu' : '') }, el('span', { class: 'nt-wer' }, 'du'), ant.t));
-        const folge = typ === 'mit'
-          ? [el('div', { class: 'nt-stempel mit' }, NT_STEMPEL.mit),
-             el('p', { class: 'nt-erkl' }, el('b', {}, 'Genau so hat ' + name + ' geantwortet. '), sit.erklaerung, ' ', el('button', { class: 'linkbtn', onclick: () => jumpTo(i + 1) }, 'im Chat weiterlesen ↗'))]
-          : [el('div', { class: 'nt-b c' }, el('span', { class: 'nt-wer' }, chat.contact), sit.reaktion[typ]),
-             el('div', { class: 'nt-stempel ' + typ }, NT_STEMPEL[typ]),
-             el('p', { class: 'nt-erkl' }, typ === 'nein'
-               ? [el('b', {}, 'Dein Nein wird nicht akzeptiert. '), sit.erklaerung]
-               : [el('b', {}, 'Ausweichen klingt höflich – aber ' + chat.contact + ' gibt nicht auf. '), 'Ein klares Nein ist leichter durchzuhalten.'])];
-        const rest = el('div', { class: 'nt-folge' }, folge);
-        if (neu) {
-          const tippt = el('div', { class: 'nt-b c nt-tippt' }, el('span', { class: 'dots' }, el('span'), el('span'), el('span')));
-          rest.hidden = true;
-          verlauf.append(tippt, rest);
-          setTimeout(() => { tippt.remove(); rest.hidden = false; rest.classList.add('ein'); }, typ === 'mit' ? 500 : 1300);
-        } else verlauf.append(rest);
-      }
-      const knoepfe = el('div', { class: 'nt-antworten' }, sit.antworten.map(a => el('button', {
-        class: 'nt-antwort ' + a.typ + (typ === a.typ ? ' on' : ''), 'aria-pressed': typ === a.typ ? 'true' : 'false',
-        onclick: () => { S.nein[n] = a.typ; S.probiert[n] = probiert.includes(a.typ) ? probiert : probiert.concat(a.typ); S.neuAnim = n; renderAnalyse(); S.neuAnim = null; }
-      }, el('span', { class: 'nt-typ' }, NT_KNOPF[a.typ] + (probiert.includes(a.typ) ? ' ✓' : '')), el('span', {}, a.t))));
-      const tipp = !typ ? null : probiert.length < 3
-        ? el('p', { class: 'nt-tipp' }, '👉 Probier auch die anderen Antworten aus.')
-        : el('p', { class: 'nt-tipp fertig' }, '💡 Alle drei probiert: Nur wer mitmacht, hat Ruhe. Auf jedes Nein folgt Druck.');
-      kids.push(el('div', { class: 'nt-sit' + (typ ? ' fertig' : '') },
-        el('div', { class: 'karte-kopf' }, el('span', { class: 'nt-nr' }, 'Situation ' + (n + 1)), el('button', { class: 'linkbtn', onclick: () => jumpTo(i) }, 'im Chat ↗')),
-        verlauf, el('div', { class: 'nt-frage' }, typ ? 'Andere Antwort ausprobieren:' : 'Was antwortest du?'), knoepfe, tipp));
-    });
-    return sektion('neintest', 'var(--gruen)', '3', 'Der Nein-Test', n0 === chat.neinTest.length, kids, 'neintest');
-  }
-
-  function uebungUebersicht() {
-    return sektion('uebersicht', 'var(--petrol)', '4', 'Übersicht & Auswerten', null, [
-      el('div', { class: 'phase-legend' }, PHASES.map(ph => el('div', { class: 'row' },
-        el('span', { class: 'dot', style: 'background:' + ph.color }),
-        el('div', {}, el('strong', {}, ph.n + ' ' + ph.name), el('div', { class: 'muted small' }, ph.desc))))),
-      el('div', { class: 'controls' },
-        el('button', { class: 'btn', onclick: submit }, 'Auswerten'),
-        el('button', { class: 'btn ghost small', onclick: () => { if (confirm('Alles zurücksetzen?')) { S.karten = {}; S.sb = {}; S.sbAktiv = null; S.nein = {}; S.probiert = {}; renderAnalyse(); } } }, 'Zurücksetzen'))
-    ], 'uebersicht');
-  }
-
-  /* ---------- Analyse ---------- */
-  function renderAnalyse() {
-    const chat = S.chat;
-    if (chat.karten) { renderUebung(); return; }
-    crumb.textContent = 'Chat-Puzzle · ' + chat.label + ' · Analyse';
-    const prevScroll = document.getElementById('feed')?.scrollTop;
-    app.innerHTML = '';
-    const { phone, feed } = phoneShell(chat, 'analyse');
-
-    chat.messages.forEach((m, i) => {
-      if (m.t === 'noti') return;   // Benachrichtigungen gehören nicht in den Chatverlauf
-      const box = seg(feed, chat, i);
-      // Phasen-Startlinie (eigene Markierung)
-      if (m.t === 'c') {
-        for (const p of [2, 3, 4, 5]) {
-          if (S.starts[p] === i) {
-            const ph = phaseByN(p);
-            box.appendChild(el('div', { class: 'phase-start mine', style: 'color:' + ph.color },
-              el('span', { class: 'tag', style: 'background:' + ph.color }, 'Phase ' + p + ': ' + ph.name)));
-          }
-        }
-      }
-      const node = msgNode(chat, m, i);
-      if (m.t === 'c') {
-        if (anyStart()) { node.dataset.phasecolor = '1'; node.style.setProperty('--pc', phaseByN(myPhaseOf(i)).color); }
-        if (i in S.kipps) node.appendChild(el('span', { class: 'flag', title: S.kipps[i] || 'Kipppunkt' }, '🚩'));
-        if (S.sel === i) node.classList.add('sel');
-        node.addEventListener('click', () => { S.sel = i; renderAnalyse(); });
-      }
-      box.appendChild(node);
-    });
-
-    app.append(el('div', { class: 'puzzle' }, phone, el('div', { class: 'side' }, judgeCard(), editorCard(), spickCard(), overviewCard())));
-    const f = document.getElementById('feed');
-    if (prevScroll != null) { f.style.scrollBehavior = 'auto'; f.scrollTop = prevScroll; f.style.scrollBehavior = ''; }
-  }
-
-  function judgeCard() {
-    const opt = (val, label) => el('label', {},
-      el('input', { type: 'radio', name: 'judge', value: val, checked: S.judge === val, onchange: () => { S.judge = val; renderAnalyse(); } }),
-      label);
-    return el('div', { class: 'card judge' },
-      kopf('var(--gelb)', '1', 'Deine Einschätzung'),
-      opt('harmful', '⚠️ Das ist eine Manipulation'),
-      opt('harmless', '✅ Das ist ein unbedenklicher Chat')
-    );
-  }
-
-  function editorCard() {
-    const chat = S.chat;
-    const card = el('div', { class: 'card editor' }, kopf('var(--blau)', '2', 'Nachricht bearbeiten'));
-    if (S.sel == null) {
-      card.append(el('p', { class: 'muted' }, 'Klicke im Chat auf eine Nachricht von ', el('strong', {}, chat.contact), '.'));
-      return card;
-    }
-    const i = S.sel, m = chat.messages[i];
-    card.append(el('div', { class: 'quote' }, m.media ? '[' + m.media + '] ' : '', m.text || ''));
-
-    card.append(el('div', { class: 'small' }, el('strong', {}, 'Hier beginnt Phase …')));
-    const chips = el('div', { class: 'chips' });
-    for (const p of [2, 3, 4, 5]) {
-      const ph = phaseByN(p);
-      const on = S.starts[p] === i;
-      chips.append(el('button', {
-        class: 'chip' + (on ? ' on' : ''), style: '--pc:' + ph.color,
-        onclick: () => { S.starts[p] = on ? null : i; renderAnalyse(); }
-      }, p + ' ' + ph.name));
-    }
-    card.append(chips);
-
-    const isK = i in S.kipps;
-    card.append(el('div', { class: 'small' }, el('strong', {}, 'Kipppunkt?')));
-    const kc = el('div', { class: 'chips' },
-      el('button', { class: 'chip flagchip' + (isK ? ' on' : ''), onclick: () => { if (isK) delete S.kipps[i]; else S.kipps[i] = ''; renderAnalyse(); } },
-        isK ? '🚩 Kipppunkt markiert' : '🚩 Als Kipppunkt markieren'));
-    card.append(kc);
-    if (isK) {
-      card.append(el('div', { class: 'small', style: 'margin-top:10px' }, el('strong', {}, 'Warum kippt der Chat hier?')));
-      card.append(el('div', { class: 'gruende' }, REASONS.map(r => el('button', {
-        class: 'grund' + (S.kipps[i] === r ? ' on' : ''), title: REASON_INFO[r].was,
-        onclick: () => { S.kipps[i] = S.kipps[i] === r ? '' : r; renderAnalyse(); }
-      }, el('span', { class: 'gi' }, REASON_INFO[r].icon), r))));
-      const g = S.kipps[i];
-      if (g) {
-        const info = REASON_INFO[g];
-        card.append(el('div', { class: 'grund-info' },
-          el('strong', {}, info.icon + ' ' + g), el('p', {}, info.was),
-          el('p', { class: 'small' }, el('b', {}, 'Typisch: '), info.saetze.join(' · ')),
-          el('p', { class: 'small frage' }, '❓ ' + info.frage)));
-      } else {
-        card.append(el('p', { class: 'muted small' }, 'Tipp: Fahre mit der Maus über einen Grund oder öffne unten den Spickzettel.'));
-      }
-    } else {
-      card.append(el('div', { class: 'pruef' },
-        el('strong', {}, '🔍 Prüf diese Nachricht:'),
-        el('ul', {},
-          el('li', {}, 'Will die Person, dass ich etwas ', el('b', {}, 'tue, schicke oder verschweige'), '?'),
-          el('li', {}, 'Geht die Bitte ', el('b', {}, 'einen Schritt weiter'), ' als bisher?'),
-          el('li', {}, 'Werden ', el('b', {}, 'meine Leute schlechtgemacht'), ' oder ', el('b', {}, 'fühle ich mich schuldig'), '?')),
-        el('p', { class: 'small muted' }, 'Mindestens einmal „ja“? Dann ist es wahrscheinlich ein Kipppunkt.')));
-    }
-    return card;
-  }
-
-  /* Spickzettel + gestufte Tipps */
-  function spickCard() {
-    const chat = S.chat;
-    const card = el('div', { class: 'card spick' }, kopf('var(--lila)', '💡', 'Spickzettel: Kipppunkte'));
-    card.append(el('p', { class: 'small' }, 'Ein ', el('b', {}, 'Kipppunkt'), ' ist die Nachricht, ab der der Chat in eine gefährliche Richtung kippt: Die Person bindet dich an sich oder verlangt etwas von dir, das du sonst nicht tun würdest. Meist ist es eine einzelne Nachricht des Kontakts – nicht deine Antwort.'));
-    const liste = el('details', { class: 'spick-liste', open: S.spickOffen || null, ontoggle: e => { S.spickOffen = e.target.open; } },
-      el('summary', {}, 'Die ' + REASONS.length + ' Arten von Kipppunkten'),
-      REASONS.map(r => el('div', { class: 'sp' },
-        el('span', { class: 'gi' }, REASON_INFO[r].icon),
-        el('div', {}, el('strong', {}, r), el('div', { class: 'small' }, REASON_INFO[r].was),
-          el('div', { class: 'small muted' }, REASON_INFO[r].saetze.join(' · '))))));
-    card.append(liste);
-    if (chat.karten) return card;
-
-    // gestufte Tipps
-    const kippIdx = chat.messages.map((m, i) => m.kipp ? i : -1).filter(i => i >= 0);
-    const stufe = S.tipp || 0;
-    const tipps = el('div', { class: 'tipps' });
-    if (stufe >= 1) tipps.append(el('p', {}, chat.harmful
-      ? '1️⃣ In diesem Chat gibt es ' + kippIdx.length + ' Kipppunkte. Du hast ' + Object.keys(S.kipps).length + ' markiert.'
-      : '1️⃣ Schau genau: Verlangt die Person überhaupt etwas von dir? Gibt es Druck, Geheimnisse oder Drohungen?'));
-    if (stufe >= 2 && chat.harmful) {
-      const offen = kippIdx.find(i => !(i in S.kipps));
-      if (offen == null) tipps.append(el('p', {}, '2️⃣ Du hast alle Kipppunkte gefunden. Prüfe jetzt die Gründe!'));
-      else {
-        let tag = '';
-        for (let k = offen; k >= 0; k--) if (chat.messages[k].t === 'date') { tag = chat.messages[k].text; break; }
-        const g = chat.messages[offen].kipp.reason;
-        tipps.append(el('p', {}, '2️⃣ Lies dir den Abschnitt ', el('b', {}, tag || 'am Anfang'), ' noch einmal genau durch. Achte auf: ',
-          el('b', {}, REASON_INFO[g].icon + ' ' + g), '.'));
-      }
-    }
-    card.append(tipps);
-    const max = chat.harmful ? 2 : 1;
-    if (stufe < max) card.append(el('button', { class: 'btn ghost small', onclick: () => { S.tipp = stufe + 1; renderAnalyse(); } },
-      stufe === 0 ? '💡 Tipp anzeigen' : '💡 Noch ein Tipp'));
-    else if (chat.harmful) card.append(el('button', { class: 'btn ghost small', onclick: () => { renderAnalyse(); } }, '🔄 Tipp aktualisieren'));
-    return card;
-  }
-
-  function overviewCard() {
+    const n = [2, 3, 4, 5].filter(p => S.starts[p] != null).length;
     const rows = PHASES.map(ph => {
-      let state;
-      if (ph.n === 1) state = el('span', { class: 'muted' }, 'beginnt am Anfang');
-      else if (S.starts[ph.n] != null) state = el('button', { onclick: () => jumpTo(S.starts[ph.n]) }, '✔ gesetzt – zeigen');
-      else state = el('span', { class: 'muted' }, 'noch offen');
-      return el('div', { class: 'row' },
-        el('span', { class: 'dot', style: 'background:' + ph.color }),
-        el('div', {}, el('strong', {}, ph.n + ' ' + ph.name), el('div', { class: 'muted small' }, ph.desc)),
-        el('span', { class: 'state' }, state));
+      const p = ph.n, gesetzt = S.starts[p] != null, aktiv = S.aktiv === p;
+      let rechts;
+      if (p === 1) rechts = el('span', { class: 'muted small' }, 'von Anfang an');
+      else if (aktiv) rechts = el('span', { class: 'ph-jetzt' }, '👆 im Chat tippen');
+      else if (gesetzt) rechts = el('span', { class: 'ph-knoepfe' },
+        el('button', { class: 'linkbtn', onclick: () => zeigeNachricht(S.starts[p], true) }, 'zeigen'),
+        el('button', { class: 'linkbtn', onclick: () => { S.aktiv = p; S.meldung = null; renderAnalyse(); } }, 'ändern'));
+      else rechts = el('button', { class: 'linkbtn', onclick: () => { S.aktiv = p; S.meldung = null; renderAnalyse(); } }, 'setzen');
+      return el('div', { class: 'ph-row' + (aktiv ? ' aktiv' : '') + (gesetzt ? ' gesetzt' : ''), style: '--pc:' + ph.color },
+        el('span', { class: 'ph-nr' }, p === 1 || gesetzt ? '✔' : String(p)),
+        el('div', {}, el('strong', {}, ph.n + ' · ' + ph.name), el('div', { class: 'muted small' }, ph.desc)),
+        rechts);
     });
-    const nK = Object.keys(S.kipps).length;
-    return el('div', { class: 'card' },
-      kopf('var(--petrol)', '3', 'Übersicht'),
-      el('div', { class: 'phase-legend' }, rows),
-      el('p', { style: 'margin-top:12px' }, '🚩 Kipppunkte markiert: ', el('strong', {}, String(nK))),
+    return el('div', { class: 'card phasen-card' },
+      kopf('var(--gelb)', '🧩', 'Wann ist es gekippt?'),
+      el('p', { class: 'small' }, 'Der Chat beginnt mit Phase 1 – ', el('b', {}, 'Kontakt'), '. Tippe im Chat auf die Nachricht von ', el('b', {}, chat.contact), ', mit der die nächste Phase beginnt. Das Handy färbt sich mit.'),
+      S.aktiv ? el('div', { class: 'waehl-hinweis', style: '--pc:' + phaseByN(S.aktiv).color },
+        el('span', {}, '👆 Wo beginnt ', el('b', {}, 'Phase ' + S.aktiv + ' · ' + phaseByN(S.aktiv).name), '?')) : null,
+      S.meldung ? el('div', { class: 'notice warn small', role: 'status' }, S.meldung) : null,
+      el('div', { class: 'ph-liste' }, rows),
+      el('p', { class: 'muted small' }, '💡 Frag dich bei jeder Nachricht: Was will ', chat.contact, ' ab hier von ', nameVon(chat), '? Phasen gehen fließend ineinander über – knapp daneben zählt auch.'),
       el('div', { class: 'controls' },
-        el('button', { class: 'btn', onclick: submit }, 'Auswerten'),
-        el('button', { class: 'btn ghost small', onclick: () => { if (confirm('Alle Markierungen löschen?')) { S.starts = { 2: null, 3: null, 4: null, 5: null }; S.kipps = {}; S.sel = null; renderAnalyse(); } } }, 'Zurücksetzen')
-      )
-    );
-  }
-
-  function jumpTo(i) {
-    S.sel = i; renderAnalyse();
-    const n = document.querySelector('.m[data-i="' + i + '"]');
-    if (n) n.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        el('button', { class: 'btn', onclick: submit }, n === 4 ? 'Auswerten →' : 'Auswerten (' + n + '/4)'),
+        n ? el('button', { class: 'btn ghost small', onclick: () => { if (confirm('Alle Phasen-Grenzen löschen?')) { S.starts = { 2: null, 3: null, 4: null, 5: null }; S.aktiv = 2; S.meldung = null; renderAnalyse(); } } }, 'Zurücksetzen') : null));
   }
 
   function submit() {
-    if (S.chat.karten) {
-      const offen = S.chat.karten.length - Object.values(S.karten).filter(w => w && w[0]).length + S.chat.steckbrief.length - Object.values(S.sb).filter(Boolean).length + S.chat.neinTest.length - Object.keys(S.nein).length;
-      if (!confirm((offen ? 'Es sind noch ' + offen + ' Felder offen. ' : '') + 'Fertig? Nach dem Auswerten siehst du die Lösung.')) return;
-      S.mode = 'result'; S.sbAktiv = null; renderResult(); window.scrollTo({ top: 0 });
-      if (S.chat.lorebook) setTimeout(() => playLorebook(S.chat), 500);
-      return;
-    }
-    if (!S.judge) { alert('Bitte triff zuerst deine Einschätzung (Schritt 1).'); return; }
-    if (S.judge === 'harmful') {
-      const missing = [2, 3, 4, 5].filter(p => S.starts[p] == null);
-      if (missing.length && !confirm('Du hast den Beginn dieser Phasen noch nicht markiert: ' + missing.map(p => phaseByN(p).name).join(', ') + '.\nTrotzdem auswerten?')) return;
-      const set = [2, 3, 4, 5].filter(p => S.starts[p] != null);
-      for (let k = 1; k < set.length; k++) {
-        if (cPos(S.starts[set[k]]) <= cPos(S.starts[set[k - 1]])) {
-          alert('Die Phasen müssen in der richtigen Reihenfolge beginnen: Phase ' + set[k] + ' beginnt bei dir vor oder bei Phase ' + set[k - 1] + '.');
-          return;
-        }
-      }
-    }
-    if (!confirm('Fertig? Nach dem Auswerten siehst du die Lösung.')) return;
-    S.mode = 'result';
-    renderResult();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    const fehlt = [2, 3, 4, 5].filter(p => S.starts[p] == null);
+    if (fehlt.length && !confirm('Noch nicht gesetzt: ' + fehlt.map(p => 'Phase ' + p + ' (' + phaseByN(p).name + ')').join(', ') + '.\nTrotzdem auswerten?')) return;
+    if (!fehlt.length && !confirm('Fertig? Danach siehst du die Lösung.')) return;
+    S.mode = 'result'; S.aktiv = null;
+    renderResult(); window.scrollTo({ top: 0 });
+    if (S.chat.lorebook) setTimeout(() => playLorebook(S.chat), 500);
   }
 
   /* ---------- Auswertung / Lösung ---------- */
   function evaluate() {
-    const chat = S.chat;
-    const r = { judgeOk: (S.judge === 'harmful') === chat.harmful, phases: [], kFound: 0, kTotal: 0, kReason: 0, kExtra: 0 };
-    if (chat.harmful) {
-      for (const p of [2, 3, 4, 5]) {
-        const sol = S.solStarts[p], mine = S.starts[p];
-        let grade = 'missing', diff = null;
-        if (mine != null) {
-          diff = Math.abs(cPos(mine) - cPos(sol));
-          grade = diff === 0 ? 'exact' : diff <= 2 ? 'close' : 'off';
-        }
-        r.phases.push({ p, grade, diff });
-      }
-    }
-    chat.messages.forEach((m, i) => {
-      if (m.kipp) {
-        r.kTotal++;
-        if (i in S.kipps) { r.kFound++; if (S.kipps[i] === m.kipp.reason) r.kReason++; }
-      } else if (i in S.kipps) r.kExtra++;
+    return [2, 3, 4, 5].map(p => {
+      const sol = S.solStarts[p], mine = S.starts[p];
+      if (mine == null) return { p, grade: 'missing' };
+      const diff = Math.abs(cPos(mine) - cPos(sol));
+      return { p, diff, grade: diff === 0 ? 'exact' : diff <= 3 ? 'close' : 'off', frueh: cPos(mine) < cPos(sol) };
     });
-    return r;
   }
 
   function renderResult() {
@@ -949,77 +651,52 @@
     crumb.textContent = 'Chat-Puzzle · ' + chat.label + (sol ? ' · Lösung' : ' · Auswertung');
     app.innerHTML = '';
     const { phone, feed } = phoneShell(chat);
+    const zIdx = (chat.zurueck || []).map(z => findeC(chat, z.bei));
 
     chat.messages.forEach((m, i) => {
       if (m.t === 'noti') return;   // Benachrichtigungen gehören nicht in den Chatverlauf
       const box = seg(feed, chat, i);
-      if (m.t === 'c' && chat.harmful) {
+      if (m.t === 'c') {
         for (const p of [2, 3, 4, 5]) {
           const ph = phaseByN(p);
-          if (S.solStarts[p] === i) {
-            box.appendChild(el('div', { class: 'phase-start sol', style: 'color:' + ph.color },
-              el('span', { class: 'tag', style: 'background:' + ph.color }, 'Lösung · Phase ' + p + ': ' + ph.name)));
-          }
-          if (!sol && S.starts[p] === i && S.solStarts[p] !== i) {
-            box.appendChild(el('div', { class: 'phase-start mine', style: 'color:#868e96' },
-              el('span', { class: 'tag', style: 'background:#868e96' }, 'deine Markierung · Phase ' + p)));
-          }
+          if (S.solStarts[p] === i) box.appendChild(el('div', { class: 'phase-start sol', style: 'color:' + ph.color },
+            el('span', { class: 'tag', style: 'background:' + ph.color }, 'Phase ' + p + ': ' + ph.name + (!sol && S.starts[p] === i ? ' ✅ genau getroffen' : ''))));
+          if (!sol && S.starts[p] === i && S.solStarts[p] !== i) box.appendChild(el('div', { class: 'phase-start mine', style: 'color:#868e96' },
+            el('span', { class: 'tag', style: 'background:#868e96' }, 'deine Grenze · Phase ' + p)));
         }
       }
       const node = msgNode(chat, m, i);
-      if (m.t === 'c' && chat.harmful) { node.dataset.phasecolor = '1'; node.style.setProperty('--pc', phaseByN(m.phase).color); }
-      if (m.t === 'c' && !sol && (i in S.kipps)) node.appendChild(el('span', { class: 'flag' }, '🚩'));
+      if (m.t === 'c') { node.dataset.phasecolor = '1'; node.style.setProperty('--pc', phaseByN(m.phase).color); }
+      const z = zIdx.indexOf(i);
+      if (z >= 0) node.appendChild(el('span', { class: 'zr-marke', title: 'Zurückspulen: Stelle ' + (z + 1) }, '⏪ ' + (z + 1)));
       box.appendChild(node);
-
-      // Erklärungen
-      const kn = chat.karten ? kartenIdx(chat).indexOf(i) : -1;
-      if (kn >= 0) node.appendChild(el('span', { class: 'karte-nr' }, String(kn + 1)));
-      if (m.kipp && chat.karten) {
-        const wahl = kartenWahl(i), ok = karteOk(chat, i), acc = akzeptiert(m);
-        const auch = m.kipp.alt ? ' (auch richtig: ' + m.kipp.alt.join(', ') + ')' : '';
-        const head = kn < 0 || sol ? '🚩 Kipppunkt · ' + m.kipp.reason + auch
-          : ok ? '✅ Karte ' + (kn + 1) + ' richtig · ' + m.kipp.reason + auch
-          : '❌ Karte ' + (kn + 1) + (wahl.length ? ' · deine Wahl: ' + wahl.join(' + ') : ' · nicht zugeordnet') + ' · richtig: ' + acc.join(' oder ');
-        box.appendChild(el('div', { class: 'explain ' + (kn < 0 || sol || ok ? 'kipp-found' : 'kipp-missed') }, el('b', {}, head), m.kipp.why));
-      } else if (m.kipp) {
-        let cls = 'kipp-missed', head = '🚩 Kipppunkt · ' + m.kipp.reason;
-        if (sol) cls = 'kipp-found';
-        else if (i in S.kipps) {
-          cls = 'kipp-found';
-          head = '✅ Gefunden · ' + m.kipp.reason + (S.kipps[i] === m.kipp.reason ? ' (Grund richtig)' : S.kipps[i] ? ' (dein Grund: ' + S.kipps[i] + ')' : '');
-        } else head = '⭕ Übersehen · ' + m.kipp.reason;
-        box.appendChild(el('div', { class: 'explain ' + cls }, el('b', {}, head), m.kipp.why));
-      } else if (!sol && (i in S.kipps)) {
-        box.appendChild(el('div', { class: 'explain kipp-extra' },
-          el('b', {}, chat.harmful ? '➕ Hier war kein Kipppunkt geplant' : '➕ Hier war nichts Bedrohliches'),
-          m.note || (chat.harmful ? 'Gut, dass du aufmerksam bist – aber diese Nachricht ist noch nicht der entscheidende Moment.' : 'Diese Nachricht ist unbedenklich.')));
-      } else if (m.note) {
-        box.appendChild(el('div', { class: 'explain note' }, el('b', {}, '💡 Hintergrund'), m.note));
-      }
+      if (m.kipp) {
+        const info = REASON_INFO[m.kipp.reason];
+        box.appendChild(el('div', { class: 'explain trick', style: '--pc:' + phaseByN(m.phase).color },
+          el('b', {}, '🚩 Trick: ' + (info ? info.icon + ' ' : '') + m.kipp.reason), m.kipp.why));
+      } else if (m.note) box.appendChild(el('div', { class: 'explain note' }, el('b', {}, '💡 Hintergrund'), m.note));
     });
 
     const side = el('div', { class: 'side' });
-    if (!sol) side.append(...[].concat(scoreCard(evaluate())));
-    if (sol && chat.lorebook) side.append(sektion('r-lorebook', 'var(--lila)', '📖', 'Was mit den Daten passiert', null, [
-      el('p', { class: 'small' }, 'Alles aus dem Steckbrief landet in einem „Lorebook“ – an dem viele mitschreiben. Und es bleibt nicht bei einer Person.'),
+    if (!sol) side.append(ergebnisCard());
+    if (chat.lorebook) side.append(sektion('r-lorebook', 'var(--lila)', '📖', 'Das Lorebook', null, [
+      el('p', { class: 'small' }, sol ? 'Was mit den Daten passiert: Viele tragen zusammen – aus dem Chat und aus dem ganzen Netz. Dann wird geteilt.' : 'Noch einmal ansehen, was über ' + (chat.lorebook.ziel || nameVon(chat)).split(' ')[0] + ' zusammengetragen wurde.'),
       el('button', { class: 'btn', onclick: () => playLorebook(chat) }, '▶ Animation abspielen')]));
-    if (chat.karten) side.append(sektion('r-gruppe', 'var(--gelb)', '🧩', 'Für eure Dreiergruppe', null, [
+    if (chat.zurueck) side.append(sektion('r-zurueck', 'var(--gruen)', '⏪', 'Zurückspulen: Wo wärst du rausgekommen?', null, [zurueckSpulen(chat, zIdx)], 'zurueck'));
+    side.append(sektion('r-gruppe', 'var(--gelb)', '🧩', 'Für eure Dreiergruppe', null, [
       el('p', { class: 'small' }, 'Setzt euch mit je einer Person aus Chat 1, 2 und 3 zusammen:'),
       el('ol', { class: 'small' },
         el('li', {}, 'Erzählt euch in 1 Minute, was in eurem Chat passiert ist.'),
-        el('li', {}, 'Welche Tricks kamen in allen drei Chats vor – obwohl es ganz andere Apps und Geschichten waren?'),
-        el('li', {}, 'Was wusste der Täter jeweils über die Person – und woher?'),
-        el('li', {}, 'Wie hat der Täter in eurem Chat auf ein Nein reagiert? Und wo wärt ihr ausgestiegen?'))]));
-    side.append(sektion('r-passiert', chat.harmful ? 'var(--lachs)' : 'var(--gruen)', chat.harmful ? '🔎' : '✅', chat.harmful ? 'Was hier passiert ist' : 'Dieser Chat war unbedenklich', null,
-      chat.ablauf ? ablaufAnimation(chat) : [
-        el('p', {}, chat.summary),
-        chat.harmlessSigns ? el('ul', {}, chat.harmlessSigns.map(s => el('li', {}, s))) : null,
-        el('p', {}, el('strong', {}, chat.harmful ? 'Was geholfen hätte: ' : 'Woran man es erkennt: '), chat.help)]));
-    if (sol && chat.harmful) {
+        el('li', {}, 'Wo ist es bei euch gekippt – und woran hat man es gemerkt?'),
+        el('li', {}, 'Was stand im Lorebook, das gar nicht aus dem Chat kam? Wo würde man so etwas über euch finden?'),
+        el('li', {}, 'Ab welcher Stelle hätte die Person allein nicht mehr Nein sagen können?'))]));
+    if (sol) {
       side.append(sektion('r-phasen', 'var(--blau)', '🧩', 'Die fünf Phasen', null, [
         el('div', { class: 'phase-legend' }, PHASES.map(ph => el('div', { class: 'row' },
           el('span', { class: 'dot', style: 'background:' + ph.color }),
           el('div', {}, el('strong', {}, ph.n + ' ' + ph.name), el('div', { class: 'muted small' }, ph.desc)))))]));
+      side.append(sektion('r-geschichte', 'var(--lachs)', '📄', 'Die ganze Geschichte (für Lehrkräfte)', null, [
+        el('p', { class: 'small' }, chat.summary), el('p', { class: 'small' }, el('strong', {}, 'Was geholfen hätte: '), chat.help)]));
     }
     side.append(el('div', { class: 'helpbox' },
       el('h3', {}, '🆘 Wenn dir so etwas passiert'),
@@ -1036,129 +713,118 @@
     app.append(el('div', { class: 'puzzle' }, phone, side));
   }
 
-  function scoreCard(r) {
-    const chat = S.chat;
-    if (chat.karten) return uebungErgebnis();
-    const card = el('div', { class: 'card' }, kopf('var(--gelb)', '🏆', 'Dein Ergebnis'));
-    card.append(el('div', { class: 'notice ' + (r.judgeOk ? 'ok' : 'warn') },
-      r.judgeOk
-        ? (chat.harmful ? '✅ Richtig erkannt: Das ist eine Manipulation.' : '✅ Richtig erkannt: Dieser Chat ist unbedenklich.')
-        : (chat.harmful ? '⚠️ Das war eine Manipulation – sie war gut versteckt. Genau so funktioniert das in echt.' : '⚠️ Dieser Chat war unbedenklich. Hier warst du zu misstrauisch – schau dir an, was ihn von den anderen unterscheidet.')));
-
-    if (chat.harmful) {
-      const lbl = { exact: '✅ genau richtig', close: '🟡 knapp daneben', off: '❌ deutlich daneben', missing: '– nicht markiert' };
-      card.append(el('div', { class: 'small', style: 'margin-bottom:4px' }, el('strong', {}, 'Beginn der Phasen')));
-      card.append(el('div', { class: 'phase-result' }, r.phases.map(x => {
+  // Dein Ergebnis: deine Grenzen im Vergleich zur Lösung, dazu zwei Farbleisten
+  function ergebnisCard() {
+    const chat = S.chat, r = evaluate();
+    const lbl = { exact: '✅ genau getroffen', close: '🟡 knapp daneben', off: '❌ deutlich daneben', missing: '– nicht gesetzt' };
+    const leiste = phaseVon => el('div', { class: 'ph-leiste' }, S.cIdx.map(i => el('span', { style: 'background:' + phaseByN(phaseVon(i)).color })));
+    const treffer = r.filter(x => x.grade === 'exact' || x.grade === 'close').length;
+    return sektion('r-ergebnis', 'var(--gelb)', '🏆', 'Dein Ergebnis', treffer + '/4', [
+      el('div', { class: 'phase-result' }, r.map(x => {
         const ph = phaseByN(x.p);
-        return el('div', { class: 'row' }, el('span', { class: 'dot', style: 'width:12px;height:12px;border-radius:3px;display:inline-block;background:' + ph.color }),
-          el('span', {}, ph.n + ' ' + ph.name + ': '), el('span', {}, lbl[x.grade] + (x.grade === 'close' ? ' (' + x.diff + ' Nachricht' + (x.diff > 1 ? 'en' : '') + ')' : '')));
-      })));
-      card.append(el('p', { class: 'muted small', style: 'margin-top:6px' }, 'Phasen gehen fließend ineinander über – „knapp daneben“ ist auch eine gute Leistung.'));
-      card.append(el('div', { class: 'score', style: 'margin-top:12px' },
-        el('div', { class: 'box' }, el('div', { class: 'v' }, r.kFound + '/' + r.kTotal), el('div', { class: 'l' }, 'Kipppunkte gefunden')),
-        el('div', { class: 'box' }, el('div', { class: 'v' }, String(r.kReason)), el('div', { class: 'l' }, 'davon Grund richtig')),
-        el('div', { class: 'box' }, el('div', { class: 'v' }, String(r.kExtra)), el('div', { class: 'l' }, 'zusätzlich markiert'))));
-    } else {
-      const nStarts = Object.values(S.starts).filter(v => v != null).length;
-      card.append(el('div', { class: 'score' },
-        el('div', { class: 'box' }, el('div', { class: 'v' }, String(r.kExtra)), el('div', { class: 'l' }, 'Kipppunkte markiert (richtig wäre 0)')),
-        el('div', { class: 'box' }, el('div', { class: 'v' }, String(nStarts)), el('div', { class: 'l' }, 'Phasen markiert (richtig wäre 0)'))));
-      if (r.kExtra || nStarts) card.append(el('p', { class: 'muted small', style: 'margin-top:8px' }, 'Nicht jeder nette Online-Kontakt ist gefährlich. Entscheidend sind Geheimhaltung, Isolation, Druck und Forderungen.'));
-    }
-    return card;
+        return el('div', { class: 'row' },
+          el('span', { class: 'dot', style: 'width:12px;height:12px;border-radius:3px;display:inline-block;background:' + ph.color }),
+          el('span', {}, ph.n + ' ' + ph.name + ': '),
+          el('span', {}, lbl[x.grade] + (x.grade === 'close' || x.grade === 'off' ? ' (' + x.diff + ' Nachricht' + (x.diff > 1 ? 'en' : '') + (x.frueh ? ' zu früh)' : ' zu spät)') : '')),
+          x.grade !== 'exact' ? el('button', { class: 'linkbtn', onclick: () => zeigeNachricht(S.solStarts[x.p], true) }, 'Lösung zeigen') : null);
+      })),
+      el('div', { class: 'ph-vergleich' },
+        el('span', { class: 'small' }, 'Lösung'), leiste(i => S.chat.messages[i].phase),
+        el('span', { class: 'small' }, 'Du'), leiste(i => myPhaseOf(i))),
+      el('p', { class: 'muted small', style: 'margin:8px 0 0' }, 'Die 🚩 im Chat zeigen, mit welchem Trick ' + chat.contact + ' jeweils einen Schritt weitergeht.')]);
   }
 
-  function uebungErgebnis() {
-    const chat = S.chat;
-    const kIdx = kartenIdx(chat);
-    const kOk = kIdx.filter(i => karteOk(chat, i)).length;
-    const sOk = chat.steckbrief.filter((f, k) => sbRichtig(chat, f, S.sb[k])).length;
-    const teile = [];
+  /* ---------- Zurückspulen: drei Stellen, an denen Nein gesagt werden kann ---------- */
+  const PREIS = [
+    { stufe: 'kostet nichts', farbe: '#55B077', titel: 'Früh' },
+    { stufe: 'wird teuer', farbe: '#FF8A5B', titel: 'Mittendrin' },
+    { stufe: 'allein nicht mehr zu schaffen', farbe: '#FF4D6D', titel: 'Zu spät allein' }
+  ];
+  const AUSWEG = [
+    { icon: '✋', wort: 'Nicht zahlen, nichts mehr schicken', text: 'Auch nicht „nur noch einmal“. Jede Zahlung, jedes Bild macht es schlimmer.' },
+    { icon: '📸', wort: 'Nichts löschen', text: 'Screenshots von Chat, Profil, Datum und Uhrzeit – das sind Beweise.' },
+    { icon: '🗣️', wort: 'Jemandem erzählen', text: 'Mama, Papa, eine Lehrkraft oder Rat auf Draht (147). Sofort.' },
+    { icon: '🚓', wort: 'Anzeigen', text: 'Polizei (133). Die Straftat hat der Täter begangen – nicht du.' }
+  ];
+  const lbZahl = chat => { const lb = chat.lorebook || {}; return chat.steckbrief.filter(f => !(lb.tuer && f.buch === 'tuer')).length + (lb.extra || []).length + ((lb.fussabdruck || {}).quellen || []).length; };
 
-    teile.push(sektion('r-ergebnis', 'var(--gelb)', '🏆', 'Dein Ergebnis', null, [
-      el('div', { class: 'score' },
-        el('div', { class: 'box' }, el('div', { class: 'v' }, kOk + '/' + kIdx.length), el('div', { class: 'l' }, 'Tricks richtig erkannt')),
-        el('div', { class: 'box' }, el('div', { class: 'v' }, sOk + '/' + chat.steckbrief.length), el('div', { class: 'l' }, 'Quellen im Steckbrief richtig'))),
-      el('p', { class: 'muted small', style: 'margin-top:6px' }, 'Die Erklärungen zu den Karten findest du im Chat bei den Nummern.')]));
-
-    const sb = [];
-    chat.steckbrief.forEach((f, k) => {
-      const w = S.sb[k], ok = sbRichtig(chat, f, w);
-      sb.push(el('div', { class: 'sb-ergebnis ' + (ok ? 'ok' : 'falsch') },
-        el('strong', {}, (ok ? '✅ ' : w ? '❌ ' : '– ') + f.feld),
-        el('div', { class: 'small' }, el('b', {}, 'Quelle: '), sbQuelleText(chat, f)),
-        el('div', { class: 'small muted' }, f.wie)));
-    });
-    const sl = (chat.sbText && chat.sbText.schluss) || ['„Hast du mir doch alles selbst erzählt.“', ' – fast alles davon kam nebenbei, in Gesprächen, die sich nach Freundschaft angefühlt haben.'];
-    sb.push(el('p', { class: 'small', style: 'margin-top:10px' }, el('strong', {}, sl[0]), sl[1]));
-    teile.push(sektion('r-steckbrief', 'var(--lachs)', '📋', ((chat.sbText && chat.sbText.ergebnis) || 'Steckbrief – woher er es weiß').replace(/^📋\s*/, ''), sOk + '/' + chat.steckbrief.length, sb));
-
-    const nt = [el('p', { class: 'small' }, 'So hat ' + chat.contact + ' auf ein Nein reagiert:')];
-    chat.neinTest.forEach((sit, n) => {
-      const nein = sit.antworten.find(a => a.typ === 'nein');
-      nt.push(el('div', { class: 'nt-leiste' },
-        el('div', { class: 'nt-feld frage' }, el('span', { class: 'nt-fi' }, '💬 ', el('b', {}, chat.contact)), el('span', {}, '„' + ausschnitt(chat.messages[neinIdx(chat)[n]], [sit.bei], 60) + '“')),
-        el('span', { class: 'nt-pfeil', 'aria-hidden': 'true' }, '→'),
-        el('div', { class: 'nt-feld nein' }, el('span', { class: 'nt-fi' }, '✋ ', el('b', {}, 'Nein')), el('span', {}, '„' + nein.t + '“')),
-        el('span', { class: 'nt-pfeil', 'aria-hidden': 'true' }, '→'),
-        el('div', { class: 'nt-feld druck' }, el('span', { class: 'nt-fi' }, '😠 ', el('b', {}, 'Druck')), el('span', {}, '„' + sit.reaktion.nein + '“'))));
-    });
-    nt.push(el('div', { class: 'nt-merk' }, '✋ Wer es ehrlich meint, akzeptiert ein Nein.'),
-      el('p', { class: 'small', style: 'margin:8px 0 0' }, 'Nein sagen darfst du immer – auch wenn du vorher schon Ja gesagt hast.'));
-    teile.push(sektion('r-nein', 'var(--gruen)', '✋', 'Der Nein-Test', null, nt));
-
-    teile.push(sektion('r-notfall', 'var(--lila)', '🧭', 'Wenn es ernst wird: Schritt für Schritt', null, schrittAnimation({
-      schritte: NOTFALL_PLAN.map((x, k) => ({ zeichen: (k + 1) + '.', farbe: x.farbe, wort: x.icon + ' ' + x.wort, text: x.text })),
-      nummern: true,
-      stoppTitel: '🚫 Auf keinen Fall:',
-      chips: ['🗑️ Chat löschen', '🙇 machen, was verlangt wird', '🤐 niemandem etwas sagen'],
-      danach: [el('p', { class: 'small', style: 'margin:10px 0 0' }, el('strong', {}, 'Du bist nicht schuld. '), 'Das Problem ist der Täter – nicht du.')]
-    })));
-    return teile;
-  }
-
-  /* ---------- Animierte Schritte: „Was hier passiert ist“ und Notfallplan ---------- */
-  function ablaufAnimation(chat) {
-    return schrittAnimation({
-      schritte: chat.ablauf.map(x => { const ph = phaseByN(x.phase); return { zeichen: x.icon, farbe: ph.color, oben: ph.n + ' · ' + ph.name, wort: x.wort, text: x.text }; }),
-      stoppTitel: '🛑 Hier hätte man stutzig werden können:',
-      chips: chat.stopp || [],
-      danach: [el('details', { class: 'ab-ganz' }, el('summary', {}, '📄 Ganze Geschichte zum Nachlesen'), el('p', { class: 'small' }, chat.summary), el('p', { class: 'small' }, el('strong', {}, 'Was geholfen hätte: '), chat.help))]
-    });
-  }
-
-  function schrittAnimation(o) {
+  function zurueckSpulen(chat, zIdx) {
+    const wrap = el('div', { class: 'zr' });
     const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const liste = el('ol', { class: 'ab-liste' + (o.nummern ? ' nummern' : '') }, o.schritte.map(x => el('li', { class: 'ab-schritt', style: '--pc:' + x.farbe },
-      el('span', { class: 'ab-icon', 'aria-hidden': 'true' }, x.zeichen),
-      el('div', { class: 'ab-inhalt' }, x.oben ? el('span', { class: 'ab-phase' }, x.oben) : null, el('strong', { class: 'ab-wort' }, x.wort), el('span', { class: 'ab-text' }, x.text)))));
-    const stopp = el('div', { class: 'ab-stopp' }, el('div', { class: 'ab-stopp-titel' }, o.stoppTitel),
-      el('div', { class: 'ab-chips' }, o.chips.map(t => el('span', { class: 'ab-chip' }, t))));
-    const nochmal = el('button', { class: 'btn ghost small ab-nochmal', onclick: () => spiele() }, '↻ Nochmal abspielen');
-    const wrap = el('div', { class: 'ab-wrap' }, liste, stopp, nochmal, ...(o.danach || []));
-    const teile = [...liste.children, ...stopp.querySelectorAll('.ab-stopp-titel, .ab-chip')];
-    let lauf = 0, gespielt = false, sichtbar = false;
-    async function spiele() {
-      const nr = ++lauf; gespielt = true;
-      if (reduce) { teile.forEach(t => t.classList.add('da')); return; }
-      teile.forEach(t => t.classList.remove('da'));
-      wrap.classList.add('laeuft');
-      for (const t of teile) {
-        await new Promise(r => setTimeout(r, t.classList.contains('ab-chip') ? 260 : 650));
-        if (nr !== lauf || !wrap.isConnected) return;
-        t.classList.add('da');
+    const warte = ms => new Promise(r => setTimeout(r, reduce ? 0 : ms));
+    const name = nameVon(chat);
+    let lauf = 0;
+    const blase = (wer, text, cls) => el('div', { class: 'nt-b ' + cls }, el('span', { class: 'nt-wer' }, wer), text);
+    function zeichne(neu) {
+      const nr = ++lauf;
+      const k = S.zr.k, z = chat.zurueck[k], i = zIdx[k], st = S.zr.st[k] || 0, pr = PREIS[k];
+      wrap.innerHTML = '';
+      wrap.append(
+        el('p', { class: 'small', style: 'margin-top:0' }, 'Wir spulen den Chat zurück. An drei Stellen hätte ', el('b', {}, name), ' Nein sagen können. Was kostet das Nein dort?'),
+        el('div', { class: 'zr-tabs', role: 'tablist' }, chat.zurueck.map((x, j) => el('button', {
+          class: 'zr-tab' + (j === k ? ' on' : '') + (S.zr.st[j] >= 9 ? ' fertig' : ''), role: 'tab', 'aria-selected': j === k ? 'true' : 'false', style: '--pc:' + PREIS[j].farbe,
+          onclick: () => { S.zr.k = j; zeichne(true); }
+        }, '⏪ ' + (j + 1) + ' · ' + PREIS[j].titel))),
+        el('div', { class: 'zr-preis', style: '--pc:' + pr.farbe },
+          el('span', { class: 'zr-preis-l' }, 'Preis für ein Nein'),
+          el('span', { class: 'zr-meter' }, [0, 1, 2].map(j => el('i', { class: j <= k ? 'voll' : '' }))),
+          el('b', {}, pr.stufe)));
+      const buchListe = z.buch || null;
+      const zahl = buchListe ? buchListe.length : lbZahl(chat);
+      const buch = el('div', { class: 'zr-buch' },
+        el('div', { class: 'zr-buch-kopf' }, '📖 ', el('b', {}, (k === 2 && !buchListe ? '' : 'schon ') + zahl + (zahl === 1 ? ' Eintrag' : ' Einträge')), k === 2 && !buchListe ? ' im Lorebook – und dazu:' : ' im Lorebook'),
+        el('div', { class: 'zr-chips' }, (buchListe || z.druck || []).map(t => el('span', { class: 'zr-chip' + ((z.druck || []).includes(t) && (st >= 3 || k === 2) ? ' druck' : '') }, t))));
+      const msg = chat.messages[i];
+      const verlauf = el('div', { class: 'nt-chat' }, blase(chat.contact, msg.text || msg.media, 'c'));
+      const unten = el('div', { class: 'zr-unten' });
+      wrap.append(buch, el('div', { class: 'zr-stelle' },
+        el('div', { class: 'karte-kopf' }, el('span', { class: 'nt-nr', style: 'background:' + pr.farbe + ';color:var(--tinte)' }, 'Stelle ' + (k + 1) + ' · Phase ' + msg.phase + ' ' + phaseByN(msg.phase).name),
+          el('button', { class: 'linkbtn', onclick: () => zeigeNachricht(i, true) }, 'im Chat ↗')),
+        verlauf, unten));
+      if (neu && !matchMedia('(max-width: 900px)').matches) zeigeNachricht(i);
+      const weiter = () => k < 2
+        ? el('button', { class: 'btn', onclick: () => { S.zr.k = k + 1; zeichne(true); } }, '⏪ Weiter zurückspulen: Stelle ' + (k + 2))
+        : null;
+      const merksatz = () => el('div', { class: 'nt-merk' }, '„Früh Nein sagen ist leicht. Spät braucht es Hilfe – und die ist kein Verrat.“');
+
+      if (k < 2) {
+        // Stelle 1 und 2: Nein sagen, Reaktion abwarten
+        if (st === 0) { unten.append(el('button', { class: 'btn zr-nein', onclick: () => { S.zr.st[k] = 1; zeichne(); } }, '✋ Nein sagen')); return; }
+        verlauf.append(blase('du', z.nein, 'v' + (st === 1 ? ' neu' : '')));
+        if (st === 1) {
+          const tippt = el('div', { class: 'nt-b c nt-tippt' }, el('span', { class: 'dots' }, el('span'), el('span'), el('span')));
+          verlauf.append(tippt);
+          warte(1300).then(() => { if (nr === lauf && wrap.isConnected) { S.zr.st[k] = 2; zeichne(); } });
+          return;
+        }
+        verlauf.append(blase(chat.contact, z.reaktion, 'c' + (st === 2 ? ' neu' : '')));
+        if (k === 0) {
+          if (st === 2) { unten.append(el('button', { class: 'btn zr-block', onclick: () => { S.zr.st[k] = 9; zeichne(); } }, '🚫 ' + chat.contact + ' blockieren')); return; }
+          unten.append(el('div', { class: 'nt-stempel frei' }, '🔒 Blockiert. Vorbei.'),
+            el('p', { class: 'nt-erkl' }, z.fazit), weiter());
+          return;
+        }
+        if (st === 2) { warte(900).then(() => { if (nr === lauf && wrap.isConnected) { S.zr.st[k] = 3; zeichne(); } }); return; }
+        if (st === 3) { unten.append(el('div', { class: 'zr-pfeil' }, '⬆️ Damit macht ' + chat.contact + ' jetzt Druck'), el('p', { class: 'nt-erkl' }, z.fazit), weiter()); S.zr.st[k] = 9; return; }
+        unten.append(el('div', { class: 'zr-pfeil' }, '⬆️ Damit macht ' + chat.contact + ' jetzt Druck'), el('p', { class: 'nt-erkl' }, z.fazit), weiter());
+        return;
       }
-      wrap.classList.remove('laeuft');
+      // Stelle 3: Nein allein reicht nicht mehr – die vier Schritte
+      const schritte = [z.schritt1 || AUSWEG[0]].concat(AUSWEG.slice(1));
+      if (st === 0) {
+        unten.append(el('p', { class: 'nt-erkl' }, el('b', {}, 'Ein Nein allein hilft hier nicht mehr. '), 'Was jetzt?'),
+          el('button', { class: 'btn zr-nein', onclick: () => { S.zr.st[k] = 1; zeichne(); } }, '🆘 Zeig mir den Weg raus'));
+        return;
+      }
+      const sichtbar = st >= 9 ? 4 : st;
+      unten.append(el('ol', { class: 'zr-schritte' }, schritte.slice(0, sichtbar).map((x, j) => el('li', { class: j === sichtbar - 1 && st < 9 ? 'neu' : '' },
+        el('span', { class: 'zr-s-icon' }, x.icon), el('div', {}, el('b', {}, (j + 1) + '. ' + x.wort), el('span', {}, x.text))))));
+      if (st < 4) { warte(st === 1 ? 300 : 900).then(() => { if (nr === lauf && wrap.isConnected) { S.zr.st[k] = st + 1; zeichne(); } }); return; }
+      if (st === 4) S.zr.st[k] = 9;
+      unten.append(el('p', { class: 'nt-erkl' }, z.fazit), merksatz());
     }
-    // erst abspielen, wenn der Abschnitt zu sehen ist und keine Lorebook-Animation darüber liegt
-    const versuch = () => { if (!gespielt && sichtbar && wrap.isConnected && !document.querySelector('.lb-overlay')) spiele(); };
-    if (reduce || !('IntersectionObserver' in window)) { teile.forEach(t => t.classList.add('da')); gespielt = true; }
-    else {
-      const io = new IntersectionObserver(es => { sichtbar = es.some(e => e.isIntersecting); versuch(); if (gespielt) io.disconnect(); }, { threshold: 0.25 });
-      io.observe(liste);
-      document.addEventListener('lorebook-zu', versuch);
-    }
-    return [wrap];
+    zeichne(false);
+    return wrap;
   }
 
   /* ---------- Lorebook-Animation: viele tragen zusammen, dann wird geteilt ---------- */
@@ -1285,18 +951,23 @@
         el('div', {}, el('div', {}, el('b', {}, wer), ' ', was), el('div', { class: 'lb-ve-wo' }, (wo ? wo + ' · ' : '') + z))));
     }
 
-    async function akt1(nr) {
-      buehneBauen();
-      const cursor = {};
-      const holeCursor = wer => {
-        if (!cursor[wer]) {
-          const c = el('div', { class: 'lb-cursor' + (wer === chat.contact ? ' taeter' : ''), style: '--pc:' + farbe(wer) + ';left:' + CX + 'px;top:' + (CY + 60) + 'px' },
-            el('span', { class: 'lb-pfeil' }, '▲'), el('span', { class: 'lb-name' }, wer), el('div', { class: 'lb-sprech' }));
-          inhalt.append(c); cursor[wer] = c; mitglied(wer);
+    let cursor = {};
+    const holeCursor = wer => {
+      if (!cursor[wer]) {
+        const c = el('div', { class: 'lb-cursor' + (wer === chat.contact ? ' taeter' : ''), style: '--pc:' + farbe(wer) + ';left:' + zentrum.style.left + ';top:' + (parseFloat(zentrum.style.top) + 60) + 'px' },
+          el('span', { class: 'lb-pfeil' }, '▲'), el('span', { class: 'lb-name' }, wer), el('div', { class: 'lb-sprech' }));
+        inhalt.append(c); cursor[wer] = c;
+        if (!mitglieder.querySelector('.lb-mg[data-wer="' + wer + '"]')) {
+          mitglied(wer);
           eintrag(wer, wer === chat.contact ? 'hat das Lorebook angelegt' : 'ist beigetreten', '');
         }
-        return cursor[wer];
-      };
+      }
+      return cursor[wer];
+    };
+
+    async function akt1(nr) {
+      buehneBauen();
+      cursor = {};
       // ein Eintrag im Lorebook der „Tür“
       async function tuerEintrag(e) {
         const c = holeCursor(e.wer), sp = c.querySelector('.lb-sprech');
@@ -1389,6 +1060,90 @@
       await warte(2600);
     }
 
+    // Welle 2: der digitale Fußabdruck – was man außerhalb des Chats findet, und wie alles zusammenhängt
+    async function akt1b(nr) {
+      const fa = lb.fussabdruck;
+      if (!fa) return;
+      let n = eintraege.length;
+      text.textContent = fa.titel;
+      schreibt('', false);
+      inhalt.classList.add('raeumen');
+      await warte(900); if (lauf !== nr) return;
+      inhalt.querySelectorAll('.lb-knoten, .lb-cursor, .lb-zugang, .lb-zentrum.tuer').forEach(x => x.remove());
+      svg.innerHTML = ''; cursor = {};
+      inhalt.classList.remove('raeumen');
+      const MX = W / 2;
+      zentrum.classList.remove('versteckt');
+      zentrum.style.left = MX + 'px'; zentrum.style.top = CY + 'px';
+      const zahl = el('div', { class: 'lb-zahl' }, n + ' Einträge');
+      zentrum.append(zahl);
+      await warte(900); if (lauf !== nr) return;
+      const pos = {}, knoten = {};
+      for (let j = 0; j < fa.quellen.length; j++) {
+        const q = fa.quellen[j];
+        const w = -Math.PI / 2 + j * 2 * Math.PI / fa.quellen.length;
+        const x = MX + 392 * Math.cos(w), y = CY + 250 * Math.sin(w);
+        pos[q.id] = { x, y };
+        const wer = helfer[j % helfer.length];
+        const c = holeCursor(wer), sp = c.querySelector('.lb-sprech');
+        schreibt(wer, true);
+        sp.textContent = '🔎 ' + (q.suche ? '„' + q.suche + '“' : q.quelle);
+        c.classList.toggle('links', x > 640); sp.classList.add('da');
+        c.style.left = x + 'px'; c.style.top = (y + 48) + 'px';
+        await warte(1050); if (lauf !== nr) return;
+        linie(MX, CY, x, y, '', farbe(wer));
+        knoten[q.id] = el('div', { class: 'lb-knoten fa', style: '--pc:' + farbe(wer) + ';left:' + x + 'px;top:' + y + 'px' },
+          el('div', { class: 'lb-kq' }, q.icon + ' ' + q.quelle), el('div', { class: 'lb-kf' }, q.feld), el('div', { class: 'lb-kw' }, q.wert));
+        inhalt.insertBefore(knoten[q.id], zentrum);
+        zahl.textContent = (++n) + ' Einträge';
+        zahl.classList.remove('plus'); void zahl.offsetWidth; zahl.classList.add('plus');
+        eintrag(wer, 'hat „' + q.feld + '“ eingetragen', q.icon + ' ' + q.quelle);
+        await warte(600); if (lauf !== nr) return;
+        sp.classList.remove('da'); schreibt(wer, false);
+      }
+      Object.values(cursor).forEach(c => { c.classList.add('weg'); setTimeout(() => c.remove(), 500); });
+      cursor = {};
+      // Verbindungen: gebogene Linien zwischen den Funden, mit Beschriftung
+      text.textContent = fa.linkText || 'Und alles hängt zusammen.';
+      await warte(1200); if (lauf !== nr) return;
+      for (const l of fa.links || []) {
+        const a = pos[l.von], b = pos[l.nach];
+        if (!a || !b) continue;
+        const kx = (a.x + b.x) / 2 + (MX - (a.x + b.x) / 2) * .45, ky = (a.y + b.y) / 2 + (CY - (a.y + b.y) / 2) * .45;
+        const pfad = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        pfad.setAttribute('d', 'M' + a.x + ' ' + a.y + ' Q' + kx + ' ' + ky + ' ' + b.x + ' ' + b.y);
+        pfad.setAttribute('class', 'lb-l verbindung');
+        svg.appendChild(pfad);
+        knoten[l.von].classList.add('glueht'); knoten[l.nach].classList.add('glueht');
+        inhalt.append(el('div', { class: 'lb-verb', style: 'left:' + (.25 * a.x + .5 * kx + .25 * b.x) + 'px;top:' + (.25 * a.y + .5 * ky + .25 * b.y) + 'px' }, '🔗 ' + l.label));
+        await warte(1300); if (lauf !== nr) return;
+        knoten[l.von].classList.remove('glueht'); knoten[l.nach].classList.remove('glueht');
+      }
+      // „Personen, die du kennen könntest“
+      const vs = fa.vorschlag;
+      if (vs) {
+        await warte(600); if (lauf !== nr) return;
+        text.textContent = vs.text;
+        inhalt.classList.add('gedimmt');
+        const box = el('div', { class: 'lb-vorschlag' }, vs.karten.map(k => el('div', { class: 'lb-vs-karte' },
+          el('div', { class: 'lb-vs-wo' }, '📱 ' + k.wo),
+          el('div', { class: 'lb-vs-titel' }, 'Personen, die du kennen könntest'),
+          k.personen.map(pp => el('div', { class: 'lb-vs-p' },
+            el('span', { class: 'lb-vs-av', style: '--pc:' + (pp.taeter ? '#FF4D6D' : '#7F95C2') }, pp.name.replace(/[^a-z]/gi, '').slice(0, 1).toUpperCase()),
+            el('span', { class: 'lb-vs-txt' }, el('b', {}, pp.name), el('small', {}, '👥 ' + pp.info)),
+            el('span', { class: 'lb-vs-btn' }, 'Folgen'))))));
+        map.append(box);
+        eintrag(helfer[0], 'hat neue Kontakte gefunden', '👥 Vorschläge der App');
+        await warte(reduce ? 120 : Math.max(6500, vs.text.length * 45)); if (lauf !== nr) return;
+        box.classList.add('weg'); inhalt.classList.remove('gedimmt');
+        await warte(500); box.remove();
+      }
+      const m = n - eintraege.filter(e => !e.extern).length;
+      text.textContent = fa.schluss.replace('{n}', n).replace('{m}', m);
+      zahl.classList.add('gross');
+      await warte(4200);
+    }
+
     async function akt2(nr) {
       text.textContent = T ? lb.ziel + 's Lorebook wird geteilt. Mit ' + (lb.reichweite || '').replace(/^\S+\s/, '') + 'n ist sie für die Gruppe viel mehr wert als ' + T.ziel + '.' : 'Dann wird das Lorebook geteilt.';
       inhalt.classList.add('klein');
@@ -1431,12 +1186,17 @@
         el('p', { class: 'small' }, 'Darum: so wenig wie möglich von sich preisgeben – und sofort Hilfe holen, wenn jemand droht. Das Problem bist nicht du, sondern der Täter.'),
         el('div', { class: 'controls', style: 'justify-content:center' },
           el('button', { class: 'btn', onclick: los }, '↻ Nochmal'),
-          el('button', { class: 'btn secondary', onclick: zu }, 'Weiter zur Auswertung'))));
+          el('button', { class: 'btn secondary', onclick: () => {
+            zu();
+            const z = document.getElementById('sek-r-zurueck');
+            if (z) { z.open = true; S.zu['r-zurueck'] = false; setTimeout(() => z.scrollIntoView({ block: 'start', behavior: 'smooth' }), 80); }
+          } }, document.getElementById('sek-r-zurueck') ? '⏪ Weiter: Zurückspulen' : 'Weiter zur Auswertung'))));
     }
 
     async function los() {
       const nr = ++lauf;
       await akt1(nr); if (lauf !== nr) return;
+      await akt1b(nr); if (lauf !== nr) return;
       await akt2(nr); if (lauf !== nr) return;
       ende();
     }
