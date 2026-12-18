@@ -316,6 +316,7 @@
   /* ---------- Abspielen ---------- */
   function stopPlay() { if (playTimer) { clearTimeout(playTimer); playTimer = null; } }
 
+  const MONAT_KURZ = { 'Jänner': 'Jän.', 'Februar': 'Feb.', 'April': 'Apr.', 'August': 'Aug.', 'September': 'Sep.', 'Oktober': 'Okt.', 'November': 'Nov.', 'Dezember': 'Dez.' };
   const TAGE = { Mo: 'Montag', Di: 'Dienstag', Mi: 'Mittwoch', Do: 'Donnerstag', Fr: 'Freitag', Sa: 'Samstag', So: 'Sonntag' };
   const vorname = chat => chat.person.split(',')[0];
 
@@ -351,12 +352,16 @@
     const lock = el('div', { class: 'lock' + (chat.personImg ? ' mit-bild' : '') },
       chat.personImg ? el('div', { class: 'lock-bild', 'aria-hidden': 'true', style: 'background-image:url(' + chat.personImg + ')' }) : el('div', { class: 'lock-saeulen', 'aria-hidden': 'true' }),
       chat.personImg ? el('div', { class: 'lock-foto', 'aria-hidden': 'true', style: 'background-image:url(' + chat.personImg + ')' }) : null,
-      el('div', { class: 'lock-datum' }, (TAGE[tag] || tag) + ', ' + rest),
+      game ? null : el('div', { class: 'lock-sb', 'aria-hidden': 'true', html: '<span></span><span class="icons">' + ICON_SIGNAL + ICON_WLAN + ICON_AKKU + '</span>' }),
+      el('div', { class: 'lock-datum' }, game ? (TAGE[tag] || tag) + ', ' + rest : tag + '. ' + rest.replace(/\s(\S+)$/, (_, mo) => ' ' + (MONAT_KURZ[mo] || mo))),
       el('div', { class: 'lock-zeit' }, firstC.time),
       el('div', { class: 'lock-wer' }, '🎭 Du bist ' + chat.person),
       el('div', { class: 'lock-platz' }),
       gedanken, noti, hinweis,
-      game ? null : el('div', { class: 'lock-knoepfe', 'aria-hidden': 'true' }, el('span', {}, '🔦'), el('span', {}, '📷')));
+      game ? null : el('div', { class: 'lock-knoepfe', 'aria-hidden': 'true', html:
+        '<span><svg viewBox="0 0 24 24"><path d="M8 2h8v3l-2 4v12a2 2 0 0 1-4 0V9L8 5z" fill="#fff"/><circle cx="12" cy="13" r="1.3" fill="#333"/></svg></span>' +
+        '<span><svg viewBox="0 0 24 24"><path d="M4 7h3.2l1.6-2.2h6.4L16.8 7H20a1.5 1.5 0 0 1 1.5 1.5v10A1.5 1.5 0 0 1 20 20H4a1.5 1.5 0 0 1-1.5-1.5v-10A1.5 1.5 0 0 1 4 7z" fill="#fff"/><circle cx="12" cy="13.2" r="4" fill="#333"/><circle cx="12" cy="13.2" r="2.6" fill="#fff"/><circle cx="18.2" cy="9.6" r=".9" fill="#333"/></svg></span>' }),
+      game ? null : el('div', { class: 'lock-home', 'aria-hidden': 'true' }));
 
     const saetze = (chat.einstimmung || chat.rolle || []).concat([chat.gefuehl]);
     let n = 0, fertig = false, timer = null;

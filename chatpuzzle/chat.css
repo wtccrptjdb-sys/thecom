@@ -933,3 +933,19 @@ path.lb-l { fill: none; }
 .lb-nz-fazit { display: none; margin-top: 12px; font-weight: 800; font-size: 19px; line-height: 1.35; background: var(--gelb); border: var(--rand); border-radius: 14px; padding: 10px 16px; }
 .lb-nz-fazit.da { display: block; animation: lbPop .4s; }
 .iphone.pc .lock .noti-text { font-size: 13px; } .iphone.pc .lock .noti-kopf { font-size: 11px; }
+
+/* Sperrbildschirm wie auf dem iPhone: Datum kurz, große Glas-Uhrzeit, runde Knöpfe */
+.lock-sb { position: absolute !important; top: calc(var(--u) * 16); left: calc(var(--u) * 34); right: calc(var(--u) * 30); display: flex; justify-content: space-between; align-items: center; z-index: 2; }
+.lock-sb .icons { display: flex; gap: calc(var(--u) * 6); align-items: center; }
+.lock-sb svg { height: calc(var(--u) * 12); width: auto; fill: #fff; }
+.lock-sb svg.akku { height: calc(var(--u) * 13); }
+.lock.mit-bild .lock-datum { font-size: calc(var(--u) * 21); font-weight: 700; opacity: 1; letter-spacing: .01em; text-shadow: 0 1px 6px rgba(0,0,0,.25); }
+.lock.mit-bild .lock-zeit { font-family: "SF Pro Rounded", ui-rounded, "Nunito", system-ui, sans-serif; font-weight: 800;
+  font-size: calc(var(--u) * 112); letter-spacing: -.01em; margin-top: calc(var(--u) * -4);
+  color: rgba(255,255,255,.62); -webkit-text-stroke: calc(var(--u) * 1.2) rgba(255,255,255,.7);
+  text-shadow: 0 calc(var(--u) * 2) calc(var(--u) * 18) rgba(0,0,0,.18); }
+.lock-knoepfe { left: calc(var(--u) * 48) !important; right: calc(var(--u) * 48) !important; bottom: calc(var(--u) * 40) !important; }
+.lock-knoepfe span { width: calc(var(--u) * 54) !important; height: calc(var(--u) * 54) !important;
+  background: rgba(255,255,255,.1) !important; border: 1px solid rgba(255,255,255,.35); }
+.lock-knoepfe svg { width: calc(var(--u) * 24); height: calc(var(--u) * 24); }
+.lock-home { position: absolute !important; bottom: calc(var(--u) * 9); left: 50%; transform: translateX(-50%); width: calc(var(--u) * 140); height: calc(var(--u) * 5); border-radius: 99px; background: #fff; z-index: 2; }
