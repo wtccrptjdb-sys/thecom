@@ -401,6 +401,20 @@ const CHATS = [
             { wo: 'auf Vexx’ Handy', personen: [{ name: 'lukas_5b', info: '7 gemeinsame Freunde' }, { name: 'm4x_lnz', info: '5 gemeinsame Freunde' }] }
           ]
         },
+        // Mit dem erratenen Passwort in seine Konten
+        login: {
+          text: 'Mit dem erratenen Passwort probiert die Gruppe jetzt alle Konten durch. Stefan verwendet überall dasselbe.',
+          passwort: 'Stef11409', wer: 'ghost.22',
+          konten: [
+            { icon: '🧱', konto: 'Roblox', ok: true, feld: 'Konto und Freundesliste', wert: 'alle Chats, Robux, Freunde aus der Klasse', anker: 'Vorname und Geburtsdatum' },
+            { icon: '🎮', konto: 'Discord', ok: true, feld: 'alle Server und DMs', wert: 'Chats mit Freunden, verbundene Konten', anker: 'discord' },
+            { icon: '📷', konto: 'Instagram', ok: true, feld: 'privates Profil – jetzt offen', wert: 'alle Posts, Storys und Nachrichten', anker: 'insta' },
+            { icon: '📧', konto: 'E-Mail', ok: true, feld: 'Postfach', wert: 'Mails der Schule – auch die Note der Mathe-Schularbeit', anker: 'Schwachstelle: Mathe' },
+            { icon: '🔁', konto: 'über die E-Mail', verlauf: 'kann über die E-Mail jedes Passwort zurücksetzen', ok: true, feld: '„Passwort vergessen?“', wert: 'kann jedes Konto übernehmen und ihn aussperren' },
+            { icon: '🕹️', konto: 'Steam', ok: false, wert: 'Steam Guard verlangt einen Code vom Handy – kein Zugriff' }
+          ],
+          fazit: 'Ein Passwort für alles ist ein Schlüssel für alles. Nur bei Steam war Schluss: Dort muss man zusätzlich einen Code vom Handy eingeben.'
+        },
         schluss: '{n} Einträge – {m} davon hat Stefan im Chat nie erzählt.'
       },
       kommentare: ['+clout 🏆', 'video vom laden 😂😂', 'wer geht noch auf die dornach?', 'gespeichert ✅', 'der macht eh alles'] },
@@ -413,7 +427,8 @@ const CHATS = [
       { feld: 'Mathelehrer und sein Rad', wert: 'Prof. Zwirnbacher, grünes Rennrad', bei: ['der zwirnbacher. kommt jeden tag'], wie: 'Name, grünes Rennrad – und dass Stefan wütend auf ihn ist.' },
       { feld: 'Gesicht und Ausweis', wert: 'Selfie mit Schülerausweis', bei: ['ausweis-selfie'], wie: 'Das „Steckbrief“-Selfie mit Schülerausweis.' },
       { feld: 'Beweis: Cybermobbing', wert: 'Screenshot: Kommentar mit Drohung', bei: ['screenshot-kommentar'], wie: 'Der Screenshot von seinem Kommentar: Beleidigung und Drohung – als „Proof“ geschickt.' },
-      { feld: 'Beweis: Diebstahl', wert: 'Video: Knopf aus dem Handarbeitsladen', bei: ['Knopf in der Jackentasche'], nurIch: true, wie: 'Das Video aus dem Handarbeitsladen – als „Proof“ geschickt.' }
+      { feld: 'Beweis: Diebstahl', wert: 'Video: Knopf aus dem Handarbeitsladen', bei: ['Knopf in der Jackentasche'], nurIch: true, wie: 'Das Video aus dem Handarbeitsladen – als „Proof“ geschickt.' },
+      { feld: 'Passwort', wert: 'Stef11409 – überall gleich', extern: ['erraten'], aus: 'Vorname und Geburtsdatum', wie: 'Sein Passwort ist fast sein Spielername: Vorname plus Geburtsdatum. Genau die Zahl, die er überall als Namen verwendet. Weil er überall dasselbe Passwort hat, passt es für fast alle seine Konten.' }
     ],
     harmful: true,
     messages: [
@@ -692,6 +707,20 @@ const CHATS = [
             { wo: 'auf maras Handy', personen: [{ name: 'jana.stry', info: 'in Luises Kontakten' }, { name: 'sabsii.lnz', info: '12 gemeinsame Freundinnen' }] }
           ]
         },
+        // Mit dem erratenen Passwort in Sabrinas Konten
+        login: {
+          text: 'Mit dem erratenen Passwort probiert die Gruppe jetzt alle Konten von Sabrina durch. Sie verwendet überall dasselbe.',
+          passwort: 'Sabsi2012!', wer: 'acc_7731',
+          konten: [
+            { icon: '📷', konto: 'Instagram', ok: true, feld: 'Nachrichten und „Enge Freunde“', wert: 'private Storys, Chats mit dem Volleyball-Team', anker: 'Instagram-Account' },
+            { icon: '🎵', konto: 'TikTok', ok: true, feld: 'Entwürfe', wert: 'Videos, die sie nie gepostet hat', anker: 'tiktok' },
+            { icon: '👻', konto: 'Snapchat', ok: true, feld: 'Snap Map', wert: 'wo sie gerade ist – live', anker: 'Wo sie wohnt' },
+            { icon: '📧', konto: 'E-Mail', ok: true, feld: 'Postfach', wert: 'Mails vom Verein: Spielplan, Auswärtsfahrten', anker: 'verein' },
+            { icon: '🔁', konto: 'über die E-Mail', verlauf: 'kann über die E-Mail jedes Passwort zurücksetzen', ok: true, feld: '„Passwort vergessen?“', wert: 'kann jedes Konto übernehmen und sie aussperren' },
+            { icon: '💬', konto: 'WhatsApp', ok: false, wert: 'Bestätigungscode per SMS aufs Handy verlangt – kein Zugriff' }
+          ],
+          fazit: 'Ein Passwort für alles ist ein Schlüssel für alles. Nur bei WhatsApp war Schluss: Dort braucht man einen Code, der aufs Handy kommt.'
+        },
         schluss: '{n} Einträge über Sabrina – und Sabrina selbst hat der Gruppe kein einziges Wort geschrieben.'
       },
       kommentare: ['3k follower 👀', '+clout 🏆', 'die neue hat echt geliefert 😂', 'gespeichert ✅', 'wer is diese jana?'],
@@ -704,6 +733,7 @@ const CHATS = [
       { feld: 'Kleiner Bruder', wert: 'kleiner Bruder, spielt im Garten', bei: ['kleinen bruder'], wie: 'Nebenbei erwähnt, als Luise das Foto vom Haus geschickt hat.' },
       { feld: 'Wann alle daheim sind', wert: 'am Wochenende alle 4 daheim', bei: ['am wochenende sind', 'alle 4 sind daheim'], wie: 'Zuerst nebenbei erzählt, in der Nacht selbst von Luise bestätigt.' },
       { feld: 'Ob die Angriffe „wirken“', wert: 'hat am Klo geweint', bei: ['am klo geweint'], wie: 'Luise hat der Gruppe berichtet, dass Sabrina geweint hat – dafür wurde sie gefeiert.' },
+      { feld: 'Passwort', wert: 'Sabsi2012! – überall gleich', extern: ['erraten'], aus: 'Nachname und Aussehen', wie: 'Auf Instagram feiert Sabrina jedes Jahr ihren Geburtstag mit einem Post – daraus das Geburtsjahr. Dazu ihr Spitzname „Sabsi“ und ein Rufzeichen. Weil sie überall dasselbe Passwort hat, passt es für fast alle ihre Konten.' },
       { feld: 'Beweis gegen Luise', wert: 'Luises Live-Video vom Tatort', bei: ['Live-Video'], nurIch: true, buch: 'tuer', wie: 'Ihr eigener Livestream vom Tatort – gefilmt mit ihrem Handy, gespeichert von der Gruppe.' }
     ],
     harmful: true,

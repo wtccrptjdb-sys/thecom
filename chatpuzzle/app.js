@@ -783,7 +783,7 @@
     { icon: '🗣️', wort: 'Jemandem erzählen', text: 'Mama, Papa, eine Lehrkraft oder Rat auf Draht (147). Sofort.' },
     { icon: '🚓', wort: 'Anzeigen', text: 'Polizei (133). Die Straftat hat der Täter begangen – nicht du.' }
   ];
-  const lbZahl = chat => { const lb = chat.lorebook || {}; return chat.steckbrief.filter(f => !(lb.tuer && f.buch === 'tuer')).length + (lb.extra || []).length + ((lb.fussabdruck || {}).quellen || []).length; };
+  const lbZahl = chat => { const lb = chat.lorebook || {}; return chat.steckbrief.filter(f => !(lb.tuer && f.buch === 'tuer')).length + (lb.extra || []).length + ((lb.fussabdruck || {}).quellen || []).length + (((lb.fussabdruck || {}).login || {}).konten || []).filter(k => k.ok).length; };
 
   function zurueckSpulen(chat, zIdx) {
     const wrap = el('div', { class: 'zr' });
