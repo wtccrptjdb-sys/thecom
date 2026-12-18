@@ -192,7 +192,7 @@ const SELBST = [
     chat: 'Stefan hieß im Spiel stef_thegoat11409, auf TikTok und Instagram stef_11409. So hat die Gruppe seine Profile verknüpft – und sein Geburtsdatum stand gleich mit drin.',
     fix: [
       { t: 'In Spielen und auf Discord einen anderen Namen nehmen', wo: 'Profil → Anzeigename bzw. Benutzername ändern' },
-      { t: 'Kein Geburtsjahr, keine Klasse im Namen', wo: 'z. B. _2012 oder 4b weglassen' }
+      { t: 'Nichts Persönliches im Benutzernamen', wo: 'kein Geburtsjahr, keine Klasse, nicht Vor- und Nachname – z. B. _2012 oder 4b weglassen' }
     ] },
   { id: 'oeffentlich', kat: 'gefunden', prio: 4, top: true,
     frage: 'Ist mindestens eines deiner Profile öffentlich – also für alle sichtbar?',
@@ -223,12 +223,15 @@ const SELBST = [
       { t: 'Keine Standort-Sticker, nicht live posten', wo: 'Fotos lieber erst posten, wenn du schon weg bist' }
     ] },
   { id: 'umfeld', kat: 'gefunden', prio: 8,
-    frage: 'Posten deine Eltern, deine Schule oder dein Verein Fotos von dir mit deinem Namen?',
-    eintrag: 'Name und Foto bei Familie, Schule oder Verein',
+    frage: 'Gibt es Fotos von dir mit deinem vollen Namen – bei dir, bei deinen Eltern, bei Schule oder Verein? Oder wirst du auf Bildern markiert?',
+    eintrag: 'Fotos mit vollem Namen und Markierungen',
     chat: 'Patrizias Mama postete öffentlich auf Facebook, die Volksschule hatte ein Klassenfoto mit allen Namen.',
     fix: [
-      { t: 'Mit den Eltern reden: Posts nur für Freunde', wo: 'gemeinsam ansehen, was über dich öffentlich ist' },
-      { t: 'Schule oder Verein bitten, deinen Namen zu entfernen', wo: 'am besten gemeinsam mit Eltern oder Trainer*in' }
+      { t: 'Keine Bilder von dir mit vollständigem Namen', wo: 'weder bei dir noch bei Eltern, Schule oder Verein – mit den Eltern gemeinsam durchsehen' },
+      { t: 'Verein bitten, deinen Nachnamen zu entfernen', wo: 'auf Vereinsseiten reicht der erste Buchstabe des Nachnamens, z. B. „Patrizia L.“' },
+      { t: 'Markierungen auf Bildern nicht zulassen', wo: 'Instagram: Einstellungen und Privatsphäre → Markierungen und Erwähnungen → Markierungen manuell genehmigen; in anderen Apps ebenso', such: 'Markierungen' },
+      { t: 'Keine Bilder von dir im WhatsApp-Status', wo: 'Status nur für ausgewählte Kontakte: Einstellungen → Datenschutz → Status', such: 'Status' },
+      { t: 'Mit den Eltern reden: Posts über dich nur für Freunde', wo: 'gemeinsam ansehen, was über dich öffentlich ist' }
     ] },
   { id: 'kontakte', kat: 'gefunden', prio: 5, top: true,
     frage: 'Hast du einer App erlaubt, deine Kontakte (dein Adressbuch) hochzuladen?',
@@ -240,20 +243,22 @@ const SELBST = [
       { app: 'snapchat', t: 'Snapchat: nicht unter Vorschläge auftauchen', wo: 'Datenschutzkontrolle → Mich unter Vorschläge finden → aus', such: 'Vorschläge' }
     ] },
   { id: 'passwort', kat: 'erraten', prio: 2, top: true,
-    frage: 'Steckt in einem deiner Passwörter dein Name, Geburtsdatum, Spitzname oder Haustier?',
+    frage: 'Steckt in einem deiner Passwörter etwas über dich – dein Vor- oder Nachname, ein Spitzname, dein Geburtsdatum oder Geburtsjahr, dein Haustier?',
     eintrag: 'Passwort lässt sich erraten',
     chat: 'Stefans Passwort war Kurzname + Geburtsdatum, Sabrinas Spitzname + Geburtsjahr. Beides stand schon im Lorebook.',
     fix: [
-      { t: 'Neues Passwort: drei zufällige Wörter + Zahl + Zeichen', wo: 'lang statt kompliziert – nichts, was im Lorebook stehen könnte' },
+      { t: 'Nichts Persönliches im Passwort', wo: 'kein Geburtsdatum, kein Geburtsjahr, kein Spitzname, der auf deinen Vornamen schließen lässt (wie „Sabsi“ oder „Stef“), keine Kombination aus Vor- und Nachname, kein Haustier, keine Hausnummer' },
+      { t: 'Sicheres Passwort: ein Passwort-Satz mit mindestens 12 Zeichen', wo: 'Anfangsbuchstaben eines Satzes, z. B. „Ich esse morgens vor der Schule am liebsten Cornflakes mit Milch!“ → IemvdSalCmM! – dann ein paar Buchstaben durch Zahlen ersetzen (nicht dieses Beispiel nehmen)' },
       { t: 'Zuerst die E-Mail ändern, dann die anderen Konten', wo: 'über die E-Mail lässt sich jedes andere Passwort zurücksetzen' }
     ] },
   { id: 'gleich', kat: 'geholt', prio: 1, top: true,
     frage: 'Verwendest du dasselbe Passwort für mehrere Konten?',
-    eintrag: 'Ein Passwort öffnet alle Konten',
+    eintrag: 'Ein Passwort öffnet mehrere Konten',
     chat: 'Mit Stefans einem Passwort kam die Gruppe in Roblox, Discord, Instagram – und in die E-Mail. Darüber ließ sich jedes andere Konto übernehmen.',
     fix: [
-      { t: 'Für jedes wichtige Konto ein eigenes Passwort', wo: 'E-Mail zuerst, dann Instagram, Snapchat, TikTok …' },
-      { t: 'Passwörter nie weitergeben – auch nicht an Freund*innen', wo: 'Passwort-Manager oder Eltern helfen beim Merken' }
+      { t: 'Für jedes Konto ein eigenes Passwort – die E-Mail zuerst', wo: 'dann Instagram, Snapchat, TikTok … Ein erratenes Passwort sperrt sonst alle Türen auf' },
+      { t: 'Einen Passwort-Manager verwenden', wo: 'er merkt sich alle Passwörter und erfindet sichere für dich. Der im Handy reicht: iPhone App „Passwörter“, Android „Google Passwortmanager“ – am besten mit den Eltern einrichten', such: 'Passwörter' },
+      { t: 'Passwörter nie weitergeben – auch nicht an Freund*innen', wo: 'auch nicht „nur kurz“ oder als Liebesbeweis' }
     ] },
   { id: 'zweifaktor', kat: 'geholt', prio: 0, top: true,
     frage: 'Ist bei deinen wichtigsten Konten die Zwei-Faktor-Bestätigung (Code aufs Handy) aus – oder weißt du es nicht?',
@@ -267,14 +272,14 @@ const SELBST = [
       { t: 'E-Mail: Bestätigung in zwei Schritten', wo: 'im E-Mail-Konto unter Sicherheit – am besten mit den Eltern', such: 'zwei' }
     ] },
   { id: 'fremde', kat: 'erzaehlt', prio: 9,
-    frage: 'Erzählst du Leuten, die du nur online kennst, wo du zur Schule gehst, wann du Training hast oder wann du allein bist?',
-    eintrag: 'Schule, Training, Uhrzeiten – selbst erzählt',
-    chat: 'Patrizia, Stefan und Luise haben im Chat nach und nach alles selbst erzählt – weil es sich nett angefühlt hat.',
+    frage: 'Erzählst du Leuten, die du nur online kennst, Dinge aus deinem Leben – auch einfach so nebenbei? Wo du wohnst oder zur Schule gehst, was bei dir daheim los ist, wann du wo bist, wie es dir gerade geht …',
+    eintrag: 'Dinge aus deinem Leben – selbst erzählt',
+    chat: 'Patrizia, Stefan und Luise haben im Chat nach und nach alles selbst erzählt – meist nebenbei und weil es sich nett angefühlt hat.',
     fix: [
       { app: 'instagram', t: 'Instagram: keine Nachrichten von Fremden', wo: 'Nachrichten und Story-Antworten → Einstellungen für Nachrichten → Keine Anfragen erhalten', such: 'Nachrichten' },
       { app: 'tiktok', t: 'TikTok: Nachrichten nur von Freund*innen', wo: 'Datenschutz → Nachrichten senden', such: 'Nachrichten' },
       { app: 'snapchat', t: 'Snapchat: Kontakt nur von Freund*innen', wo: 'Datenschutzkontrolle → Mich kontaktieren → Freunde', such: 'kontaktieren' },
       { app: 'gaming', t: 'Discord: Direktnachrichten von Server-Mitgliedern aus', wo: 'Einstellungen → Privatsphäre & Sicherheit', such: 'Direktnachrichten' },
-      { t: 'Meine Regel: Wen ich nicht in echt kenne, bekommt keine Schule, keinen Ort, keine Uhrzeit', wo: 'auch nicht, wenn die Person nett ist' }
+      { t: 'Meine Regel: Wer mich nur online kennt, erfährt nichts über mein Leben', wo: 'auch nicht nebenbei: kein Wohnort, keine Schule, keine Familie, keine Uhrzeiten, keine Sorgen – auch wenn die Person nett ist' }
     ] }
 ];
