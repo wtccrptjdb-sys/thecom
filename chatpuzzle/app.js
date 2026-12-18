@@ -333,7 +333,7 @@
 
   // Sperrbildschirm mit Einstimmung: Foto der Person als Hintergrund, drei Gedanken und das Gefühl
   // erscheinen nacheinander – erst danach kommt die Benachrichtigung. Klick auf den Bildschirm = sofort alles.
-  function lockScreen(chat, onOpen, onBereit) {
+  function lockScreen(chat, onOpen, onBereit, onNachhaken) {
     const firstDate = chat.messages.find(m => m.t === 'date');
     const firstC = chat.messages.find(m => m.t === 'c');
     const [tag, rest] = firstDate.text.split(', ');
@@ -348,6 +348,7 @@
         el('span', { class: 'noti-kopf' }, el('b', {}, lk.app), el('span', {}, 'jetzt')),
         el('span', { class: 'noti-titel' }, lk.title),
         el('span', { class: 'noti-body' }, vorschau)));
+    const notis = el('div', { class: 'lock-notis' }, noti);
     const hinweis = el('div', { class: 'lock-hinweis', hidden: true }, game ? 'Klicke auf die Benachrichtigung' : 'Tippe auf die Benachrichtigung');
     const lock = el('div', { class: 'lock' + (chat.personImg ? ' mit-bild' : '') },
       chat.personImg ? el('div', { class: 'lock-bild', 'aria-hidden': 'true', style: 'background-image:url(' + chat.personImg + ')' }) : el('div', { class: 'lock-saeulen', 'aria-hidden': 'true' }),
@@ -357,7 +358,7 @@
       el('div', { class: 'lock-zeit' }, firstC.time),
       el('div', { class: 'lock-wer' }, '🎭 Du bist ' + chat.person),
       el('div', { class: 'lock-platz' }),
-      gedanken, noti, hinweis,
+      gedanken, notis, hinweis,
       game ? null : el('div', { class: 'lock-knoepfe', 'aria-hidden': 'true', html:
         '<span><svg viewBox="0 0 24 24"><path d="M8 2h8v3l-2 4v12a2 2 0 0 1-4 0V9L8 5z" fill="#fff"/><circle cx="12" cy="13" r="1.3" fill="#333"/></svg></span>' +
         '<span><svg viewBox="0 0 24 24"><path d="M4 7h3.2l1.6-2.2h6.4L16.8 7H20a1.5 1.5 0 0 1 1.5 1.5v10A1.5 1.5 0 0 1 20 20H4a1.5 1.5 0 0 1-1.5-1.5v-10A1.5 1.5 0 0 1 4 7z" fill="#fff"/><circle cx="12" cy="13.2" r="4" fill="#333"/><circle cx="12" cy="13.2" r="2.6" fill="#fff"/><circle cx="18.2" cy="9.6" r=".9" fill="#333"/></svg></span>' }),
@@ -375,10 +376,32 @@
       if (n < saetze.length) { blase(saetze[saetze.length - 1], true); n = saetze.length; }
       lock.classList.add('bereit');
       noti.hidden = false; hinweis.hidden = false;
+      vibriere();
+      if (onBereit) onBereit();
+      nachhaken();
+    };
+    const vibriere = () => {
       const ph = lock.closest('.iphone');
       if (ph && !ruhig) { ph.classList.remove('vibriert'); void ph.offsetWidth; ph.classList.add('vibriert'); }
-      if (onBereit) onBereit();
     };
+    // Nachhaken: Wird nicht geöffnet, schreibt der Kontakt alle 8 Sekunden nach und das Handy vibriert wieder
+    let nach = 0;
+    const nachhaken = () => setTimeout(() => {
+      if (!lock.isConnected || lock.classList.contains('weg')) return;
+      nach++;
+      if (nach <= 2) {
+        notis.prepend(el('button', { class: 'lock-noti nach', onclick: onOpen, 'aria-label': 'Benachrichtigung öffnen' },
+          el('span', { class: 'noti-icon', style: 'background:' + lk.farbe }, lk.app[0]),
+          el('span', { class: 'noti-text' },
+            el('span', { class: 'noti-kopf' }, el('b', {}, lk.app), el('span', {}, 'jetzt')),
+            el('span', { class: 'noti-titel' }, chat.contact || lk.title),
+            el('span', { class: 'noti-body' }, nach === 1 ? 'hat dir eine Nachricht geschickt' : 'hat dir ' + nach + ' Nachrichten geschickt'))));
+        notis.querySelectorAll('.lock-noti:not(:first-child) .noti-kopf span').forEach(t => { t.textContent = 'vor 1 Min.'; });
+      }
+      vibriere();
+      if (onNachhaken) onNachhaken(nach);
+      nachhaken();
+    }, 8000);
     const weiter = () => {
       if (fertig || !lock.isConnected && n > 0) return;
       if (n >= saetze.length) { timer = setTimeout(bereit, 900); return; }
@@ -386,7 +409,7 @@
       blase(t, n === saetze.length - 1); n++;
       timer = setTimeout(weiter, Math.max(4500, t.length * 80));
     };
-    lock.addEventListener('click', e => { if (!fertig && !noti.contains(e.target)) bereit(); });
+    lock.addEventListener('click', e => { if (!fertig && !notis.contains(e.target)) bereit(); });
     lock._ueberspringen = bereit;
     if (ruhig || !saetze.length) setTimeout(bereit, 0); else timer = setTimeout(weiter, 900);
     return lock;
@@ -548,6 +571,8 @@
     const lock = lockScreen(chat, oeffnen, () => {
       btnSkip.remove();
       status.textContent = (chat.start && chat.start.theme === 'game') ? '🖥️ Neue Nachricht im Spiel. Klicke auf die Benachrichtigung.' : '📱 Dein Handy vibriert. Tippe auf die Benachrichtigung.';
+    }, () => {
+      status.textContent = '📳 ' + chat.contact + ' schreibt nach. ' + ((chat.start && chat.start.theme === 'game') ? 'Klicke auf eine Benachrichtigung.' : 'Tippe auf eine Benachrichtigung.');
     });
     btnPause.onclick = () => {
       if (pausiert) { pausiert = false; btnPause.textContent = '⏸ Pause'; status.textContent = 'Lies in Ruhe mit.'; next(); }
