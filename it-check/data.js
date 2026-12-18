@@ -86,23 +86,23 @@ const SECURE = {
     { s: 'Fotos auf Vereins- oder Schulseiten entfernen lassen', wo: 'oder bitten, dass dein Gesicht unkenntlich gemacht wird' }
   ],
   instagram: [
-    { s: 'Privates Konto', wo: 'Einstellungen → Kontoprivatsphäre', schalter: true },
-    { s: 'Nachrichten nur von Leuten, denen du folgst', wo: 'Einstellungen → Nachrichten und Story-Antworten', schalter: true },
-    { s: 'Aktivitätsstatus aus', wo: 'Einstellungen → Nachrichten → Aktivitätsstatus anzeigen', schalter: true }
+    { s: 'Privates Konto', wo: 'Einstellungen und Privatsphäre → Konto-Privatsphäre', schalter: true },
+    { s: 'Keine Nachrichten von Fremden', wo: 'Nachrichten und Story-Antworten → Einstellungen für Nachrichten → Keine Anfragen erhalten', schalter: true },
+    { s: 'Zweistufige Authentifizierung', wo: 'Kontenübersicht → Passwort und Sicherheit', schalter: true }
   ],
   tiktok: [
-    { s: 'Privates Konto', wo: 'Einstellungen → Privatsphäre', schalter: true },
-    { s: 'Direktnachrichten nur von Freund*innen', wo: 'Einstellungen → Privatsphäre → Direktnachrichten', schalter: true },
-    { s: '„Konto anderen vorschlagen“ aus', wo: 'Einstellungen → Privatsphäre', schalter: true }
+    { s: 'Privates Konto', wo: 'Einstellungen und Datenschutz → Datenschutz', schalter: true },
+    { s: 'Nachrichten nur von Freund*innen', wo: 'Datenschutz → Nachrichten senden', schalter: true },
+    { s: '„Konto anderen vorschlagen“ aus', wo: 'Datenschutz → Konto anderen vorschlagen', schalter: true }
   ],
   facebook: [
     { s: 'Mit Eltern über öffentliche Posts reden', wo: 'Welche Fotos und Infos über dich sind bei ihnen öffentlich?' },
     { s: 'Beiträge nur für Freunde', wo: 'Einstellungen → Privatsphäre', schalter: true }
   ],
   snapchat: [
-    { s: 'Ghost-Modus auf der Snap Map', wo: 'Snap Map → Einstellungen', schalter: true },
-    { s: 'Kontaktieren nur durch Freunde', wo: 'Einstellungen → Datenschutz → Wer kann mich kontaktieren', schalter: true },
-    { s: '„Schnell hinzufügen“ aus', wo: 'Einstellungen → Datenschutz', schalter: true }
+    { s: 'Geistmodus auf der Snap Map', wo: 'Datenschutzkontrolle → Meinen Standort anzeigen', schalter: true },
+    { s: 'Kontakt nur von Freund*innen', wo: 'Datenschutzkontrolle → Mich kontaktieren → Freunde', schalter: true },
+    { s: '2-Faktoren-Bestätigung', wo: 'Einstellungen → 2-Faktoren-Bestätigung', schalter: true }
   ],
   youtube: [
     { s: 'Abos und Playlists privat', wo: 'Einstellungen → Datenschutz', schalter: true },
@@ -114,9 +114,9 @@ const SECURE = {
     { s: 'Anderer Benutzername als auf Instagram oder TikTok', wo: 'damit niemand deine Profile verknüpfen kann' }
   ],
   whatsapp: [
-    { s: 'Profilbild und Info nur für Kontakte', wo: 'Einstellungen → Datenschutz', schalter: true },
-    { s: 'Gruppen: nur Kontakte dürfen dich hinzufügen', wo: 'Einstellungen → Datenschutz → Gruppen', schalter: true },
-    { s: 'Unbekannte Anrufer stummschalten', wo: 'Einstellungen → Datenschutz → Anrufe', schalter: true }
+    { s: 'Verifizierung in zwei Schritten', wo: 'Einstellungen → Konto → PIN und E-Mail festlegen', schalter: true },
+    { s: 'Profilbild nur für Kontakte', wo: 'Einstellungen → Datenschutz → Profilbild', schalter: true },
+    { s: 'Gruppen: nur Kontakte dürfen dich hinzufügen', wo: 'Einstellungen → Datenschutz → Gruppen', schalter: true }
   ]
 };
 

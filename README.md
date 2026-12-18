@@ -14,6 +14,7 @@ Alles läuft als statische Webseite im Browser – **ohne Server, ohne Datenbank
 | Regelkarte | `it-check/regelkarte.html` | A4-Druckvorlage mit Unterschrift |
 | Hilfe | `hilfe/` | Hilfsangebote in Österreich, Verhalten bei Erpressung |
 | Hilfekarte | `hilfe/karte.html` | Scheckkartenformat, 8 pro A4 |
+| Privatsphäre-Check | `privatsphaere/` | Schritt-für-Schritt-Einstellungen für Instagram, WhatsApp, Snapchat, TikTok und Tipps zur Datensicherheit nach Saferinternet.at, druckbar als 2-seitiger Handzettel |
 | Für Lehrkräfte | `lehrkraefte.html` | Lösungsansicht, Direktlinks, Ablauf |
 | Impressum | `impressum.html` | Offenlegung, Datenschutz, Haftung |
 

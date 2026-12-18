@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Privatsphäre-Check: Instagram, WhatsApp, Snapchat, TikTok – The Com</title>
+  <link rel="stylesheet" href="../assets/style.css">
+  <style>
+    .ps-hero { text-align: center; margin: 6px auto 30px; max-width: 780px; }
+    .ps-hero h1 { font-size: clamp(2rem, 6vw, 3.4rem); line-height: 1.05; margin-bottom: .3em; }
+    .ps-hero h1 span { background: linear-gradient(transparent 60%, var(--gelb) 60%); padding: 0 .1em; }
+    .ps-hero p { font-size: 1.12rem; color: #34444b; }
+    .ps-so { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin: 0 auto 30px; max-width: 900px; padding: 0; list-style: none; counter-reset: so; }
+    .ps-so li { counter-increment: so; display: flex; align-items: center; gap: 8px; background: #fff; border: var(--rand); border-radius: 999px; padding: 6px 14px 6px 6px; box-shadow: var(--schatten-klein); font-weight: 700; }
+    .ps-so li::before { content: counter(so); display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--gelb); border: 2px solid var(--tinte); font-weight: 900; }
+
+    .ps-apps { display: grid; gap: 18px; max-width: 980px; margin: 0 auto 50px; }
+    details.ps-app { background: #fff; border: var(--rand); border-radius: var(--radius); box-shadow: var(--schatten); overflow: hidden; }
+    details.ps-app > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 14px; padding: 12px 16px; background: color-mix(in srgb, var(--f) 22%, #fff); border-bottom: 3px solid transparent; }
+    details.ps-app[open] > summary { border-bottom: var(--rand); }
+    details.ps-app > summary::-webkit-details-marker { display: none; }
+    details.ps-app > summary h2 { margin: 0; font-size: 1.5rem; flex: 1; }
+    details.ps-app > summary .plakette { width: 52px; height: 52px; font-size: 1.6rem; background: var(--f); }
+    .ps-stand { font-weight: 900; border: 2px solid var(--tinte); border-radius: 999px; padding: 2px 12px; background: #fff; white-space: nowrap; }
+    .ps-stand.voll { background: var(--gruen); color: #fff; }
+    .ps-pfeil::after { content: "▾"; font-size: 1.4rem; display: inline-block; transition: transform .2s; }
+    details[open] .ps-pfeil::after { transform: rotate(180deg); }
+    .ps-hinweis { margin: 12px 16px 0; font-size: .92rem; color: var(--grau); }
+    .ps-liste { list-style: none; margin: 0; padding: 8px 16px 16px; display: grid; gap: 10px; }
+    .ps-s { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; align-items: start; border: 2px solid var(--line); border-radius: 14px; padding: 10px 14px; transition: background .2s, border-color .2s; }
+    .ps-s.top { border-color: var(--tinte); }
+    .ps-s.an { background: var(--ok-soft); border-color: var(--ok); }
+    .ps-s input { width: 26px; height: 26px; margin: 2px 0 0; accent-color: var(--gruen); cursor: pointer; grid-row: span 3; }
+    .ps-s label { font-weight: 900; font-size: 1.08rem; cursor: pointer; }
+    .ps-s .stern { font-size: .78rem; font-weight: 900; background: var(--gelb); border: 2px solid var(--tinte); border-radius: 999px; padding: 0 8px; margin-left: 6px; vertical-align: 2px; }
+    .ps-weg { font-size: .95rem; }
+    .ps-weg b { font-weight: 800; }
+    .ps-weg .such { display: inline-block; margin-left: 6px; font-size: .85rem; font-weight: 800; background: var(--himmel); border: 2px solid var(--tinte); border-radius: 8px; padding: 0 7px; white-space: nowrap; }
+    .ps-warum { font-size: .92rem; color: var(--grau); }
+    .ps-warum::before { content: "💡 "; }
+    .ps-extra { font-size: .8rem; font-weight: 800; color: var(--warn); }
+
+    .ps-tipps { max-width: 980px; margin: 0 auto 50px; }
+    .ps-tipps h2, .ps-quelle h2 { font-size: clamp(1.4rem, 3.2vw, 2rem); }
+    .ps-tgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; padding: 0; list-style: none; counter-reset: tp; }
+    .ps-tgrid li { counter-increment: tp; background: #fff; border: var(--rand); border-radius: 16px; box-shadow: var(--schatten-klein); padding: 12px 14px 12px 52px; position: relative; }
+    .ps-tgrid li::before { content: counter(tp); position: absolute; left: 12px; top: 12px; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--f, var(--petrol)); color: #fff; font-weight: 900; border: 2px solid var(--tinte); }
+    .ps-tgrid b { display: block; font-size: 1.05rem; margin-bottom: 2px; }
+    .ps-tgrid span { font-size: .95rem; }
+    .ps-tgrid code { font-weight: 800; background: var(--himmel); padding: 0 4px; border-radius: 4px; }
+    .ps-tgrid li.notfall { --f: var(--rot); background: #fff0f2; }
+    .ps-quelle { max-width: 980px; margin: 0 auto 40px; font-size: .92rem; color: var(--grau); }
+    .ps-knoepfe { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-bottom: 30px; }
+
+    .ps-so li::before { flex: 0 0 auto; }
+    @media (max-width: 560px) {
+      details.ps-app > summary { gap: 8px; padding: 10px 12px; } details.ps-app > summary .plakette { width: 40px; height: 40px; font-size: 1.2rem; }
+      details.ps-app > summary h2 { font-size: 1.15rem; } .ps-stand { font-size: .75rem; padding: 2px 8px; }
+      .ps-so { flex-direction: column; align-items: stretch; } .ps-so li { font-size: .95rem; }
+      .ps-s { padding: 8px 10px; gap: 4px 10px; }
+    }
+    @media print {
+      .topbar, .ps-knoepfe, footer.site, .ps-pfeil, .ps-so { display: none !important; }
+      body { background: #fff; font-size: 10.5pt; }
+      .ps-hero { margin: 0 0 8px; } .ps-hero h1 { font-size: 20pt; } .ps-hero p { font-size: 10pt; }
+      details.ps-app { box-shadow: none; break-inside: avoid; border-width: 2px; }
+      details.ps-app > summary { padding: 4px 10px; } details.ps-app > summary .plakette { width: 30px; height: 30px; font-size: 1rem; }
+      @page { size: A4; margin: 8mm; }
+      .ps-apps { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 0 0 4px; max-width: none; }
+      .wrap { max-width: none; padding: 0; }
+      .ps-s .stern { font-size: 6.5pt; padding: 0 4px; }
+      .ps-weg .such { font-size: 7pt; padding: 0 3px; }
+      .ps-tgrid span { font-size: 8pt; } .ps-tgrid li { padding: 4px 6px 4px 30px; } .ps-tgrid li::before { width: 18px; height: 18px; font-size: 8pt; top: 5px; left: 6px; }
+      .ps-hero p { display: none; } .ps-hero h1 { margin: 0; }
+      .ps-s { padding: 2px 6px; gap: 1px 8px; border-width: 1.5px; } .ps-s label { font-size: 8.5pt; } .ps-weg { font-size: 7.5pt; line-height: 1.25; }
+      .ps-liste { gap: 3px; padding: 3px 6px 6px; } .ps-hinweis { font-size: 7pt; margin: 3px 6px 0; }
+      details.ps-app > summary { padding: 2px 8px; gap: 8px; } details.ps-app > summary h2 { font-size: 11pt; } details.ps-app > summary .plakette { width: 24px; height: 24px; font-size: .8rem; border-width: 2px; }
+      .ps-hero h1 { font-size: 17pt; }
+      .ps-hinweis { margin: 4px 8px 0; font-size: 8pt; }
+      .ps-s { font-size: 8.5pt; } .ps-s label { font-size: 9.5pt; } .ps-weg { font-size: 8.5pt; } .ps-s input { width: 14px; height: 14px; }
+      details.ps-app > summary h2 { font-size: 12pt; } .ps-stand { display: none; }
+      .ps-quelle h2 { display: none; } .ps-quelle { font-size: 7.5pt; margin: 6px 0 0; } .ps-quelle p + p { display: none; }
+      .ps-tgrid { font-size: 8.5pt; } .ps-tgrid b { font-size: 9.5pt; } .ps-tipps h2 { font-size: 14pt; margin: 0 0 6px; }
+      .ps-s { padding: 4px 8px; break-inside: avoid; } .ps-s .ps-warum { display: none; }
+      .ps-liste { padding: 4px 8px 8px; gap: 4px; }
+      .ps-tgrid { grid-template-columns: 1fr 1fr; gap: 6px; } .ps-tgrid li { box-shadow: none; padding: 6px 8px 6px 40px; break-inside: avoid; }
+      .ps-tgrid li::before { width: 22px; height: 22px; top: 6px; left: 8px; }
+      .ps-tipps { break-before: page; margin-bottom: 6px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="home" href=".././"><span class="marke" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span>The <b class="com">Com</b></span></a>
+    <span class="crumb">Privatsphäre-Check</span>
+    <a class="help-link" href="../hilfe/">🆘 Hilfe holen</a>
+  </header>
+
+  <main class="wrap">
+    <section class="ps-hero">
+      <h1><span>Mach dein Lorebook leer.</span></h1>
+      <p>Für Instagram, WhatsApp, Snapchat und TikTok: die wichtigsten Einstellungen Schritt für Schritt – und Tipps für deine Datensicherheit.</p>
+    </section>
+
+    <ol class="ps-so">
+      <li>App aufklappen</li>
+      <li>Die ⭐-Schalter zuerst</li>
+      <li>Abhaken, wenn umgestellt</li>
+      <li>Menü heißt anders? 🔎 Suchwort in die Einstellungs-Suche tippen</li>
+    </ol>
+
+    <div class="ps-apps" id="apps"></div>
+
+    <section class="ps-tipps" aria-labelledby="t-tipps">
+      <h2 id="t-tipps">🔐 Tipps für deine Datensicherheit</h2>
+      <ol class="ps-tgrid">
+        <li><b>Passwort-Satz statt Wort</b><span>Denk dir einen Satz aus und nimm die Anfangsbuchstaben: „Ich esse morgens vor der Schule am liebsten Cornflakes mit Milch!“ wird zu <code>IemvdSalCmM!</code> – dann noch ein paar Buchstaben durch Zahlen ersetzen.</span></li>
+        <li><b>Mindestens 12 Zeichen, nichts Persönliches</b><span>Kein Name, kein Geburtsdatum, kein Haustier, keine Hausnummer. Genau so wurden <code>14052009!</code>, <code>Stef11409</code> und <code>Sabsi2012!</code> erraten.</span></li>
+        <li><b>Jedes Konto ein eigenes Passwort</b><span>Sonst sperrt ein erratenes Passwort alle Türen auf. Ein Passwortmanager merkt sie sich für dich – auch der im Handy oder Browser reicht.</span></li>
+        <li><b>Zwei-Faktor einschalten – zuerst bei der E-Mail</b><span>Mit „Passwort vergessen?“ kommt man über die E-Mail in jedes andere Konto. Mit Zwei-Faktor braucht man zusätzlich einen Code von deinem Handy.</span></li>
+        <li><b>Codes nie weitergeben</b><span>Einen Bestätigungscode per SMS (z. B. 6-stellig von WhatsApp) gibst du niemandem – auch nicht „Freund*innen“, die angeblich ihren falsch geschickt haben.</span></li>
+        <li><b>Datenleck prüfen</b><span>Auf <a href="https://haveibeenpwned.com" target="_blank" rel="noopener">haveibeenpwned.com</a> siehst du, ob deine E-Mail-Adresse in einem Datenleck war. Betroffene Passwörter sofort ändern.</span></li>
+        <li><b>Name, Adresse, Nummer, Geburtsdatum</b><span>gehen Fremde nichts an – auch nicht „nebenbei“ im Chat oder im Profil.</span></li>
+        <li><b>Überall ein anderer Username</b><span>Gleicher Name auf TikTok, Snapchat und Instagram verknüpft alle deine Profile – so wurde Patrizia gefunden.</span></li>
+        <li><b>App-Berechtigungen prüfen</b><span>Braucht die App wirklich Standort, Kontakte, Kamera und Mikrofon? Im Handy unter Einstellungen → Apps → Berechtigungen.</span></li>
+        <li><b>Bildschirmsperre und Updates</b><span>Sperre mit PIN oder Fingerabdruck, Updates gleich installieren.</span></li>
+        <li><b>Fotos von anderen nur mit Erlaubnis</b><span>Jede*r hat das Recht am eigenen Bild. Frag, bevor du jemanden postest oder markierst – und bitte andere (auch Eltern und Verein), dich zu fragen.</span></li>
+        <li><b>Googel dich selbst</b><span>Deinen Namen und deinen Username in Anführungszeichen, z. B. <code>"Vorname Nachname"</code>. Was dich stört: Schule, Verein oder Eltern bitten, es zu löschen.</span></li>
+        <li class="notfall"><b>Fremde Anfrage? Erpresst?</b><span>Keine Anfragen von Fremden annehmen, dem Bauchgefühl trauen. Wenn dich jemand erpresst: nicht zahlen, nichts mehr schicken, Kontakt abbrechen, Screenshots als Beweis sichern – und sofort Hilfe holen: <a href="tel:147">147 Rat auf Draht</a>, Polizei. Nacktbilder unter 18 löschen lassen: <a href="https://takeitdown.ncmec.org/de/" target="_blank" rel="noopener">Take It Down</a>. <a href="../hilfe/">Alle Hilfe-Stellen →</a></span></li>
+      </ol>
+    </section>
+
+    <div class="ps-knoepfe">
+      <button class="btn" type="button" onclick="window.print()">🖨️ Als Handzettel drucken</button>
+      <a class="btn secondary" href="../hilfe/">🆘 Hilfe holen</a>
+    </div>
+
+    <section class="ps-quelle">
+      <h2>Quellen</h2>
+      <p>Die Schritte folgen den <a href="https://www.saferinternet.at/privatsphaere-leitfaeden" target="_blank" rel="noopener">Privatsphäre-Leitfäden von Saferinternet.at</a> (Instagram Stand Oktober 2023, TikTok Jänner 2024, Snapchat Juni 2023, WhatsApp März 2023; Wege für Android). Saferinternet.at schreibt selbst, dass die Leitfäden derzeit nicht aktualisiert werden können. Apps ändern ihre Menüs oft und auf dem iPhone heißen manche Punkte anders – darum steht bei jedem Schritt ein 🔎 Suchwort für die Suche in den Einstellungen. Mit „zusätzlich“ markierte Schritte stehen nicht im Leitfaden.</p>
+      <p>Die Tipps stammen aus den Saferinternet.at-Artikeln <a href="https://www.saferinternet.at/wie-erstellt-man-ein-sicheres-passwort-und-was-ist-die-zwei-faktor-authentifizierung" target="_blank" rel="noopener">„Wie erstellt man ein sicheres Passwort und was ist die Zwei-Faktor-Authentifizierung?“</a>, <a href="https://www.saferinternet.at/wie-kann-man-seine-persoenlichen-daten-im-internet-schuetzen" target="_blank" rel="noopener">„Wie kann man seine persönlichen Daten im Internet schützen?“</a> und <a href="https://www.saferinternet.at/wie-kann-ich-mich-gegen-sextortion-und-rachepornos-wehren" target="_blank" rel="noopener">„Wie kann ich mich gegen Sextortion und Rachepornos wehren?“</a>; die Tipps 5 und 8 kommen aus dem Workshop. Diese Seite speichert nichts: Die Haken verschwinden beim Neuladen.</p>
+    </section>
+  </main>
+
+  <footer class="site">
+    <div class="saeulen" aria-hidden="true"></div>
+    Workshop „The Com“ · <a href="../impressum.html">Impressum</a>
+  </footer>
+  <script src="../assets/saeulen.js"></script>
+  <script>
+  (function () {
+    // ⭐ = zuerst umstellen. such = Suchwort für die Einstellungs-Suche. extra = nicht im Saferinternet-Leitfaden.
+    const APPS = [
+      { id: 'instagram', name: 'Instagram', icon: '📷', f: 'var(--lila)',
+        hinweis: 'Start: dein Profil → ☰ (rechts oben) → „Einstellungen und Privatsphäre“.',
+        quelle: 'https://www.saferinternet.at/privatsphaere-leitfaeden/instagram',
+        s: [
+          { top: 1, t: 'Privates Konto', weg: '„Konto-Privatsphäre“ → „Privates Konto“ einschalten', such: 'privat', warum: 'Sonst sieht jede*r deine Fotos, Storys und deine Follower-Liste – genau daraus hat jay.k Patrizias Freundinnen gefunden.' },
+          { top: 1, t: 'Keine Nachrichten von Fremden', weg: '„Nachrichten und Story-Antworten“ → „Einstellungen für Nachrichten“ → „Andere Instagram-Nutzer“ → „Keine Anfragen erhalten“', such: 'Nachrichten', warum: 'Fremde können dich dann nicht mehr einfach anschreiben.' },
+          { top: 1, t: 'Zweistufige Authentifizierung', weg: '„Kontenübersicht“ → „Passwort und Sicherheit“ → „Zweistufige Authentifizierung“', such: 'zweistufig', warum: 'Auch wer dein Passwort errät, kommt ohne den Code von deinem Handy nicht hinein.' },
+          { t: 'Markierungen selbst bestätigen', weg: '„Markierungen und Erwähnungen“ → Markierungen manuell genehmigen', such: 'Markierungen', warum: 'Sonst tauchen Fotos von dir in fremden Profilen auf – wie bei Stefans Wandertag.' },
+          { t: 'Aktivitätsstatus ausschalten', weg: '„Nachrichten und Story-Antworten“ → „Aktivitätsstatus anzeigen“ → aus', such: 'Aktivitätsstatus', warum: 'Niemand sieht, wann du online bist – zum Beispiel spät nachts allein.' }
+        ] },
+      { id: 'whatsapp', name: 'WhatsApp', icon: '💬', f: 'var(--gruen)',
+        hinweis: 'Start: ⋮ (rechts oben) → „Einstellungen“. Auf dem iPhone: „Einstellungen“ unten rechts.',
+        quelle: 'https://www.saferinternet.at/privatsphaere-leitfaeden/whatsapp',
+        s: [
+          { top: 1, t: 'Verifizierung in zwei Schritten', weg: '„Konto“ → „Verifizierung in zwei Schritten“ → „Aktivieren“ → 6-stellige PIN wählen und E-Mail angeben', such: 'zwei Schritten', warum: 'Ohne deine PIN kann niemand dein WhatsApp auf einem anderen Handy übernehmen – auch nicht mit dem SMS-Code.' },
+          { top: 1, t: 'Profilbild nur für Kontakte', weg: '„Datenschutz“ → „Profilbild“ → „Meine Kontakte“', such: 'Profilbild', warum: 'Wer nur deine Nummer hat, sieht sonst dein Gesicht.' },
+          { top: 1, t: 'Gruppen: nur Kontakte dürfen dich hinzufügen', weg: '„Datenschutz“ → „Gruppen“ → „Meine Kontakte“', such: 'Gruppen', warum: 'Fremde können dich sonst einfach in Gruppen holen.' },
+          { t: '„Zuletzt online“ verbergen', weg: '„Datenschutz“ → „Zuletzt online und online“ → „Niemand“ oder „Meine Kontakte“', such: 'zuletzt online', warum: 'Fremde sehen nicht, wann und wie lange du am Handy bist.' },
+          { t: 'Unbekannte Anrufer stummschalten', extra: 1, weg: '„Datenschutz“ → „Anrufe“ → „Unbekannte Anrufer stummschalten“', such: 'Anrufe', warum: 'Anrufe von fremden Nummern klingeln nicht mehr.' }
+        ] },
+      { id: 'snapchat', name: 'Snapchat', icon: '👻', f: 'var(--gelb)',
+        hinweis: 'Start: dein Profil → ⚙️ (rechts oben) → „Datenschutzkontrolle“.',
+        quelle: 'https://www.saferinternet.at/privatsphaere-leitfaeden/snapchat',
+        s: [
+          { top: 1, t: 'Geistmodus auf der Snap Map', weg: '„Meinen Standort anzeigen“ → „Geistmodus“ einschalten → „Bis zum Ausschalten“', such: 'Standort', warum: 'Sonst sehen deine Freund*innen auf der Karte, wo du bist – auch nachts, wo du wohnst. So kam jay.k zu Patrizias Adresse.' },
+          { top: 1, t: 'Kontakt nur von Freund*innen', weg: '„Mich kontaktieren“ → „Freunde“', such: 'kontaktieren', warum: 'Fremde können dir dann keine Snaps schicken.' },
+          { top: 1, t: '2-Faktoren-Bestätigung', weg: '⚙️ → „2-Faktoren-Bestätigung“ → „Weiter“ → Methode wählen', such: '2-Faktor', warum: 'Wer sich auf einem fremden Handy anmelden will, braucht zusätzlich einen Code.' },
+          { t: 'Story nur für Freund*innen', weg: '„Meine Story anschauen“ → „Nur Freunde“ oder „Benutzerdefiniert“', such: 'Story', warum: 'Deine Story sehen nur die, die du ausgesucht hast.' },
+          { t: 'Nicht in Vorschlägen auftauchen', weg: '„Mich unter Vorschläge finden“ → aus', such: 'Vorschläge', warum: 'So schlägt dich Snapchat Fremden nicht als Freund*in vor.' }
+        ] },
+      { id: 'tiktok', name: 'TikTok', icon: '🎵', f: 'var(--petrol)',
+        hinweis: 'Start: Profil → ☰ (rechts oben) → „Einstellungen und Datenschutz“.',
+        quelle: 'https://www.saferinternet.at/privatsphaere-leitfaeden/tiktok',
+        s: [
+          { top: 1, t: 'Privates Konto', weg: '„Datenschutz“ → „Privates Konto“ einschalten', such: 'privat', warum: 'Nur Follower*innen, die du bestätigst, sehen deine Videos.' },
+          { top: 1, t: 'Nachrichten nur von Freund*innen', weg: '„Datenschutz“ → „Nachrichten senden“ → „Follower*innen, denen du ebenfalls folgst“ oder „Niemand“', such: 'Nachrichten', warum: 'Fremde können dir dann nicht schreiben.' },
+          { top: 1, t: '2-Stufen-Verifizierung', weg: '„Sicherheit“ → „2-Stufen-Verifizierung“ → Methode wählen', such: '2-Stufen', warum: 'Dein Konto bleibt zu, auch wenn jemand dein Passwort kennt.' },
+          { t: 'Dein Konto nicht anderen vorschlagen', weg: '„Datenschutz“ → „Konto anderen vorschlagen“ → alles ausschalten', such: 'vorschlagen', warum: 'So tauchst du nicht bei „Personen, die du kennen könntest“ auf – genau so finden Täter die Nächsten.' },
+          { t: 'Downloads, Duett und Stitch ausschalten', weg: '„Datenschutz“ → „Downloads“ aus; „Duett“ und „Stitch“ → „Nur ich“', such: 'Downloads', warum: 'Fremde können deine Videos sonst speichern und weiterverwenden – wie die 37 Screenshots von Patrizia.' }
+        ] }
+    ];
+    const h = (tag, attrs, ...kids) => { const n = document.createElement(tag); Object.entries(attrs || {}).forEach(([k, v]) => { if (k === 'class') n.className = v; else if (k === 'style') n.style.cssText = v; else n.setAttribute(k, v); }); kids.flat().forEach(k => k != null && n.append(k)); return n; };
+    const box = document.getElementById('apps');
+    APPS.forEach((a, k) => {
+      const stand = h('span', { class: 'ps-stand' }, '0 / ' + a.s.length);
+      const liste = h('ul', { class: 'ps-liste' }, a.s.map((s, j) => {
+        const id = a.id + '-' + j;
+        const cb = h('input', { type: 'checkbox', id });
+        const zeile = h('li', { class: 'ps-s' + (s.top ? ' top' : '') }, cb,
+          h('label', { for: id }, s.t, s.top ? h('span', { class: 'stern' }, '⭐ zuerst') : null),
+          h('div', { class: 'ps-weg' }, h('b', {}, 'So geht’s: '), s.weg, h('span', { class: 'such', title: 'Suchwort für die Suche in den Einstellungen' }, '🔎 ' + s.such), s.extra ? h('span', { class: 'ps-extra' }, ' · zusätzlich') : null),
+          h('div', { class: 'ps-warum' }, s.warum));
+        cb.addEventListener('change', () => {
+          zeile.classList.toggle('an', cb.checked);
+          const n = liste.querySelectorAll('input:checked').length;
+          stand.textContent = (n === a.s.length ? '✔ ' : '') + n + ' / ' + a.s.length + ' umgestellt';
+          stand.classList.toggle('voll', n === a.s.length);
+        });
+        return zeile;
+      }));
+      stand.textContent = '0 / ' + a.s.length + ' umgestellt';
+      const d = h('details', { class: 'ps-app', id: a.id, style: '--f:' + a.f },
+        h('summary', {}, h('span', { class: 'plakette' }, a.icon), h('h2', {}, a.name), stand, h('span', { class: 'ps-pfeil', 'aria-hidden': 'true' })),
+        h('p', { class: 'ps-hinweis' }, a.hinweis, ' ', h('a', { href: a.quelle, target: '_blank', rel: 'noopener' }, 'Leitfaden von Saferinternet.at')),
+        liste);
+      if (location.hash === '#' + a.id || (!location.hash && k === 0)) d.open = true;
+      box.append(d);
+    });
+    // Beim Drucken alles aufklappen
+    window.addEventListener('beforeprint', () => box.querySelectorAll('details').forEach(d => { d.dataset.war = d.open ? '1' : ''; d.open = true; }));
+    window.addEventListener('afterprint', () => box.querySelectorAll('details').forEach(d => { d.open = d.dataset.war === '1'; }));
+  })();
+  </script>
+</body>
+</html>

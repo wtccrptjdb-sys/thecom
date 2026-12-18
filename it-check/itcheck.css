@@ -318,3 +318,4 @@
   .auftakt-buch, .auftakt-text p, .lbk-e.neu, .bl, .bu-fazit, .schild.voll svg { animation: none !important; opacity: 1; }
   .fi-buch .lbk, .stempel { transition: none; }
 }
+.gs-mehr { display: block; margin: 0 14px 12px; font-weight: 800; font-size: .92rem; color: var(--orange-dunkel); }

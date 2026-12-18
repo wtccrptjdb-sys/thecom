@@ -543,7 +543,8 @@
             el('button', { class: 'sw' + (t.schalter ? '' : ' haken') + (st === 'done' ? ' an' : ''), type: 'button', role: 'switch', 'aria-checked': st === 'done' ? 'true' : 'false', 'aria-label': t.s, onclick: () => setze(key, 'done') }, el('i')),
             el('div', { class: 'sw-t' }, el('b', {}, t.s), el('small', {}, t.wo)),
             el('button', { class: 'tbtn later-b' + (st === 'later' ? ' on' : ''), title: 'Später', 'aria-label': 'Später', onclick: () => setze(key, 'later') }, '📌'));
-        })));
+        })),
+          ['instagram', 'whatsapp', 'snapchat', 'tiktok'].includes(p.id) ? el('a', { class: 'gs-mehr', href: '../privatsphaere/#' + p.id, target: '_blank', rel: 'noopener' }, '📋 Ganze Anleitung mit allen Schritten →') : null);
       d.addEventListener('toggle', () => { S.offen = S.offen || {}; S.offen[p.id] = d.open; });
       links.appendChild(d);
     });
