@@ -103,6 +103,7 @@
     const u = new URL(location.href); u.searchParams.set('chat', id); history.replaceState(null, '', u);
     if (TEACHER) { S.mode = 'solution'; renderResult(); }
     else renderPlay();
+    window.scrollTo({ top: 0 });
   }
 
   /* ---------- Chat-Darstellung ---------- */
@@ -318,37 +319,72 @@
   const TAGE = { Mo: 'Montag', Di: 'Dienstag', Mi: 'Mittwoch', Do: 'Donnerstag', Fr: 'Freitag', Sa: 'Samstag', So: 'Sonntag' };
   const vorname = chat => chat.person.split(',')[0];
 
+  // Kleiner Merkzettel neben dem Handy – die Einstimmung selbst läuft auf dem Sperrbildschirm
   function rollenKarte(chat) {
-    return el('div', { class: 'card rolle' },
-      el('div', { class: 'card-kopf', style: '--f:var(--gelb)' }, chat.personImg ? el('span', { class: 'plakette foto' }, el('img', { src: chat.personImg, alt: 'Profilbild von ' + chat.person.split(',')[0] })) : el('span', { class: 'plakette' }, '🎭'),
+    const game = chat.start && chat.start.theme === 'game';
+    return el('div', { class: 'card rolle klein' },
+      el('div', { class: 'card-kopf', style: '--f:var(--gelb)' }, chat.personImg ? el('span', { class: 'plakette foto' }, el('img', { src: chat.personImg, alt: 'Profilbild von ' + vorname(chat) })) : el('span', { class: 'plakette' }, '🎭'),
         el('div', {}, el('div', { class: 'small', style: 'font-weight:700' }, chat.label), el('h2', {}, 'Du bist ' + chat.person))),
-      chat.rolle.map(t => el('p', {}, t)),
       el('p', { class: 'gefuehl' }, '💭 ', chat.gefuehl),
-      chat.personImg ? el('p', { class: 'muted small ki-hinweis' }, '🤖 Die Profilbilder in diesem Chat sind KI-generiert und zeigen erfundene Personen.') : null,
-      el('div', { class: 'notice', style: 'margin:14px 0 0' },
-        el('strong', {}, (chat.start && chat.start.theme === 'game') ? 'Das ist jetzt dein Bildschirm. ' : 'Das ist jetzt dein Handy. '),
-        'Lies jede Nachricht so, als wäre sie an dich geschrieben. Achte darauf, was sie in dir auslöst.')
-    );
+      el('p', { style: 'margin:10px 0 0' }, el('strong', {}, game ? 'Das ist jetzt dein Bildschirm. ' : 'Das ist jetzt dein Handy. '), 'Lies jede Nachricht so, als wäre sie an dich geschrieben. Achte darauf, was sie in dir auslöst.'),
+      chat.personImg ? el('p', { class: 'muted small ki-hinweis' }, '🤖 Die Profilbilder in diesem Chat sind KI-generiert und zeigen erfundene Personen.') : null);
   }
 
-  function lockScreen(chat, onOpen) {
+  // Sperrbildschirm mit Einstimmung: Foto der Person als Hintergrund, drei Gedanken und das Gefühl
+  // erscheinen nacheinander – erst danach kommt die Benachrichtigung. Klick auf den Bildschirm = sofort alles.
+  function lockScreen(chat, onOpen, onBereit) {
     const firstDate = chat.messages.find(m => m.t === 'date');
     const firstC = chat.messages.find(m => m.t === 'c');
     const [tag, rest] = firstDate.text.split(', ');
     const lk = chat.lock;
+    const game = chat.start && chat.start.theme === 'game';
+    const ruhig = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
     const vorschau = (firstC.text || firstC.media || '').slice(0, 90) + ((firstC.text || '').length > 90 ? '…' : '');
-    return el('div', { class: 'lock' },
-      el('div', { class: 'lock-saeulen', 'aria-hidden': 'true' }),
+    const gedanken = el('div', { class: 'lock-gedanken' });
+    const noti = el('button', { class: 'lock-noti', hidden: true, onclick: onOpen, 'aria-label': 'Benachrichtigung öffnen' },
+      el('span', { class: 'noti-icon', style: 'background:' + lk.farbe }, lk.app[0]),
+      el('span', { class: 'noti-text' },
+        el('span', { class: 'noti-kopf' }, el('b', {}, lk.app), el('span', {}, 'jetzt')),
+        el('span', { class: 'noti-titel' }, lk.title),
+        el('span', { class: 'noti-body' }, vorschau)));
+    const hinweis = el('div', { class: 'lock-hinweis', hidden: true }, game ? 'Klicke auf die Benachrichtigung' : 'Tippe auf die Benachrichtigung');
+    const lock = el('div', { class: 'lock' + (chat.personImg ? ' mit-bild' : '') },
+      chat.personImg ? el('div', { class: 'lock-bild', 'aria-hidden': 'true', style: 'background-image:url(' + chat.personImg + ')' }) : el('div', { class: 'lock-saeulen', 'aria-hidden': 'true' }),
+      chat.personImg ? el('div', { class: 'lock-foto', 'aria-hidden': 'true', style: 'background-image:url(' + chat.personImg + ')' }) : null,
       el('div', { class: 'lock-datum' }, (TAGE[tag] || tag) + ', ' + rest),
       el('div', { class: 'lock-zeit' }, firstC.time),
-      el('button', { class: 'lock-noti', onclick: onOpen, 'aria-label': 'Benachrichtigung öffnen' },
-        el('span', { class: 'noti-icon', style: 'background:' + lk.farbe }, lk.app[0]),
-        el('span', { class: 'noti-text' },
-          el('span', { class: 'noti-kopf' }, el('b', {}, lk.app), el('span', {}, 'jetzt')),
-          el('span', { class: 'noti-titel' }, lk.title),
-          el('span', { class: 'noti-body' }, vorschau))),
-      el('div', { class: 'lock-hinweis' }, (chat.start && chat.start.theme === 'game') ? 'Klicke auf die Benachrichtigung' : 'Tippe auf die Benachrichtigung')
-    );
+      el('div', { class: 'lock-wer' }, '🎭 Du bist ' + chat.person),
+      el('div', { class: 'lock-platz' }),
+      gedanken, noti, hinweis,
+      game ? null : el('div', { class: 'lock-knoepfe', 'aria-hidden': 'true' }, el('span', {}, '🔦'), el('span', {}, '📷')));
+
+    const saetze = (chat.einstimmung || chat.rolle || []).concat([chat.gefuehl]);
+    let n = 0, fertig = false, timer = null;
+    // Immer nur ein Gedanke auf einmal – das Gesicht soll sichtbar bleiben
+    const blase = (t, letzte) => {
+      gedanken.querySelectorAll('.lock-g').forEach(g => { g.classList.add('geht'); setTimeout(() => g.remove(), 400); });
+      gedanken.append(el('div', { class: 'lock-g' + (letzte ? ' gefuehl' : '') }, el('span', { 'aria-hidden': 'true' }, '💭'), el('span', {}, t)));
+    };
+    const bereit = () => {
+      if (fertig) return; fertig = true; clearTimeout(timer);
+      if (n < saetze.length) { blase(saetze[saetze.length - 1], true); n = saetze.length; }
+      lock.classList.add('bereit');
+      noti.hidden = false; hinweis.hidden = false;
+      const ph = lock.closest('.iphone');
+      if (ph && !ruhig) { ph.classList.remove('vibriert'); void ph.offsetWidth; ph.classList.add('vibriert'); }
+      if (onBereit) onBereit();
+    };
+    const weiter = () => {
+      if (fertig || !lock.isConnected && n > 0) return;
+      if (n >= saetze.length) { timer = setTimeout(bereit, 900); return; }
+      const t = saetze[n];
+      blase(t, n === saetze.length - 1); n++;
+      timer = setTimeout(weiter, Math.max(2600, t.length * 48));
+    };
+    lock.addEventListener('click', e => { if (!fertig && !noti.contains(e.target)) bereit(); });
+    lock._ueberspringen = bereit;
+    if (ruhig || !saetze.length) setTimeout(bereit, 0); else timer = setTimeout(weiter, 900);
+    return lock;
   }
 
   function renderPlay() {
@@ -366,7 +402,8 @@
     const btnPause = el('button', { class: 'btn ghost small', disabled: true }, '⏸ Pause');
     let pausiert = false, tippt = null;
     const btnGo = el('button', { class: 'btn', disabled: true, onclick: () => { S.mode = 'analyse'; renderAnalyse(); window.scrollTo({ top: 0 }); } }, 'Weiter zur Analyse →');
-    const status = el('p', { class: 'muted small', style: 'margin:0' }, (chat.start && chat.start.theme === 'game') ? '🖥️ Neue Nachricht im Spiel. Klicke auf die Benachrichtigung.' : '📱 Dein Handy vibriert. Tippe auf die Benachrichtigung.');
+    const status = el('p', { class: 'muted small', style: 'margin:0' }, '🎭 Schau auf ' + ((chat.start && chat.start.theme === 'game') ? 'den Bildschirm' : 'das Handy') + ': Wer bist du gerade?');
+    const btnSkip = el('button', { class: 'btn ghost small', onclick: () => lock._ueberspringen() }, '⏩ Einstimmung überspringen');
     const reflexion = el('div', { class: 'card reflexion', hidden: true },
       el('div', { class: 'card-kopf', style: '--f:var(--lila)' }, el('span', { class: 'plakette' }, '⏸️'), el('h3', {}, 'Kurz innehalten')),
       el('p', {}, 'Bevor du den Chat analysierst – bleib noch einen Moment in deiner Rolle als ' + vorname(chat) + ':'),
@@ -381,7 +418,7 @@
       el('div', { class: 'side' },
         rollenKarte(chat),
         reflexion,
-        el('div', { class: 'card' }, status, el('div', { class: 'controls' }, btnPause, btnAll, btnGo))
+        el('div', { class: 'card' }, status, el('div', { class: 'controls' }, btnSkip, btnPause, btnAll, btnGo))
       )
     ));
 
@@ -503,7 +540,10 @@
       status.textContent = 'Lies in Ruhe mit. Du kannst den Chat auch sofort ganz anzeigen.';
       playTimer = setTimeout(next, 600);
     };
-    const lock = lockScreen(chat, oeffnen);
+    const lock = lockScreen(chat, oeffnen, () => {
+      btnSkip.remove();
+      status.textContent = (chat.start && chat.start.theme === 'game') ? '🖥️ Neue Nachricht im Spiel. Klicke auf die Benachrichtigung.' : '📱 Dein Handy vibriert. Tippe auf die Benachrichtigung.';
+    });
     btnPause.onclick = () => {
       if (pausiert) { pausiert = false; btnPause.textContent = '⏸ Pause'; status.textContent = 'Lies in Ruhe mit.'; next(); }
       else { pausiert = true; stopPlay(); if (tippt) { tippt.typing.remove(); i = tippt.idx; tippt = null; } btnPause.textContent = '▶ Weiter'; status.textContent = 'Pausiert.'; }

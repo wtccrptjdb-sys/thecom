@@ -102,6 +102,12 @@ const CHATS = [
       'Heute hast du ein neues Tanzvideo hochgeladen. Zwei Wochen hast du an der Choreo geübt. Seitdem schaust du immer wieder nach, ob jemand reagiert …'
     ],
     gefuehl: 'Du wünschst dir, dass jemand sieht, wie viel Arbeit in dem Video steckt.',
+    // Einstimmung auf dem Sperrbildschirm: drei kurze Gedanken, dann das Gefühl
+    einstimmung: [
+      'Tanzen ist dein Ding – zweimal die Woche im Verein, Dienstag und Donnerstag.',
+      'Sophie, deine beste Freundin, ist seit Wochen komisch zu dir. Und Mama nervt wegen dem Handy.',
+      'Heute hast du ein neues Tanzvideo hochgeladen. Zwei Wochen Arbeit. Seitdem schaust du ständig, ob jemand reagiert …'
+    ],
     lock: { app: 'TikTok', farbe: '#111', title: 'jay.k hat dein Video kommentiert' },
     // Animation nach dem Auswerten: was mit den gesammelten Daten passiert
     lorebook: { titel: 'Lorebook · Patrizia L.', ziel: 'Patrizia L.', datei: 'lorebook_patrizia.pdf',
@@ -361,6 +367,12 @@ const CHATS = [
       'Online ist das anders. Da respektieren dich die Leute, wenn du gut spielst. Gerade hast du mit einem Team, das du gar nicht kennst, eine Runde gewonnen – fast allein …'
     ],
     gefuehl: 'Du willst irgendwo dazugehören – zu Leuten, die dich feiern.',
+    // Einstimmung auf dem Sperrbildschirm: drei kurze Gedanken, dann das Gefühl
+    einstimmung: [
+      'Nach der Schule zockst du fast jeden Tag Roblox. Da bist du richtig gut.',
+      'In Mathe läuft es mies, dein Vater ist deswegen oft sauer. In der Klasse bist du meistens einfach nur da.',
+      'Gerade hast du mit einem Team, das du gar nicht kennst, eine Runde gewonnen – fast allein …'
+    ],
     lock: { app: 'Roblox', farbe: '#e2231a', title: 'Neue Nachricht von Vexx' },
     lorebook: { titel: 'Lorebook · stef_thegoat11409', ziel: 'Stefan', datei: 'lorebook_stef.zip',
       extra: [{ quelle: 'Discord', feld: 'Stimme', wert: 'Voice-Channel mitgeschnitten' }],
@@ -650,6 +662,12 @@ const CHATS = [
       'Heute Nacht hast du auf TikTok einen traurigen Edit gepostet: „niemand würds merken, wenn ich weg wär“. Eigentlich glaubst du nicht, dass irgendwer reagiert …'
     ],
     gefuehl: 'Du willst endlich irgendwo dazugehören – und nicht mehr allein sein.',
+    // Einstimmung auf dem Sperrbildschirm: drei kurze Gedanken, dann das Gefühl
+    einstimmung: [
+      'Im Sommer haben sich deine Eltern getrennt. Mit Mama bist du von Steyr nach Linz gezogen. Sie hat oft Nachtdienst.',
+      'In der neuen Klasse kennst du niemanden, in der Pause sitzt du allein. Jana, deine Freundin aus Steyr, schreibt kaum noch.',
+      'Heute Nacht hast du auf TikTok einen traurigen Edit gepostet: „niemand würds merken, wenn ich weg wär“ …'
+    ],
     lock: { app: 'TikTok', farbe: '#111', title: 'mara hat dein Video kommentiert' },
     // Zwei verknüpfte Lorebooks: Luise ist nur die „Tür“ zu Sabrina, die mit der Reichweite
     lorebook: { titel: 'Lorebooks · Luise → Sabrina', ziel: 'Sabrina', reichweite: '📈 3.000 Follower', datei: 'luise_sabrina.zip',

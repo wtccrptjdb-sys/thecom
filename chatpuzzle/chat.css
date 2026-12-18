@@ -277,7 +277,41 @@
   animation: atmen 2s ease-in-out infinite;
 }
 @keyframes atmen { 50% { opacity: .4; } }
-@media (prefers-reduced-motion: reduce) { .lock-noti, .lock-hinweis { animation: none; } .lock { transition: none; } }
+/* Einstimmung: Foto als Hintergrund, Gedanken, dann die Benachrichtigung */
+.lock-bild { position: absolute; inset: -30px; background: #333 center / cover no-repeat; filter: blur(22px) brightness(.8) saturate(1.1); }
+/* scharfes Foto oben, unten weich in den unscharfen Hintergrund auslaufend */
+.lock-foto { position: absolute; left: 0; right: 0; top: 25%; aspect-ratio: 1; background: center / cover no-repeat;
+  -webkit-mask: linear-gradient(transparent, #000 14%, #000 70%, transparent); mask: linear-gradient(transparent, #000 14%, #000 70%, transparent); }
+.lock-datum, .lock-zeit, .lock-wer, .lock-platz, .lock-gedanken, .lock .lock-noti { position: relative; z-index: 2; }
+.lock .lock-hinweis, .lock .lock-knoepfe { z-index: 2; }
+.lock .lock-noti[hidden], .lock .lock-hinweis[hidden] { display: none; }
+.lock.mit-bild::before { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: linear-gradient(rgba(0,0,0,.42), rgba(0,0,0,.05) 32%, rgba(0,0,0,.05) 45%, rgba(0,0,0,.6) 100%); }
+.lock.mit-bild .lock-zeit { margin-bottom: calc(var(--u) * 10); text-shadow: 0 2px 14px rgba(0,0,0,.25); }
+.lock-wer { font-size: calc(var(--u) * 14); font-weight: 700; padding: calc(var(--u) * 5) calc(var(--u) * 14); border-radius: 999px;
+  background: rgba(255,255,255,.22); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+.lock-platz { flex: 1; }
+.lock-gedanken { width: calc(100% - var(--u) * 24); display: flex; flex-direction: column; gap: calc(var(--u) * 7); margin-bottom: calc(var(--u) * 8); }
+.lock-g { display: flex; gap: calc(var(--u) * 8); align-items: flex-start; text-align: left;
+  font-size: calc(var(--u) * 14.5); line-height: 1.35; color: #fff;
+  background: rgba(25,25,35,.5); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+  border-radius: calc(var(--u) * 18); padding: calc(var(--u) * 10) calc(var(--u) * 14);
+  animation: gedanke .6s ease-out both; }
+.lock-g.gefuehl { background: rgba(255,255,255,.88); color: #111; font-weight: 800; font-size: calc(var(--u) * 15.5); }
+.lock-gedanken { position: relative; min-height: calc(var(--u) * 60); justify-content: flex-end; }
+.lock-g.geht { position: absolute; left: 0; right: 0; bottom: 0; animation: gedankeWeg .4s ease-in forwards; }
+@keyframes gedankeWeg { to { opacity: 0; transform: translateY(-14px); } }
+@keyframes gedanke { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.lock.mit-bild, .lock:has(.lock-gedanken) { padding-bottom: calc(var(--u) * 122); }
+.lock .lock-noti { animation: rein .6s cubic-bezier(.2,.9,.3,1.2) both; }
+.lock .lock-hinweis { position: absolute; bottom: calc(var(--u) * 92); }
+.lock-knoepfe { position: absolute !important; left: calc(var(--u) * 44); right: calc(var(--u) * 44); bottom: calc(var(--u) * 34); display: flex; justify-content: space-between; pointer-events: none; }
+.lock-knoepfe span { width: calc(var(--u) * 50); height: calc(var(--u) * 50); border-radius: 50%; display: grid; place-items: center; font-size: calc(var(--u) * 20);
+  background: rgba(40,40,50,.45); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+.iphone.vibriert { animation: vibriert .5s linear; }
+@keyframes vibriert { 10%, 50%, 90% { transform: translateX(-3px) rotate(-.4deg); } 30%, 70% { transform: translateX(3px) rotate(.4deg); } }
+.rolle.klein .gefuehl { margin-top: 12px; }
+@media (prefers-reduced-motion: reduce) { .lock-noti, .lock-hinweis, .lock-g, .lock .lock-noti, .iphone.vibriert { animation: none; } .lock { transition: none; } }
 
 /* ---------- Rollenkarte ---------- */
 .rolle p { font-size: 1.02rem; }
@@ -476,6 +510,18 @@
 .iphone.pc .lock { padding-top: 40px; }
 .iphone.pc .lock-zeit { font-size: 64px; margin-bottom: 22px; }
 .iphone.pc .lock-noti { width: 60%; }
+.iphone.pc .lock { padding-top: 22px; }
+.iphone.pc .lock.mit-bild .lock-zeit { font-size: 46px; margin-bottom: 6px; }
+.iphone.pc .lock-wer { font-size: 12px; }
+.iphone.pc .lock-foto { top: 0; bottom: 0; left: 50%; right: auto; height: 100%; transform: translateX(-50%); -webkit-mask: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent); mask: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent); }
+.iphone.pc .lock.mit-bild { align-items: flex-start; padding-left: 26px; }
+.iphone.pc .lock-gedanken { position: absolute; right: 18px; top: 22px; width: 34%; }
+.iphone.pc .lock .lock-noti { position: absolute; right: 18px; bottom: 30px; width: 44%; }
+.iphone.pc .lock .lock-hinweis { right: 18px; width: 44%; text-align: center; }
+.iphone.pc .lock-g { font-size: 12px; padding: 6px 10px; border-radius: 12px; }
+.iphone.pc .lock-g.gefuehl { font-size: 12.5px; }
+.iphone.pc .lock.mit-bild { padding-bottom: 30px; }
+.iphone.pc .lock .lock-hinweis { bottom: 8px; font-size: 12px; }
 .iphone.geraet-neu { animation: geraetNeu .5s ease-out; }
 @keyframes geraetNeu { from { opacity: 0; transform: translateY(20px) scale(.96); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .iphone.geraet-neu { animation: none; } }
@@ -886,3 +932,4 @@ path.lb-l { fill: none; }
 .lb-nz-bez { position: absolute; transform: translate(-50%, -50%); z-index: 3; white-space: nowrap; font-weight: 900; font-size: 15px; background: var(--gelb); border: 2px solid var(--tinte); border-radius: 999px; padding: 3px 12px; box-shadow: 2px 2px 0 var(--tinte); animation: lbPopZ .4s; }
 .lb-nz-fazit { display: none; margin-top: 12px; font-weight: 800; font-size: 19px; line-height: 1.35; background: var(--gelb); border: var(--rand); border-radius: 14px; padding: 10px 16px; }
 .lb-nz-fazit.da { display: block; animation: lbPop .4s; }
+.iphone.pc .lock .noti-text { font-size: 13px; } .iphone.pc .lock .noti-kopf { font-size: 11px; }
