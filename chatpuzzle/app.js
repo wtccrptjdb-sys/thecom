@@ -915,10 +915,18 @@
       f.remove();
     }
 
-    // Einträge: was im Chat verraten wurde (trägt der Täter ein), was andere von außen dazulegen, was daraus erraten wird
-    // Mit lb.tuer gibt es zwei Lorebooks: links die „Tür“ (Luise), rechts das eigentliche Ziel (Sabrina)
-    const T = lb.tuer, TX = 130;
-    const W = 1000, H = 640, CX = T ? 635 : 500, CY = 320;
+    // Ein Lorebook, das wächst: innen was aus dem Chat kommt (bzw. von außen ergänzt oder erraten wird), außen der digitale Fußabdruck.
+    // Mit lb.tuer steht links zusätzlich die „Tür“ (Luise), über die die Gruppe an das eigentliche Ziel (Sabrina) herankommt.
+    const T = lb.tuer, TX = 105;
+    const W = 1240, H = 880, CX = T ? 720 : 620, CY = 440;
+    const BOGEN = T ? { a0: -8 * Math.PI / 9, span: 16 * Math.PI / 9 } : { a0: -Math.PI / 2, span: 2 * Math.PI };
+    const INNEN = T ? { rx: 265, ry: 215 } : { rx: 325, ry: 210 }, AUSSEN = T ? { rx: 445, ry: 385 } : { rx: 530, ry: 380 };
+    // Farben je Herkunft – sichtbar, ohne die Einträge lesen zu müssen
+    const KAT = {
+      erzaehlt: { farbe: '#FF8A5B', icon: '💬', label: T ? 'von ' + T.ziel + ' erzählt' : 'selbst erzählt' },
+      erraten: { farbe: '#A57C9E', icon: '🔑', label: 'erraten' },
+      gefunden: { farbe: '#4F9EA0', icon: '🔎', label: 'woanders gefunden' }
+    };
     const helfer = ['acc_7731', 'ghost.22', 'n0_name', 'xx_4040', 'k1ng_lnz'];
     const eintraege = chat.steckbrief.filter(f => !(T && f.buch === 'tuer')).map(f => {
       const i = (f.bei || []).length ? chat.messages.findIndex(m => (m.phase || 0) < 4 && f.bei.some(b => heu(m).includes(b)) && (!f.nurIch || m.t === 'v')) : -1;
@@ -926,6 +934,7 @@
       const q = (f.extern || [])[0];
       return { f, feld: f.feld, wert: f.wert, quelle: q, icon: qIcon(q), extern: true };
     }).concat((lb.extra || []).map(x => ({ feld: x.feld, wert: x.wert, quelle: x.quelle, icon: qIcon(x.quelle), extern: true })));
+    const katVon = e => e.f && e.f.aus ? 'erraten' : e.extern ? 'gefunden' : 'erzaehlt';
     const ausChat = eintraege.filter(e => !e.extern).sort((a, b) => a.i - b.i);
     // Was im Chat stand UND auch draußen zu finden ist, bestätigt jemand anderer (z. B. Geburtsdatum über Google)
     const bestaetigt = ausChat.filter(e => (e.f.extern || []).length).map(e => ({ ergaenzt: e, quelle: e.f.extern[0], icon: qIcon(e.f.extern[0]) }));
@@ -936,34 +945,76 @@
     const reihe = ausChat.concat(vonAussen, erraten);
     const knotenReihe = reihe.filter(e => !e.ergaenzt);
     knotenReihe.forEach((e, j) => {
-      if (T) { const w = -8 * Math.PI / 9 + (j + .5) * (16 * Math.PI / 9) / knotenReihe.length; e.x = CX + 280 * Math.cos(w); e.y = CY + 262 * Math.sin(w); }
-      else { const w = -Math.PI / 2 + (j + .5) * 2 * Math.PI / knotenReihe.length; e.x = CX + 385 * Math.cos(w); e.y = CY + 248 * Math.sin(w); }
+      e.w = BOGEN.a0 + (j + .5) * BOGEN.span / knotenReihe.length;
+      e.x = CX + INNEN.rx * Math.cos(e.w); e.y = CY + INNEN.ry * Math.sin(e.w);
     });
+    bestaetigt.forEach(e => { e.x = e.ergaenzt.x; e.y = e.ergaenzt.y; });
+    // Fußabdruck außen: jeder Fund landet möglichst nahe bei dem Eintrag, zu dem er gehört
+    const FA = (lb.fussabdruck || {}).quellen || [];
+    (function verteile() {
+      const n = FA.length; if (!n) return;
+      FA.forEach((q, k) => { const a = knotenReihe.find(e => e.feld === q.anker); q.wunsch = a ? a.w : BOGEN.a0 + (k + .5) * BOGEN.span / n; });
+      const sortiert = FA.slice().sort((a, b) => a.wunsch - b.wunsch);
+      if (T) sortiert.forEach((q, k) => { q.w = BOGEN.a0 + (k + .5) * BOGEN.span / n; });
+      else {
+        let best = null;
+        for (let t = 0; t < 24; t++) {
+          const off = -Math.PI / 2 + t * (2 * Math.PI / n) / 24;
+          for (let rr = 0; rr < n; rr++) {
+            const ws = sortiert.map((q, k) => off + ((k + rr) % n) * 2 * Math.PI / n);
+            let sum = 0;
+            sortiert.forEach((q, k) => { let d = Math.abs(ws[k] - q.wunsch) % (2 * Math.PI); if (d > Math.PI) d = 2 * Math.PI - d; sum += d * d; });
+            if (!best || sum < best.sum) best = { sum, ws };
+          }
+        }
+        sortiert.forEach((q, k) => { q.w = best.ws[k]; });
+      }
+      FA.forEach(q => { q.x = CX + AUSSEN.rx * Math.cos(q.w); q.y = CY + AUSSEN.ry * Math.sin(q.w); });
+    })();
     // Einträge im Lorebook der „Tür“: aus dem Chat, untereinander links
     const tuerE = !T ? [] : T.vorher.concat(T.nachher).map((f, j) => {
       const i = chat.messages.findIndex(m => f.bei.some(b => heu(m).includes(b)));
       const th = themeAt(chat, Math.max(0, i));
       return { f, feld: f.feld, wert: f.wert, i, quelle: PLATTFORM[th].split(' ·')[0], icon: PLATTFORM_ICON[th] || '💬', zitat: f.zitat || (i >= 0 ? ausschnitt(chat.messages[i], f.bei) : ''), wer: chat.contact,
-        x: TX, y: [48, 132, 216, 424, 508, 592][j] };
+        x: TX, y: [80, 200, 320, 560, 680, 800][j] };
     });
-    bestaetigt.forEach(e => { e.x = e.ergaenzt.x; e.y = e.ergaenzt.y; });
 
-    let map, inhalt, svg, zentrum, tuerBuch, mitglieder, verlauf, uhr = 20 * 60 + 14;
+    let map, inhalt, svg, zentrum, tuerBuch, mitglieder, verlauf, legende, zahl, uhr = 20 * 60 + 14;
+    const zaehl = { erzaehlt: 0, erraten: 0, gefunden: 0 };
+    function zaehle(k) {
+      zaehl[k]++;
+      const b = legende.querySelector('[data-k="' + k + '"] b');
+      b.textContent = zaehl[k]; b.classList.remove('plus'); void b.offsetWidth; b.classList.add('plus');
+      const n = zaehl.erzaehlt + zaehl.erraten + zaehl.gefunden;
+      zahl.textContent = n + (n === 1 ? ' Eintrag' : ' Einträge');
+      zahl.classList.remove('plus'); void zahl.offsetWidth; zahl.classList.add('plus');
+    }
+    // ein Eintrag als Karte, Farbe nach Herkunft
+    function knoten(e, k, cls) {
+      const n = el('div', { class: 'lb-knoten k-' + k + (cls || ''), style: '--pc:' + KAT[k].farbe + ';left:' + e.x + 'px;top:' + e.y + 'px' },
+        el('div', { class: 'lb-kq' }, e.icon + ' ' + e.quelle), el('div', { class: 'lb-kf' }, e.feld), el('div', { class: 'lb-kw' }, e.wert || '✔'));
+      inhalt.insertBefore(n, zentrum);
+      return n;
+    }
     function buehneBauen() {
       buehne.innerHTML = '';
       mitglieder = el('div', { class: 'lb-mitglieder' }, el('span', { class: 'lb-mg-titel' }, '👥 Arbeiten mit:'));
       svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-      svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H); svg.setAttribute('class', 'lb-linien');
+      svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H); svg.setAttribute('class', 'lb-linien'); svg.style.width = W + 'px'; svg.style.height = H + 'px';
+      zahl = el('div', { class: 'lb-zahl' }, '0 Einträge');
       zentrum = el('div', { class: 'lb-zentrum' + (T ? ' gross versteckt' : ''), style: 'left:' + CX + 'px;top:' + CY + 'px' }, el('div', { class: 'lb-ztitel' }, '📖 Lorebook'), el('div', { class: 'lb-zname' }, lb.ziel || ''),
-        lb.reichweite ? el('div', { class: 'lb-reichweite' }, lb.reichweite) : null);
-      inhalt = el('div', { class: 'lb-inhalt' }, svg, zentrum);
+        lb.reichweite ? el('div', { class: 'lb-reichweite' }, lb.reichweite) : null, zahl);
+      inhalt = el('div', { class: 'lb-inhalt', style: 'transform-origin:' + W / 2 + 'px ' + CY + 'px' }, svg, zentrum);
       if (T) inhalt.append(tuerBuch = el('div', { class: 'lb-zentrum tuer', style: 'left:' + TX + 'px;top:' + CY + 'px' }, el('div', { class: 'lb-ztitel' }, '📖 Lorebook'), el('div', { class: 'lb-zname' }, T.ziel)));
-      map = el('div', { class: 'lb-map' }, inhalt);
+      map = el('div', { class: 'lb-map', style: 'width:' + W + 'px;height:' + H + 'px' }, inhalt);
       const wrap = el('div', { class: 'lb-map-wrap' }, map);
+      legende = el('div', { class: 'lb-legende' }, el('span', { class: 'lb-leg-titel' }, 'Woher?'), Object.entries(KAT).map(([k, v]) =>
+        el('span', { class: 'lb-leg', style: '--pc:' + v.farbe, 'data-k': k }, el('i'), v.icon + ' ' + v.label + ' ', el('b', {}, '0'))));
       verlauf = el('ol', { class: 'lb-verlauf-liste' });
-      buehne.append(el('div', { class: 'lb-flaeche' }, mitglieder, wrap),
+      buehne.append(el('div', { class: 'lb-flaeche' }, mitglieder, legende, wrap),
         el('aside', { class: 'lb-verlauf' }, el('div', { class: 'lb-verlauf-titel' }, '🕘 Verlauf'), verlauf));
-      skaliere = () => { const s = Math.min(1, wrap.clientWidth / W); map.style.transform = 'scale(' + s + ')'; wrap.style.height = (H * s) + 'px'; };
+      // passt in Breite und Höhe (Beamer), aber nie kleiner als 72 %
+      skaliere = () => { const s = Math.min(1, wrap.clientWidth / W, Math.max(.72, (window.innerHeight - 290) / H)); map.style.transform = 'scale(' + s + ')'; wrap.style.height = (H * s) + 'px'; };
       skaliere();
     }
     function linie(x1, y1, x2, y2, cls, f) {
@@ -1010,13 +1061,11 @@
         schreibt(e.wer, true);
         sp.textContent = e.icon + ' ' + e.quelle + ': „' + e.zitat + '“';
         c.classList.remove('links'); sp.classList.add('da');
-        c.style.left = e.x + 'px'; c.style.top = (e.y + 40) + 'px';
+        c.style.left = e.x + 'px'; c.style.top = (e.y + 34) + 'px';
         await warte(1300); if (lauf !== nr) return false;
-        linie(TX, CY, e.x, e.y, 'taeter', farbe(e.wer));
+        linie(TX, CY, e.x, e.y, '', KAT.erzaehlt.farbe);
         eintrag(e.wer, 'hat „' + e.feld + '“ eingetragen', '📖 ' + T.ziel + ' · ' + e.icon + ' ' + e.quelle);
-        e.el = el('div', { class: 'lb-knoten tuer-k' + (e.f.zugang ? ' zugang' : ''), style: '--pc:' + farbe(e.wer) + ';left:' + e.x + 'px;top:' + e.y + 'px' },
-          el('div', { class: 'lb-kq' }, e.icon + ' ' + e.quelle), el('div', { class: 'lb-kf' }, e.feld), el('div', { class: 'lb-kw' }, e.wert));
-        inhalt.insertBefore(e.el, zentrum);
+        e.el = knoten(e, 'erzaehlt', ' tuer-k' + (e.f.zugang ? ' zugang' : ''));
         await warte(700); if (lauf !== nr) return false;
         sp.classList.remove('da'); schreibt(e.wer, false);
         return true;
@@ -1031,7 +1080,7 @@
             text.textContent = 'Und dann fällt ein Name: ' + lb.ziel + '. Beliebt, Klassensprecherin, ' + (lb.reichweite || '').replace(/^\S+\s/, '') + '. Viel interessanter als ' + T.ziel + '.';
             e.el.classList.add('glueht');
             await warte(1400); if (lauf !== nr) return;
-            const l = linie(TX + 95, CY, CX - 120, CY, 'zugang');
+            linie(TX + 80, CY, CX - 115, CY, 'zugang');
             inhalt.append(el('div', { class: 'lb-zugang', style: 'left:' + ((TX + CX) / 2 - 20) + 'px;top:' + (CY - 26) + 'px' }, T.zugang));
             zentrum.classList.remove('versteckt');
             eintrag(chat.contact, 'hat das Lorebook „' + lb.ziel + '“ angelegt', '🔗 verknüpft mit ' + T.ziel);
@@ -1058,10 +1107,10 @@
         const sp = c.querySelector('.lb-sprech');
         if (e.ergaenzt) {
           sp.textContent = e.icon + ' ' + e.quelle + ': steht da auch!';
-          c.classList.toggle('links', e.x > 640); sp.classList.add('da');
-          c.style.left = e.x + 'px'; c.style.top = (e.y + 50) + 'px';
+          c.classList.toggle('links', e.x > W * .6); sp.classList.add('da');
+          c.style.left = e.x + 'px'; c.style.top = (e.y + 34) + 'px';
           await warte(1100); if (lauf !== nr) return;
-          e.ergaenzt.el.append(el('div', { class: 'lb-kplus', style: '--pc:' + farbe(e.wer) }, '✔ auch ' + e.icon + ' ' + e.quelle + ' · ' + e.wer));
+          e.ergaenzt.el.append(el('div', { class: 'lb-kplus', style: '--pc:' + KAT.gefunden.farbe }, '✔ auch ' + e.icon + ' ' + e.quelle));
           e.ergaenzt.el.classList.add('glueht');
           eintrag(e.wer, 'hat „' + e.ergaenzt.feld + '“ bestätigt', e.icon + ' ' + e.quelle);
           await warte(1000); if (lauf !== nr) return;
@@ -1069,17 +1118,17 @@
           continue;
         }
         sp.textContent = e.zitat ? e.icon + ' ' + e.quelle + ': „' + e.zitat + '“' : e.icon + ' ' + e.quelle + (e.f && e.f.aus ? ' · aus „' + e.f.aus + '“' : ' · gefunden');
-        c.classList.toggle('links', e.x > 640);
+        c.classList.toggle('links', e.x > W * .6);
         sp.classList.add('da');
-        c.style.left = e.x + 'px'; c.style.top = (e.y + 50) + 'px';
+        c.style.left = e.x + 'px'; c.style.top = (e.y + 34) + 'px';
         await warte(1100); if (lauf !== nr) return;
         const quelleE = e.f && e.f.aus ? reihe.find(r => r.feld === e.f.aus) : null;
-        linie(CX, CY, e.x, e.y, e.wer === chat.contact ? 'taeter' : '', farbe(e.wer));
+        const k = katVon(e);
+        linie(CX, CY, e.x, e.y, '', KAT[k].farbe);
         if (quelleE) linie(quelleE.x, quelleE.y, e.x, e.y, 'aus');
         eintrag(e.wer, quelleE ? 'hat „' + e.feld + '“ erraten' : 'hat „' + e.feld + '“ eingetragen', e.icon + ' ' + e.quelle);
-        e.el = el('div', { class: 'lb-knoten' + (T ? ' schmal' : '') + (e.wer === chat.contact ? ' taeter' : '') + (quelleE ? ' erraten' : ''), style: '--pc:' + farbe(e.wer) + ';left:' + e.x + 'px;top:' + e.y + 'px' },
-          el('div', { class: 'lb-kq' }, e.icon + ' ' + e.quelle), el('div', { class: 'lb-kf' }, e.feld), el('div', { class: 'lb-kw' }, e.wert || '✔'), el('div', { class: 'lb-kwer' }, '✍️ ' + e.wer + (T && !e.extern ? ' · von ' + T.ziel : '')));
-        inhalt.insertBefore(e.el, zentrum);
+        e.el = knoten(e, k, quelleE ? ' erraten' : '');
+        zaehle(k);
         if (quelleE) quelleE.el.classList.add('glueht');
         await warte(quelleE ? 1600 : 700); if (lauf !== nr) return;
         sp.classList.remove('da'); schreibt(e.wer, false);
@@ -1091,77 +1140,78 @@
         for (const e of tuerE.slice(T.vorher.length)) if (!await tuerEintrag(e)) return;
       }
       schreibt('', false);
-      Object.values(cursor).forEach(c => c.classList.add('weg'));
       text.textContent = T ? 'Über ' + T.ziel + ' kommt die Gruppe an ' + lb.ziel + ' heran – und über ' + lb.ziel + ' an viel mehr Menschen.' : 'Aus vielen kleinen Infos von verschiedenen Plattformen wird ein vollständiges Bild.';
       await warte(2600);
     }
 
-    // Welle 2: der digitale Fußabdruck – was man außerhalb des Chats findet, und wie alles zusammenhängt
+    // Welle 2: der digitale Fußabdruck – kommt im selben Lorebook außen dazu; dann werden die Zusammenhänge sichtbar
     async function akt1b(nr) {
       const fa = lb.fussabdruck;
       if (!fa) return;
-      let n = eintraege.length;
       text.textContent = fa.titel;
-      schreibt('', false);
-      inhalt.classList.add('raeumen');
-      await warte(900); if (lauf !== nr) return;
-      inhalt.querySelectorAll('.lb-knoten, .lb-cursor, .lb-zugang, .lb-zentrum.tuer').forEach(x => x.remove());
-      svg.innerHTML = ''; cursor = {};
-      inhalt.classList.remove('raeumen');
-      const MX = W / 2;
-      zentrum.classList.remove('versteckt');
-      zentrum.style.left = MX + 'px'; zentrum.style.top = CY + 'px';
-      const zahl = el('div', { class: 'lb-zahl' }, n + ' Einträge');
-      zentrum.append(zahl);
-      await warte(900); if (lauf !== nr) return;
-      const pos = {}, knoten = {};
+      await warte(1800); if (lauf !== nr) return;
       for (let j = 0; j < fa.quellen.length; j++) {
         const q = fa.quellen[j];
-        const w = -Math.PI / 2 + j * 2 * Math.PI / fa.quellen.length;
-        const x = MX + 392 * Math.cos(w), y = CY + 250 * Math.sin(w);
-        pos[q.id] = { x, y };
         const wer = helfer[j % helfer.length];
         const c = holeCursor(wer), sp = c.querySelector('.lb-sprech');
         schreibt(wer, true);
         sp.textContent = '🔎 ' + (q.suche ? '„' + q.suche + '“' : q.quelle);
-        c.classList.toggle('links', x > 640); sp.classList.add('da');
-        c.style.left = x + 'px'; c.style.top = (y + 48) + 'px';
-        await warte(1050); if (lauf !== nr) return;
-        linie(MX, CY, x, y, '', farbe(wer));
-        knoten[q.id] = el('div', { class: 'lb-knoten fa', style: '--pc:' + farbe(wer) + ';left:' + x + 'px;top:' + y + 'px' },
-          el('div', { class: 'lb-kq' }, q.icon + ' ' + q.quelle), el('div', { class: 'lb-kf' }, q.feld), el('div', { class: 'lb-kw' }, q.wert));
-        inhalt.insertBefore(knoten[q.id], zentrum);
-        zahl.textContent = (++n) + ' Einträge';
-        zahl.classList.remove('plus'); void zahl.offsetWidth; zahl.classList.add('plus');
+        c.classList.toggle('links', q.x > W * .6); sp.classList.add('da');
+        c.style.left = q.x + 'px'; c.style.top = (q.y + 34) + 'px';
+        await warte(1000); if (lauf !== nr) return;
+        q.el = knoten(q, 'gefunden', ' fa');
+        zaehle('gefunden');
         eintrag(wer, 'hat „' + q.feld + '“ eingetragen', q.icon + ' ' + q.quelle);
-        await warte(600); if (lauf !== nr) return;
+        await warte(550); if (lauf !== nr) return;
         sp.classList.remove('da'); schreibt(wer, false);
       }
       Object.values(cursor).forEach(c => { c.classList.add('weg'); setTimeout(() => c.remove(), 500); });
       cursor = {};
-      // Verbindungen: gebogene Linien zwischen den Funden, mit Beschriftung
-      text.textContent = fa.linkText || 'Und alles hängt zusammen.';
-      await warte(1200); if (lauf !== nr) return;
+      // Zusammenhänge: zwischen zwei Funden gebogen, zwischen Fund und Chat-Eintrag gerade
+      text.textContent = fa.linkText || 'Und jetzt wird sichtbar, wie alles zusammenhängt.';
+      await warte(1400); if (lauf !== nr) return;
+      inhalt.classList.add('verbinden');
+      // Beschriftungen sollen keine Karte und keine andere Beschriftung verdecken
+      const belegt = Array.from(inhalt.querySelectorAll('.lb-knoten, .lb-zentrum, .lb-zugang')).map(k => ({ x: parseFloat(k.style.left), y: parseFloat(k.style.top), w: k.offsetWidth, h: k.offsetHeight }));
+      const frei = (x, y, w, h) => x - w / 2 > 4 && x + w / 2 < W - 4 && y - h / 2 > 4 && y + h / 2 < H - 4 &&
+        !belegt.some(o => Math.abs(o.x - x) < (o.w + w) / 2 + 4 && Math.abs(o.y - y) < (o.h + h) / 2 + 3);
+      function freierPlatz(a, b, kx, ky, w, h) {
+        const pkt = t => [(1 - t) * (1 - t) * a.x + 2 * t * (1 - t) * kx + t * t * b.x, (1 - t) * (1 - t) * a.y + 2 * t * (1 - t) * ky + t * t * b.y];
+        const dx = b.x - a.x, dy = b.y - a.y, len = Math.hypot(dx, dy) || 1, nx = -dy / len, ny = dx / len;
+        for (const d of [0, 18, -18, 36, -36, 56, -56, 80, -80]) for (const t of [.5, .4, .6, .3, .7, .2, .8]) {
+          const [x, y] = pkt(t);
+          if (frei(x + nx * d, y + ny * d, w, h)) return [x + nx * d, y + ny * d];
+        }
+        return pkt(.5);
+      }
+      const punkt = id => id.startsWith('feld:') ? knotenReihe.find(e => e.feld === id.slice(5)) : fa.quellen.find(q => q.id === id);
       for (const l of fa.links || []) {
-        const a = pos[l.von], b = pos[l.nach];
-        if (!a || !b) continue;
-        const kx = (a.x + b.x) / 2 + (MX - (a.x + b.x) / 2) * .45, ky = (a.y + b.y) / 2 + (CY - (a.y + b.y) / 2) * .45;
+        const a = punkt(l.von), b = punkt(l.nach);
+        if (!a || !b || !a.el || !b.el) continue;
+        const beide = !l.nach.startsWith('feld:') && !l.von.startsWith('feld:');
+        // zwei Funde: Bogen nach außen, damit die Linie nicht quer durchs Buch läuft
+        const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2, zug = beide ? -.45 : 0;
+        const kx = Math.min(W - 30, Math.max(30, mx + (CX - mx) * zug)), ky = Math.min(H - 20, Math.max(20, my + (CY - my) * zug));
         const pfad = document.createElementNS('http://www.w3.org/2000/svg', 'path');
         pfad.setAttribute('d', 'M' + a.x + ' ' + a.y + ' Q' + kx + ' ' + ky + ' ' + b.x + ' ' + b.y);
         pfad.setAttribute('class', 'lb-l verbindung');
         svg.appendChild(pfad);
-        knoten[l.von].classList.add('glueht'); knoten[l.nach].classList.add('glueht');
-        inhalt.append(el('div', { class: 'lb-verb', style: 'left:' + (.25 * a.x + .5 * kx + .25 * b.x) + 'px;top:' + (.25 * a.y + .5 * ky + .25 * b.y) + 'px' }, '🔗 ' + l.label));
-        await warte(1300); if (lauf !== nr) return;
-        knoten[l.von].classList.remove('glueht'); knoten[l.nach].classList.remove('glueht');
+        a.el.classList.add('glueht'); b.el.classList.add('glueht');
+        const lab = el('div', { class: 'lb-verb' }, '🔗 ' + l.label);
+        inhalt.append(lab);
+        const [lx, ly] = freierPlatz(a, b, kx, ky, lab.offsetWidth, lab.offsetHeight);
+        lab.style.left = lx + 'px'; lab.style.top = ly + 'px';
+        belegt.push({ x: lx, y: ly, w: lab.offsetWidth, h: lab.offsetHeight });
+        await warte(1250); if (lauf !== nr) return;
+        a.el.classList.remove('glueht'); b.el.classList.remove('glueht');
       }
       // „Personen, die du kennen könntest“
       const vs = fa.vorschlag;
       if (vs) {
-        await warte(600); if (lauf !== nr) return;
+        await warte(700); if (lauf !== nr) return;
         text.textContent = vs.text;
         inhalt.classList.add('gedimmt');
-        const box = el('div', { class: 'lb-vorschlag' }, vs.karten.map(k => el('div', { class: 'lb-vs-karte' },
+        const box = el('div', { class: 'lb-vorschlag', style: 'left:' + W / 2 + 'px;top:' + CY + 'px' }, vs.karten.map(k => el('div', { class: 'lb-vs-karte' },
           el('div', { class: 'lb-vs-wo' }, '📱 ' + k.wo),
           el('div', { class: 'lb-vs-titel' }, 'Personen, die du kennen könntest'),
           k.personen.map(pp => el('div', { class: 'lb-vs-p' },
@@ -1174,14 +1224,16 @@
         box.classList.add('weg'); inhalt.classList.remove('gedimmt');
         await warte(500); box.remove();
       }
-      const m = n - eintraege.filter(e => !e.extern).length;
+      const n = zaehl.erzaehlt + zaehl.erraten + zaehl.gefunden, m = zaehl.erraten + zaehl.gefunden;
       text.textContent = fa.schluss.replace('{n}', n).replace('{m}', m);
+      legende.classList.add('hervor');
       zahl.classList.add('gross');
-      await warte(4200);
+      await warte(4500);
     }
 
     async function akt2(nr) {
       text.textContent = T ? lb.ziel + 's Lorebook wird geteilt. Mit ' + (lb.reichweite || '').replace(/^\S+\s/, '') + 'n ist sie für die Gruppe viel mehr wert als ' + T.ziel + '.' : 'Dann wird das Lorebook geteilt.';
+      Object.values(cursor).forEach(c => c.classList.add('weg'));
       inhalt.classList.add('klein');
       const zaehler = el('span', { class: 'lb-zaehler' }, '0');
       const vb = lb.verbreitung;
@@ -1190,7 +1242,7 @@
       await warte(1300); if (lauf !== nr) return;
       const ring = Array.from({ length: 26 }, (x, j) => {
         const w = -Math.PI / 2 + j * 2 * Math.PI / 26;
-        const a = el('span', { class: 'lb-ring-av', style: '--pc:' + FARBEN[j % FARBEN.length] + ';left:' + (W / 2 + 455 * Math.cos(w)) + 'px;top:' + (CY + 285 * Math.sin(w)) + 'px' }, '👤');
+        const a = el('span', { class: 'lb-ring-av', style: '--pc:' + FARBEN[j % FARBEN.length] + ';left:' + (W / 2 + 440 * Math.cos(w)) + 'px;top:' + (CY + 300 * Math.sin(w)) + 'px' }, '👤');
         map.append(a); return a;
       });
       await warte(700); if (lauf !== nr) return;

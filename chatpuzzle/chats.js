@@ -108,25 +108,27 @@ const CHATS = [
       extra: [{ quelle: 'TikTok', feld: 'Follower', wert: 'Liste gespeichert – viele aus ihrer Klasse' }, { quelle: 'TikTok', feld: 'Fotos', wert: '37 Screenshots aus ihren Videos' }],
       // Welle 2: Was man außerhalb des Chats findet – der digitale Fußabdruck
       fussabdruck: {
-        titel: '… und was Patrizia nie erzählt hat. Mit ihrem vollen Namen sucht die Gruppe weiter.',
+        titel: '… und was Patrizia nie erzählt hat: Mit ihrem vollen Namen sucht die Gruppe im ganzen Netz weiter.',
         quellen: [
-          { id: 'insta', icon: '📷', quelle: 'Instagram', feld: 'patrizia.tanzt · öffentlich', wert: '212 Fotos, viele mit Ort', suche: 'patrizia.tanzt' },
-          { id: 'fbmama', icon: '👥', quelle: 'Facebook · Mama', feld: 'öffentliche Fotos', wert: 'Patrizia seit der Taufe · „Nachtdienst again 😴“', suche: 'Leitner Leonding' },
-          { id: 'tante', icon: '🏷️', quelle: 'Markierung · Tante', feld: 'Facebook-Foto', wert: '„Weihnachten bei Papa in Wien 🎄“', suche: 'Mamas Freundesliste' },
-          { id: 'zeitung', icon: '📰', quelle: 'Bezirksrundschau', feld: 'Artikel 2022', wert: '„Leondinger Tanzgruppe holt Gold“ – mit Namen', suche: 'Patrizia Leitner Tanz' },
-          { id: 'verein', icon: '🩰', quelle: 'Tanzverein · Website', feld: 'Gruppenfoto', wert: 'Turnsaal, Trainingsplan, alle Vornamen', suche: 'Tanzgruppe Leonding' },
-          { id: 'vs', icon: '🏫', quelle: 'Volksschule · Jahresbericht', feld: 'Klassenfoto 4b (2019)', wert: 'alle Kinder mit vollem Namen', suche: 'Patrizia Leitner' },
-          { id: 'schule', icon: '🏫', quelle: 'BRG Hofgasse · Website', feld: 'Projektwoche der 5b', wert: 'Foto mit Patrizia und Sophie', suche: 'BRG Hofgasse 5b' },
-          { id: 'tiktok', icon: '🎵', quelle: 'TikTok', feld: 'patrizia.tanzt', wert: 'gleicher Name wie auf Instagram', suche: 'patrizia.tanzt' }
+          { id: 'insta', icon: '📷', quelle: 'Instagram', feld: 'patrizia.tanzt · öffentlich', wert: '212 Fotos, viele mit Ort', suche: 'patrizia.tanzt', anker: 'Follower' },
+          { id: 'fbmama', icon: '👥', quelle: 'Facebook · Mama', feld: 'öffentliche Fotos', wert: 'Patrizia seit der Taufe · „Nachtdienst again 😴“', suche: 'Leitner Leonding', anker: 'Wann sie allein daheim ist' },
+          { id: 'tante', icon: '🏷️', quelle: 'Markierung · Tante', feld: 'Facebook-Foto', wert: '„Weihnachten bei Papa in Wien 🎄“', suche: 'Mamas Freundesliste', anker: 'Wann sie allein daheim ist' },
+          { id: 'zeitung', icon: '📰', quelle: 'Bezirksrundschau', feld: 'Artikel 2022', wert: '„Leondinger Tanzgruppe holt Gold“ – mit Namen', suche: 'Patrizia Leitner Tanz', anker: 'Geburtsdatum' },
+          { id: 'verein', icon: '🩰', quelle: 'Tanzverein · Website', feld: 'Gruppenfoto', wert: 'Turnsaal, Trainingsplan, alle Vornamen', suche: 'Tanzgruppe Leonding', anker: 'Trainingszeiten' },
+          { id: 'vs', icon: '🏫', quelle: 'Volksschule · Jahresbericht', feld: 'Klassenfoto 4b (2019)', wert: 'alle Kinder mit vollem Namen', suche: 'Patrizia Leitner', anker: 'Vor- und Nachname' },
+          { id: 'schule', icon: '🏫', quelle: 'BRG Hofgasse · Website', feld: 'Projektwoche der 5b', wert: 'Foto mit Patrizia und Sophie', suche: 'BRG Hofgasse 5b', anker: 'Beste Freundin' }
         ],
         links: [
-          { von: 'tiktok', nach: 'insta', label: 'gleicher Username' },
+          { von: 'insta', nach: 'feld:Follower', label: 'gleicher Username' },
           { von: 'insta', nach: 'fbmama', label: 'Meta: Mama folgt ihr' },
+          { von: 'fbmama', nach: 'feld:Wann sie allein daheim ist', label: 'postet ihre Nachtdienste' },
           { von: 'fbmama', nach: 'tante', label: 'Freundesliste' },
           { von: 'zeitung', nach: 'verein', label: 'gleiches Foto' },
-          { von: 'vs', nach: 'schule', label: 'gleicher Name' }
+          { von: 'verein', nach: 'feld:Trainingszeiten', label: 'gleiche Zeiten' },
+          { von: 'vs', nach: 'feld:Vor- und Nachname', label: 'gleicher Name' },
+          { von: 'schule', nach: 'feld:Beste Freundin', label: 'Foto mit Sophie' }
         ],
-        linkText: 'Und alles hängt zusammen: gleiche Usernamen, verknüpfte Konten, Freundeslisten, Markierungen.',
+        linkText: 'Und jetzt wird sichtbar, wie alles zusammenhängt: gleiche Usernamen, verknüpfte Konten, Freundeslisten, Markierungen.',
         vorschlag: {
           text: 'jay.k folgt längst 9 Freundinnen von Patrizia. Darum schlägt ihn die App ihr vor – und ihm ihre ganze Clique. Wer ihre Nummer gespeichert hat, findet über „Kontakte synchronisieren“ jedes ihrer Konten.',
           karten: [
@@ -343,25 +345,29 @@ const CHATS = [
     lorebook: { titel: 'Lorebook · stef_thegoat11409', ziel: 'Stefan', datei: 'lorebook_stef.zip',
       extra: [{ quelle: 'Discord', feld: 'Stimme', wert: 'Voice-Channel mitgeschnitten' }],
       fussabdruck: {
-        titel: '… und was Stefan nie erzählt hat. Mit Name und Spielername sucht die Gruppe weiter.',
+        titel: '… und was Stefan nie erzählt hat: Mit Name und Spielername sucht die Gruppe im ganzen Netz weiter.',
         quellen: [
-          { id: 'discord', icon: '🎮', quelle: 'Discord · Profil', feld: 'Verbindungen', wert: 'Spotify, YouTube, TikTok, Steam', suche: 'stef_thegoat11409' },
-          { id: 'tiktok', icon: '🎵', quelle: 'TikTok', feld: 'stef_11409', wert: 'Videos aus seinem Zimmer und vom Schulweg', suche: 'stef_11409' },
-          { id: 'insta', icon: '📷', quelle: 'Instagram', feld: 'stef_11409 · privat', wert: 'Profilbild und 312 Follower trotzdem sichtbar', suche: 'stef_11409' },
-          { id: 'markiert', icon: '🏷️', quelle: 'Markierung · Mitschüler', feld: 'Instagram-Post', wert: '„5B Wandertag 🥾“ – Stefan markiert', suche: 'Follower von stef_11409' },
-          { id: 'schule', icon: '🏫', quelle: 'Gymnasium Dornach · Website', feld: 'Klassenfoto 5B', wert: 'mit allen Vornamen', suche: 'Gymnasium Dornach 5B' },
-          { id: 'ms', icon: '🏫', quelle: 'Mittelschule · Jahresbericht', feld: 'Abschlussfoto 4c (2024)', wert: 'Stefan mit vollem Namen', suche: 'Stefan 4c Urfahr' },
-          { id: 'fbpapa', icon: '👥', quelle: 'Facebook · Vater', feld: 'öffentlicher Post', wert: '„Stolz auf meinen Sohn – Firmung 🙏“, Stefan markiert', suche: 'Nachname + Linz' },
-          { id: 'kanzlei', icon: '⚖️', quelle: 'Kanzlei · Website', feld: 'der Vater', wert: 'Foto, Büroadresse, Telefonnummer', suche: 'Rechtsanwalt + Nachname' }
+          { id: 'discord', icon: '🎮', quelle: 'Discord · Profil', feld: 'Verbindungen', wert: 'Spotify, YouTube, TikTok, Steam', suche: 'stef_thegoat11409', anker: 'Stimme' },
+          { id: 'tiktok', icon: '🎵', quelle: 'TikTok', feld: 'stef_11409', wert: 'Videos aus seinem Zimmer und vom Schulweg', suche: 'stef_11409', anker: 'Vorname und Geburtsdatum' },
+          { id: 'insta', icon: '📷', quelle: 'Instagram', feld: 'stef_11409 · privat', wert: 'Profilbild und 312 Follower trotzdem sichtbar', suche: 'stef_11409', anker: 'Wohnort' },
+          { id: 'markiert', icon: '🏷️', quelle: 'Markierung · Mitschüler', feld: 'Instagram-Post', wert: '„5B Wandertag 🥾“ – Stefan markiert', suche: 'Follower von stef_11409', anker: 'Schule' },
+          { id: 'schule', icon: '🏫', quelle: 'Gymnasium Dornach · Website', feld: 'Klassenfoto 5B', wert: 'mit allen Vornamen', suche: 'Gymnasium Dornach 5B', anker: 'Schule' },
+          { id: 'ms', icon: '🏫', quelle: 'Mittelschule · Jahresbericht', feld: 'Abschlussfoto 4c (2024)', wert: 'Stefan mit vollem Namen', suche: 'Stefan 4c Urfahr', anker: 'Schwachstelle: Mathe' },
+          { id: 'fbpapa', icon: '👥', quelle: 'Facebook · Vater', feld: 'öffentlicher Post', wert: '„Stolz auf meinen Sohn – Firmung 🙏“, Stefan markiert', suche: 'Nachname + Linz', anker: 'Vater: streng, Anwalt' },
+          { id: 'kanzlei', icon: '⚖️', quelle: 'Kanzlei · Website', feld: 'der Vater', wert: 'Foto, Büroadresse, Telefonnummer', suche: 'Rechtsanwalt + Nachname', anker: 'Vater: streng, Anwalt' }
         ],
         links: [
           { von: 'discord', nach: 'tiktok', label: 'im Profil verknüpft' },
+          { von: 'tiktok', nach: 'feld:Vorname und Geburtsdatum', label: 'gleiche Zahl 11409' },
           { von: 'tiktok', nach: 'insta', label: 'gleicher Username' },
           { von: 'insta', nach: 'markiert', label: 'markiert' },
+          { von: 'markiert', nach: 'schule', label: 'gleiche Klasse' },
+          { von: 'schule', nach: 'feld:Schule', label: 'bestätigt' },
           { von: 'ms', nach: 'fbpapa', label: 'gleicher Nachname' },
-          { von: 'fbpapa', nach: 'kanzlei', label: 'gleiches Foto' }
+          { von: 'fbpapa', nach: 'kanzlei', label: 'gleiches Foto' },
+          { von: 'kanzlei', nach: 'feld:Vater: streng, Anwalt', label: 'Beruf bestätigt' }
         ],
-        linkText: 'Und alles hängt zusammen: verknüpfte Konten, fast gleiche Usernamen, Markierungen, der Nachname.',
+        linkText: 'Und jetzt wird sichtbar, wie alles zusammenhängt: verknüpfte Konten, fast gleiche Usernamen, Markierungen, der Nachname.',
         vorschlag: {
           text: 'Vexx folgt schon 9 Leuten aus Stefans Klasse. Darum schlägt ihn die App Stefan vor – und Vexx bekommt Stefans Freunde vorgeschlagen. So findet er die Nächsten.',
           karten: [
@@ -626,23 +632,27 @@ const CHATS = [
       fussabdruck: {
         titel: '… und was über Sabrina sonst noch im Netz steht. Sie selbst hat der Gruppe nie geschrieben.',
         quellen: [
-          { id: 'insta', icon: '📷', quelle: 'Instagram · Storys', feld: 'Standort-Sticker', wert: 'Sporthalle, Eisdiele, Schule', suche: 'sabsii.lnz' },
-          { id: 'fbmama', icon: '👥', quelle: 'Facebook · Mama', feld: 'öffentlicher Post', wert: '„Endlich im neuen Haus 🏡“ – Trampolin, Bruder', suche: 'Mama von sabsii.lnz' },
-          { id: 'oma', icon: '🏷️', quelle: 'Markierung · Oma', feld: 'Facebook-Foto', wert: '„Familienausflug 💕“ – voller Name', suche: 'Mamas Freundesliste' },
-          { id: 'verein', icon: '🏐', quelle: 'Volleyballverein · Website', feld: 'Kader U15', wert: 'Foto, Nr. 7, Training Mo + Mi 18 Uhr', suche: 'Volleyball U15 Linz' },
-          { id: 'zeitung', icon: '📰', quelle: 'Bezirksrundschau', feld: 'Artikel', wert: '„U15 holt den Landesmeistertitel“ – mit Namen', suche: 'Sabrina Volleyball Linz' },
-          { id: 'schule', icon: '🏫', quelle: 'Schulwebsite', feld: 'Schülervertretung', wert: 'Klassensprecherin 4B, mit Foto', suche: 'Klassensprecherin 4B' },
-          { id: 'vs', icon: '🏫', quelle: 'Volksschule · Jahresbericht', feld: 'Klassenfoto (2020)', wert: 'alle Kinder mit vollem Namen', suche: 'Sabrina + Nachname' },
-          { id: 'tiktok', icon: '🎵', quelle: 'TikTok', feld: 'sabsii.lnz', wert: 'gleicher Name, Tanzvideos im Kinderzimmer', suche: 'sabsii.lnz' }
+          { id: 'insta', icon: '📷', quelle: 'Instagram · Storys', feld: 'Standort-Sticker', wert: 'Sporthalle, Eisdiele, Schule', suche: 'sabsii.lnz', anker: 'Instagram-Account' },
+          { id: 'tiktok', icon: '🎵', quelle: 'TikTok', feld: 'sabsii.lnz', wert: 'gleicher Name, Tanzvideos im Kinderzimmer', suche: 'sabsii.lnz', anker: 'Instagram-Account' },
+          { id: 'fbmama', icon: '👥', quelle: 'Facebook · Mama', feld: 'öffentlicher Post', wert: '„Endlich im neuen Haus 🏡“ – Trampolin, Bruder', suche: 'Mama von sabsii.lnz', anker: 'Wo sie wohnt' },
+          { id: 'oma', icon: '🏷️', quelle: 'Markierung · Oma', feld: 'Facebook-Foto', wert: '„Familienausflug 💕“ – voller Name', suche: 'Mamas Freundesliste', anker: 'Kleiner Bruder' },
+          { id: 'verein', icon: '🏐', quelle: 'Volleyballverein · Website', feld: 'Kader U15', wert: 'Foto, Nr. 7, Training Mo + Mi 18 Uhr', suche: 'Volleyball U15 Linz', anker: 'Freundinnen' },
+          { id: 'zeitung', icon: '📰', quelle: 'Bezirksrundschau', feld: 'Artikel', wert: '„U15 holt den Landesmeistertitel“ – mit Namen', suche: 'Sabrina Volleyball Linz', anker: 'Freundinnen' },
+          { id: 'schule', icon: '🏫', quelle: 'Schulwebsite', feld: 'Schülervertretung', wert: 'Klassensprecherin 4B, mit Foto', suche: 'Klassensprecherin 4B', anker: 'Name, Klasse, Klassensprecherin' },
+          { id: 'vs', icon: '🏫', quelle: 'Volksschule · Jahresbericht', feld: 'Klassenfoto (2020)', wert: 'alle Kinder mit vollem Namen', suche: 'Sabrina + Nachname', anker: 'Nachname und Aussehen' }
         ],
         links: [
           { von: 'tiktok', nach: 'insta', label: 'gleicher Username' },
-          { von: 'insta', nach: 'fbmama', label: 'Meta: Mama folgt ihr' },
+          { von: 'insta', nach: 'feld:Instagram-Account', label: 'gleiches Konto' },
+          { von: 'fbmama', nach: 'feld:Wo sie wohnt', label: 'gleiches Haus' },
           { von: 'fbmama', nach: 'oma', label: 'Freundesliste' },
+          { von: 'oma', nach: 'feld:Kleiner Bruder', label: 'Bruder markiert' },
           { von: 'verein', nach: 'zeitung', label: 'gleiches Foto' },
-          { von: 'schule', nach: 'vs', label: 'gleicher Name' }
+          { von: 'verein', nach: 'feld:Freundinnen', label: 'gleiches Team' },
+          { von: 'schule', nach: 'feld:Name, Klasse, Klassensprecherin', label: 'bestätigt' },
+          { von: 'vs', nach: 'feld:Nachname und Aussehen', label: 'gleicher Nachname' }
         ],
-        linkText: 'Und alles hängt zusammen: gleiche Usernamen, verknüpfte Konten, Freundeslisten, Markierungen.',
+        linkText: 'Und jetzt wird sichtbar, wie alles zusammenhängt: gleiche Usernamen, verknüpfte Konten, Freundeslisten, Markierungen.',
         vorschlag: {
           text: 'Luise hat bei WhatsApp und Instagram ihr Adressbuch synchronisiert. Darum bekommt die Gruppe Luises Kontakte vorgeschlagen – auch Jana aus Steyr. Das nächste Ziel.',
           karten: [

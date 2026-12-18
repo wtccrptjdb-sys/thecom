@@ -632,7 +632,7 @@ details.sektion > summary:focus-visible { outline: 3px solid var(--orange); outl
 .lb-text { margin: 0 auto 12px; width: fit-content; max-width: min(760px, 100%); text-align: center; font-size: 1.02rem; font-weight: 700; min-height: 1.6em;
   background: #fff; border: var(--rand); border-radius: 14px; padding: 8px 16px; box-shadow: var(--schatten-klein); }
 .lb-text:empty { visibility: hidden; }
-.lb-buehne { width: min(1240px, 100%); margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr) 270px; gap: 16px; align-items: start; }
+.lb-buehne { width: min(1520px, 100%); margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr) 240px; gap: 16px; align-items: start; }
 .lb-buehne:has(.lb-ende) { display: block; }
 @media (max-width: 860px) { .lb-buehne { grid-template-columns: 1fr; } .lb-verlauf { max-height: 210px; } }
 .lb-flaeche { background: #fff; border: var(--rand); border-radius: var(--radius); box-shadow: var(--schatten); padding: 10px 12px 12px; min-width: 0; }
@@ -647,10 +647,10 @@ details.sektion > summary:focus-visible { outline: 3px solid var(--orange); outl
 .lb-weiter { margin-left: auto; font-weight: 900; font-size: 1rem; background: var(--gelb); border: 2px solid var(--tinte); border-radius: 999px; padding: 2px 12px; animation: lbPop .3s; }
 .lb-zaehler { font-variant-numeric: tabular-nums; color: var(--orange-dunkel); font-weight: 900; }
 .lb-map-wrap { position: relative; width: 100%; }
-.lb-map { position: absolute; left: 0; top: 0; width: 1000px; height: 640px; transform-origin: 0 0; }
-.lb-inhalt { position: absolute; inset: 0; transform-origin: 500px 320px; transition: transform 1.2s ease; }
+.lb-map { position: absolute; left: 0; top: 0; width: 1240px; height: 880px; transform-origin: 0 0; }
+.lb-inhalt { position: absolute; inset: 0; transform-origin: 620px 440px; transition: transform 1.2s ease; }
 .lb-inhalt.klein { transform: scale(.42); }
-.lb-linien { position: absolute; left: 0; top: 0; width: 1000px; height: 640px; overflow: visible; }
+.lb-linien { position: absolute; left: 0; top: 0; width: 1240px; height: 880px; overflow: visible; }
 .lb-l { stroke: var(--tinte); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 700; stroke-dashoffset: 700; animation: lbZieh .7s forwards; }
 .lb-l.aus { stroke: var(--tinte) !important; stroke-width: 3; stroke-dasharray: 9 7; stroke-dashoffset: 0; animation: lbBlink .5s 3; }
 @keyframes lbZieh { to { stroke-dashoffset: 0; } }
@@ -663,16 +663,15 @@ details.sektion > summary:focus-visible { outline: 3px solid var(--orange); outl
 .lb-zentrum.tuer { width: 150px; padding: 10px 8px; background: #fff; border-left-color: var(--grau); }
 .lb-zentrum.tuer .lb-zname { font-size: 1.15rem; }
 .lb-reichweite { margin-top: 6px; display: inline-block; font-weight: 900; font-size: .95rem; background: #fff; border: 2px solid var(--tinte); border-radius: 999px; padding: 2px 10px; }
-.lb-knoten.tuer-k { width: 165px; font-size: 12px; padding: 4px 8px; }
+.lb-knoten.tuer-k { width: 150px; font-size: 12px; padding: 4px 8px; }
 .lb-knoten.schmal { width: 165px; font-size: 12.5px; }
 .lb-knoten.zugang { border-top-color: var(--gelb); }
 .lb-l.zugang { stroke: var(--tinte); stroke-width: 5; stroke-dasharray: 12 8; stroke-dashoffset: 0; animation: lbBlink .5s 3; }
 .lb-zugang { position: absolute; transform: translate(-50%, -50%); z-index: 3; white-space: nowrap; font-weight: 900; font-size: 14px; background: var(--gelb); border: 2px solid var(--tinte); border-radius: 999px; padding: 3px 12px; box-shadow: 2px 2px 0 var(--tinte); animation: lbPop .4s; }
 .lb-ende-merk { font-weight: 800; background: var(--gelb); border: 2px solid var(--tinte); border-radius: 12px; padding: 8px 12px; }
 .lb-zname { font-weight: 900; font-size: 1.4rem; }
-.lb-knoten { position: absolute; transform: translate(-50%, -50%); width: 180px; background: #fff; color: var(--tinte); border: var(--rand); border-top: 9px solid var(--pc); border-radius: 12px; padding: 6px 9px; box-shadow: 4px 4px 0 var(--tinte); font-size: 13px; line-height: 1.25; z-index: 2; animation: lbKnoten .45s cubic-bezier(.3,1.5,.5,1); transition: box-shadow .3s; }
+.lb-knoten { position: absolute; transform: translate(-50%, -50%); width: 158px; background: color-mix(in srgb, var(--pc) 14%, #fff); color: var(--tinte); border: var(--rand); border-top: 9px solid var(--pc); border-radius: 12px; padding: 5px 8px; box-shadow: 4px 4px 0 var(--tinte); font-size: 12.5px; line-height: 1.25; z-index: 2; animation: lbKnoten .45s cubic-bezier(.3,1.5,.5,1); transition: box-shadow .3s; }
 .lb-knoten.erraten { border-style: dashed; border-top-style: solid; }
-.lb-knoten.erraten .lb-kq::after { content: " · 🔑 erraten"; }
 .lb-knoten.glueht { box-shadow: 0 0 0 5px var(--gelb), 4px 4px 0 5px var(--tinte); }
 @keyframes lbKnoten { from { transform: translate(-50%, -50%) scale(.3); opacity: 0; } to { transform: translate(-50%, -50%) scale(1); opacity: 1; } }
 .lb-kq { font-size: 11px; font-weight: 800; color: var(--grau); }
@@ -799,7 +798,17 @@ details.sektion > summary:focus-visible { outline: 3px solid var(--orange); outl
 .lb-zahl { margin-top: 6px; display: inline-block; font-weight: 900; font-size: 1rem; background: #fff; border: 2px solid var(--tinte); border-radius: 999px; padding: 1px 10px; font-variant-numeric: tabular-nums; }
 .lb-zahl.plus { animation: lbPop .35s; }
 .lb-zahl.gross { font-size: 1.35rem; background: var(--rot); color: #fff; animation: lbPop .4s; }
-.lb-knoten.fa { width: 176px; font-size: 12.5px; }
+.lb-knoten.fa { width: 158px; }
+.lb-inhalt.verbinden line.lb-l:not(.zugang) { opacity: .3; transition: opacity .6s; }
+/* Woher kommt ein Eintrag? – Legende mit Zählern */
+.lb-legende { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; padding-bottom: 8px; margin-bottom: 6px; border-bottom: 2px dashed #d5dfdf; font-size: .85rem; font-weight: 800; transition: background .4s; }
+.lb-leg-titel { color: var(--grau); font-weight: 700; }
+.lb-leg { display: inline-flex; align-items: center; gap: 6px; background: color-mix(in srgb, var(--pc) 14%, #fff); border: 2px solid var(--tinte); border-top: 6px solid var(--pc); border-radius: 10px; padding: 1px 10px 2px 8px; }
+.lb-leg i { display: none; }
+.lb-leg b { min-width: 1.6em; text-align: center; background: var(--pc); color: #fff; border-radius: 999px; padding: 0 6px; font-variant-numeric: tabular-nums; -webkit-text-stroke: .3px var(--tinte); }
+.lb-leg b.plus { animation: lbPop .35s; }
+.lb-legende.hervor .lb-leg { box-shadow: 3px 3px 0 var(--tinte); font-size: .95rem; }
+@media (max-width: 600px) { .lb-legende { font-size: .72rem; gap: 4px; } .lb-leg { padding: 0 6px 1px 5px; border-top-width: 4px; } .lb-legende.hervor .lb-leg { font-size: .76rem; } }
 path.lb-l { fill: none; }
 .lb-l.verbindung { stroke: var(--tinte); stroke-width: 3; stroke-dasharray: 8 6; stroke-dashoffset: 0; animation: lbBlink .5s 2; }
 .lb-verb { position: absolute; transform: translate(-50%, -50%); z-index: 4; white-space: nowrap; font-weight: 900; font-size: 12.5px; background: var(--gelb); border: 2px solid var(--tinte); border-radius: 999px; padding: 2px 10px; box-shadow: 2px 2px 0 var(--tinte); animation: lbPopZ .35s; }
