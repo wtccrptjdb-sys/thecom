@@ -10,8 +10,9 @@ Alles läuft als statische Webseite im Browser – **ohne Server, ohne Datenbank
 |---|---|---|
 | Startseite | `index.html` | Einstieg mit Links zu allen Bereichen |
 | Chat-Puzzle | `chatpuzzle/` | 3 erfundene, realistisch wirkende Chats mit verschiedenen Manipulationen. Phasen-Grenzen setzen („Wann ist es gekippt?“), Lorebook-Animation mit digitalem Fußabdruck, „Zurückspulen“ mit dem Preis für ein Nein, Tricks als Erklärung im Chat |
-| IT-Sicherheitscheck „Das Lorebook über dich“ | `it-check/` | Ermittlung mit wachsendem Lorebook → Enthüllung mit Täter-Nachricht → Gegenschlag (Lorebook leeren, Schutzschild) → Finale mit Notfallkarte. Übungsprofil Sarah mit klickbaren Fundstücken |
-| Regelkarte | `it-check/regelkarte.html` | A4-Druckvorlage mit Unterschrift |
+| IT-Sicherheitscheck „Das Lorebook über dich“ | `it-check/` | Selbstcheck in 15 Minuten: 10 Ja/Nein-Fragen füllen das eigene Lorebook in vier Farben → Gegenschlag mit Schaltern nur für die eigenen Einträge (Schutzschild) → Finale mit Notfallkarte |
+| Reserve: lange Fassung | `it-check/ermittlung.html` | Ermittlung mit wachsendem Lorebook, Übungsprofil Sarah, Enthüllung mit Täter-Nachricht (ca. 30 Min.) |
+| Regelkarte | `it-check/regelkarte.html` | A4-Druckvorlage mit Unterschrift (für die Reserve-Fassung) |
 | Hilfe | `hilfe/` | Hilfsangebote in Österreich, Verhalten bei Erpressung |
 | Hilfekarte | `hilfe/karte.html` | Scheckkartenformat, 8 pro A4 |
 | Privatsphäre-Check | `privatsphaere/` | Schritt-für-Schritt-Einstellungen für Instagram, WhatsApp, Snapchat, TikTok und Tipps zur Datensicherheit nach Saferinternet.at, druckbar als 2-seitiger Handzettel |

@@ -161,3 +161,120 @@ const PRACTICE = {
     zuhause: 'Fenster mit Kirchturm + Straßenschild'
   }
 };
+
+/* ===================== Selbstcheck (15 Minuten) =====================
+   Jede Frage mit „Ja“ oder „Weiß nicht“ wird ein Eintrag im eigenen Lorebook –
+   in der Farbe, wie Täter an die Info kommen (wie im Lorebook im Chat-Puzzle).
+   Die Antworten bleiben im Browser und werden nirgends gespeichert. */
+const KATS = {
+  gefunden: { icon: '🔎', label: 'woanders gefunden', f: '#4F9EA0', hell: '#DDEEEE' },
+  erraten:  { icon: '🔑', label: 'erraten',           f: '#A57C9E', hell: '#EFE4EC' },
+  geholt:   { icon: '🔓', label: 'mit dem Passwort geholt', f: '#D94F7C', hell: '#F9DDE6' },
+  erzaehlt: { icon: '💬', label: 'selbst erzählt',    f: '#FF8A5B', hell: '#FFE3D6' }
+};
+
+/* APPS für den Selbstcheck – die vier mit eigener Anleitung auf privatsphaere/ */
+const MEINE_APPS = [
+  { id: 'instagram', name: 'Instagram', icon: '📷' },
+  { id: 'whatsapp',  name: 'WhatsApp',  icon: '💬' },
+  { id: 'snapchat',  name: 'Snapchat',  icon: '👻' },
+  { id: 'tiktok',    name: 'TikTok',    icon: '🎵' },
+  { id: 'gaming',    name: 'Discord / Roblox / Spiele', icon: '🎮' }
+];
+
+/* fix: app = nur zeigen, wenn diese App gewählt ist (sonst immer); sonst = nur, wenn kein App-Schritt passt.
+   wo: Weg in den Einstellungen (Android, nach saferinternet.at), such: Suchwort.
+   prio: Reihenfolge im Gegenschlag (klein = zuerst), top: ⭐ zuerst erledigen. */
+const SELBST = [
+  { id: 'username', kat: 'gefunden', prio: 6,
+    frage: 'Hast du auf mehreren Apps oder in Spielen denselben Benutzernamen?',
+    eintrag: 'Alle Profile verknüpft – überall derselbe Name',
+    chat: 'Stefan hieß im Spiel stef_thegoat11409, auf TikTok und Instagram stef_11409. So hat die Gruppe seine Profile verknüpft – und sein Geburtsdatum stand gleich mit drin.',
+    fix: [
+      { t: 'In Spielen und auf Discord einen anderen Namen nehmen', wo: 'Profil → Anzeigename bzw. Benutzername ändern' },
+      { t: 'Kein Geburtsjahr, keine Klasse im Namen', wo: 'z. B. _2012 oder 4b weglassen' }
+    ] },
+  { id: 'oeffentlich', kat: 'gefunden', prio: 4, top: true,
+    frage: 'Ist mindestens eines deiner Profile öffentlich – also für alle sichtbar?',
+    eintrag: 'Fotos, Freund*innen, Follower – für alle sichtbar',
+    chat: 'Bei Patrizia war Instagram öffentlich. Aus der Follower-Liste hat jay.k ihre Freundinnen gefunden.',
+    fix: [
+      { app: 'instagram', t: 'Instagram: Privates Konto', wo: 'Einstellungen und Privatsphäre → Konto-Privatsphäre → Privates Konto', such: 'privat' },
+      { app: 'tiktok', t: 'TikTok: Privates Konto', wo: 'Einstellungen und Datenschutz → Datenschutz → Privates Konto', such: 'privat' },
+      { app: 'snapchat', t: 'Snapchat: Story nur für Freund*innen', wo: 'Datenschutzkontrolle → Meine Story anschauen → Nur Freunde', such: 'Story' },
+      { app: 'whatsapp', t: 'WhatsApp: Profilbild nur für Kontakte', wo: 'Einstellungen → Datenschutz → Profilbild → Meine Kontakte', such: 'Profilbild' },
+      { sonst: true, t: 'Profil auf privat stellen', wo: 'in den Einstellungen der App nach „privat“ suchen', such: 'privat' }
+    ] },
+  { id: 'bio', kat: 'gefunden', prio: 7,
+    frage: 'Steht in einer Bio deine Schule, Klasse, dein Ort oder dein Alter?',
+    eintrag: 'Schule, Ort oder Alter in der Bio',
+    chat: 'Patrizias Schule kannte jay.k erst nach vielen Nachrichten. Steht sie in der Bio, braucht es dafür keinen einzigen Chat.',
+    fix: [
+      { t: 'Schule, Klasse, Ort und Alter aus der Bio löschen', wo: 'Profil → Profil bearbeiten → Bio' },
+      { t: 'Keine Fotos mit Schulgebäude, Logo oder Klassenschild', wo: 'alte Posts durchsehen und archivieren' }
+    ] },
+  { id: 'standort', kat: 'gefunden', prio: 3, top: true,
+    frage: 'Können andere sehen, wo du gerade bist – auf der Snap Map, über Standort-Sticker oder einen geteilten Live-Standort?',
+    eintrag: 'Wo du gerade bist',
+    chat: 'Über die Snap Map wusste jay.k, wo Patrizia wohnt. In Sabrinas Storys standen Sporthalle, Eisdiele, Schule.',
+    fix: [
+      { app: 'snapchat', t: 'Snapchat: Geistmodus einschalten', wo: 'Datenschutzkontrolle → Meinen Standort anzeigen → Geistmodus → Bis zum Ausschalten', such: 'Standort' },
+      { t: 'Standort für Kamera und Apps aus', wo: 'Handy-Einstellungen → Apps → App wählen → Berechtigungen → Standort → Nicht zulassen', such: 'Standort' },
+      { t: 'Keine Standort-Sticker, nicht live posten', wo: 'Fotos lieber erst posten, wenn du schon weg bist' }
+    ] },
+  { id: 'umfeld', kat: 'gefunden', prio: 8,
+    frage: 'Posten deine Eltern, deine Schule oder dein Verein Fotos von dir mit deinem Namen?',
+    eintrag: 'Name und Foto bei Familie, Schule oder Verein',
+    chat: 'Patrizias Mama postete öffentlich auf Facebook, die Volksschule hatte ein Klassenfoto mit allen Namen.',
+    fix: [
+      { t: 'Mit den Eltern reden: Posts nur für Freunde', wo: 'gemeinsam ansehen, was über dich öffentlich ist' },
+      { t: 'Schule oder Verein bitten, deinen Namen zu entfernen', wo: 'am besten gemeinsam mit Eltern oder Trainer*in' }
+    ] },
+  { id: 'kontakte', kat: 'gefunden', prio: 5, top: true,
+    frage: 'Hast du einer App erlaubt, deine Kontakte (dein Adressbuch) hochzuladen?',
+    eintrag: 'Wen du kennst – Freundschaftsvorschläge',
+    chat: 'Luise hat ihre Kontakte synchronisiert. So kam mara zu Jana aus Steyr – dem nächsten Ziel.',
+    fix: [
+      { t: 'Zugriff auf Kontakte wegnehmen', wo: 'Handy-Einstellungen → Apps → App wählen → Berechtigungen → Kontakte → Nicht zulassen', such: 'Kontakte' },
+      { app: 'tiktok', t: 'TikTok: Konto nicht anderen vorschlagen', wo: 'Datenschutz → Konto anderen vorschlagen → alles aus', such: 'vorschlagen' },
+      { app: 'snapchat', t: 'Snapchat: nicht unter Vorschläge auftauchen', wo: 'Datenschutzkontrolle → Mich unter Vorschläge finden → aus', such: 'Vorschläge' }
+    ] },
+  { id: 'passwort', kat: 'erraten', prio: 2, top: true,
+    frage: 'Steckt in einem deiner Passwörter dein Name, Geburtsdatum, Spitzname oder Haustier?',
+    eintrag: 'Passwort lässt sich erraten',
+    chat: 'Stefans Passwort war Kurzname + Geburtsdatum, Sabrinas Spitzname + Geburtsjahr. Beides stand schon im Lorebook.',
+    fix: [
+      { t: 'Neues Passwort: drei zufällige Wörter + Zahl + Zeichen', wo: 'lang statt kompliziert – nichts, was im Lorebook stehen könnte' },
+      { t: 'Zuerst die E-Mail ändern, dann die anderen Konten', wo: 'über die E-Mail lässt sich jedes andere Passwort zurücksetzen' }
+    ] },
+  { id: 'gleich', kat: 'geholt', prio: 1, top: true,
+    frage: 'Verwendest du dasselbe Passwort für mehrere Konten?',
+    eintrag: 'Ein Passwort öffnet alle Konten',
+    chat: 'Mit Stefans einem Passwort kam die Gruppe in Roblox, Discord, Instagram – und in die E-Mail. Darüber ließ sich jedes andere Konto übernehmen.',
+    fix: [
+      { t: 'Für jedes wichtige Konto ein eigenes Passwort', wo: 'E-Mail zuerst, dann Instagram, Snapchat, TikTok …' },
+      { t: 'Passwörter nie weitergeben – auch nicht an Freund*innen', wo: 'Passwort-Manager oder Eltern helfen beim Merken' }
+    ] },
+  { id: 'zweifaktor', kat: 'geholt', prio: 0, top: true,
+    frage: 'Ist bei deinen wichtigsten Konten die Zwei-Faktor-Bestätigung (Code aufs Handy) aus – oder weißt du es nicht?',
+    eintrag: 'Kein zweites Schloss',
+    chat: 'Zu blieben nur die Konten mit Code vom Handy: Patrizias Schul-Account, Stefans Steam, Sabrinas WhatsApp.',
+    fix: [
+      { app: 'whatsapp', t: 'WhatsApp: Verifizierung in zwei Schritten', wo: 'Einstellungen → Konto → Verifizierung in zwei Schritten → Aktivieren', such: 'zwei Schritten' },
+      { app: 'instagram', t: 'Instagram: Zweistufige Authentifizierung', wo: 'Kontenübersicht → Passwort und Sicherheit → Zweistufige Authentifizierung', such: 'zweistufig' },
+      { app: 'snapchat', t: 'Snapchat: 2-Faktoren-Bestätigung', wo: '⚙️ → 2-Faktoren-Bestätigung', such: '2-Faktor' },
+      { app: 'tiktok', t: 'TikTok: 2-Stufen-Verifizierung', wo: 'Einstellungen und Datenschutz → Sicherheit → 2-Stufen-Verifizierung', such: '2-Stufen' },
+      { t: 'E-Mail: Bestätigung in zwei Schritten', wo: 'im E-Mail-Konto unter Sicherheit – am besten mit den Eltern', such: 'zwei' }
+    ] },
+  { id: 'fremde', kat: 'erzaehlt', prio: 9,
+    frage: 'Erzählst du Leuten, die du nur online kennst, wo du zur Schule gehst, wann du Training hast oder wann du allein bist?',
+    eintrag: 'Schule, Training, Uhrzeiten – selbst erzählt',
+    chat: 'Patrizia, Stefan und Luise haben im Chat nach und nach alles selbst erzählt – weil es sich nett angefühlt hat.',
+    fix: [
+      { app: 'instagram', t: 'Instagram: keine Nachrichten von Fremden', wo: 'Nachrichten und Story-Antworten → Einstellungen für Nachrichten → Keine Anfragen erhalten', such: 'Nachrichten' },
+      { app: 'tiktok', t: 'TikTok: Nachrichten nur von Freund*innen', wo: 'Datenschutz → Nachrichten senden', such: 'Nachrichten' },
+      { app: 'snapchat', t: 'Snapchat: Kontakt nur von Freund*innen', wo: 'Datenschutzkontrolle → Mich kontaktieren → Freunde', such: 'kontaktieren' },
+      { app: 'gaming', t: 'Discord: Direktnachrichten von Server-Mitgliedern aus', wo: 'Einstellungen → Privatsphäre & Sicherheit', such: 'Direktnachrichten' },
+      { t: 'Meine Regel: Wen ich nicht in echt kenne, bekommt keine Schule, keinen Ort, keine Uhrzeit', wo: 'auch nicht, wenn die Person nett ist' }
+    ] }
+];
