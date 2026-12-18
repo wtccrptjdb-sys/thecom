@@ -76,13 +76,13 @@
         TEACHER
           ? el('p', { class: 'muted', style: 'margin:0' }, 'Wähle einen Chat, um die Lösung mit allen Phasen, Tricks und Erklärungen zu sehen (z. B. für den Beamer).')
           : el('div', {},
-              el('p', {}, 'Du bekommst gleich einen Chatverlauf zu sehen. Lies ihn genau. Danach:'),
+              el('p', {}, 'Du bekommst gleich einen Chatverlauf zu sehen. ', el('strong', {}, 'Lies ihn genau.'), ' Danach:'),
               el('ol', {},
-                el('li', {}, el('strong', {}, 'Wann ist es gekippt? '), 'Markiere, wo jede neue Phase beginnt.'),
-                el('li', {}, el('strong', {}, 'Das Lorebook: '), 'Schau, was über die Person gesammelt wird.'),
-                el('li', {}, el('strong', {}, 'Zurückspulen: '), 'Wo wäre sie noch leicht rausgekommen?')
+                el('li', {}, 'Analyse des Chats'),
+                el('li', {}, 'Das Lorebook'),
+                el('li', {}, 'Der Weg hinaus')
               ),
-              el('p', { class: 'muted small', style: 'margin:0' }, 'Alle Personen und Chats sind frei erfunden.')
+              el('p', { class: 'muted small', style: 'margin:0' }, 'Alle Personen und Chats sind frei erfunden. Sämtliche Grafiken wurden mit KI erstellt.')
             )
       ),
       el('div', { class: 'choose' },
@@ -888,6 +888,9 @@
     const vorher = document.activeElement;
     const buehne = el('div', { class: 'lb-buehne' });
     const text = el('p', { class: 'lb-text', 'aria-live': 'polite' });
+    const textSchritt = el('span', { class: 'lb-kopf-schritt' });
+    const kopf = el('div', { class: 'lb-kopf' }, textSchritt, text);
+    new MutationObserver(() => { kopf.classList.remove('neu'); void kopf.offsetWidth; kopf.classList.add('neu'); }).observe(text, { childList: true, characterData: true, subtree: true });
     const FARBEN = ['#4F9EA0', '#A57C9E', '#7F95C2', '#9AA66E', '#F26B0F'];
     const farbe = wer => wer === chat.contact ? '#FF4D6D' : FARBEN[Math.max(0, helfer.indexOf(wer)) % FARBEN.length];
     let skaliere = () => {};
@@ -898,6 +901,8 @@
     const SCHRITTE = ['Chat', 'Netz', 'Vorschläge'].concat(LOGIN ? ['Passwort'] : [], ['Teilen']);
     const fortschritt = el('ol', { class: 'lb-fortschritt', 'aria-label': 'Fortschritt' }, SCHRITTE.map((t, j) => el('li', { 'data-s': t }, el('b', {}, String(j + 1)), ' ' + t)), el('li', { class: 'fertig', 'data-s': 'fertig' }, '✔ fertig'));
     function schritt(t) {
+      const j = SCHRITTE.indexOf(t);
+      textSchritt.textContent = j >= 0 ? (j + 1) + ' · ' + t : '';
       let vorbei = true;
       fortschritt.querySelectorAll('li').forEach(li => { const ist = li.dataset.s === t; if (ist) vorbei = false; li.classList.toggle('jetzt', ist); li.classList.toggle('vorbei', vorbei && !ist); });
     }
@@ -905,7 +910,7 @@
     const btnEnde = el('button', { class: 'btn ghost small', onclick: () => { lauf++; ende(); } }, '⏭ Zum Schluss');
     const ov = el('div', { class: 'lb-overlay', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Animation: Was mit den Daten passiert' },
       el('div', { class: 'lb-leiste' }, el('span', { class: 'plakette' }, '📖'), el('strong', { class: 'lb-leiste-titel' }, lb.titel || 'Lorebook'), el('span', { class: 'lb-leiste-datei' }, lb.datei || ''), fortschritt, el('span', { class: 'lb-knoepfe' }, btnEnde, btnZu)),
-      text, buehne);
+      kopf, buehne);
     document.body.appendChild(ov);
     document.addEventListener('keydown', esc);
     window.addEventListener('resize', resize);
@@ -1049,6 +1054,10 @@
     }
 
     let cursor = {};
+    // wer neu mitarbeitet, erscheint oben in der Leiste – ohne Mauszeiger
+    const dabei = wer => {
+      if (!mitglieder.querySelector('.lb-mg[data-wer="' + wer + '"]')) { mitglied(wer); eintrag(wer, 'ist beigetreten', ''); }
+    };
     const holeCursor = wer => {
       if (!cursor[wer]) {
         const c = el('div', { class: 'lb-cursor' + (wer === chat.contact ? ' taeter' : ''), style: '--pc:' + farbe(wer) + ';left:' + zentrum.style.left + ';top:' + (parseFloat(zentrum.style.top) + 60) + 'px' },
@@ -1112,22 +1121,37 @@
           await warte(900); if (lauf !== nr) return;
         }
         if (e === erraten[0]) text.textContent = 'Aus dem, was schon drinsteht, lässt sich noch mehr erraten.';
+        const vomTaeter = e.wer === chat.contact;
+        if (!vomTaeter) {
+          // Ergänzen und Überprüfen durch die anderen: kein Mauszeiger, der Eintrag erscheint einfach
+          Object.values(cursor).forEach(c => c.classList.add('weg'));
+          dabei(e.wer); schreibt(e.wer, true);
+          await warte(350); if (lauf !== nr) return;
+          if (e.ergaenzt) {
+            e.ergaenzt.el.append(el('div', { class: 'lb-kplus', style: '--pc:' + KAT.gefunden.farbe }, '✔ auch ' + e.icon + ' ' + e.quelle));
+            e.ergaenzt.el.classList.add('glueht');
+            eintrag(e.wer, 'hat „' + e.ergaenzt.feld + '“ überprüft', '✔ ' + e.icon + ' ' + e.quelle);
+            await warte(900); if (lauf !== nr) return;
+            e.ergaenzt.el.classList.remove('glueht'); schreibt(e.wer, false);
+            continue;
+          }
+          const quelleE = e.f && e.f.aus ? reihe.find(r => r.feld === e.f.aus) : null;
+          const k = katVon(e);
+          linie(CX, CY, e.x, e.y, '', KAT[k].farbe);
+          if (quelleE) { linie(quelleE.x, quelleE.y, e.x, e.y, 'aus'); quelleE.el.classList.add('glueht'); }
+          e.el = knoten(e, k, quelleE ? ' erraten' : '');
+          zaehle(k);
+          eintrag(e.wer, quelleE ? 'hat „' + e.feld + '“ erraten' : 'hat „' + e.feld + '“ ergänzt', e.icon + ' ' + e.quelle);
+          await warte(quelleE ? 1500 : 750); if (lauf !== nr) return;
+          if (quelleE) quelleE.el.classList.remove('glueht');
+          schreibt(e.wer, false);
+          continue;
+        }
         const c = holeCursor(e.wer);
+        if (c.classList.contains('weg')) c.classList.remove('weg');
         schreibt(e.wer, true);
         await warte(250); if (lauf !== nr) return;
         const sp = c.querySelector('.lb-sprech');
-        if (e.ergaenzt) {
-          sp.textContent = e.icon + ' ' + e.quelle + ': steht da auch!';
-          c.classList.toggle('links', e.x > W * .6); sp.classList.add('da');
-          c.style.left = e.x + 'px'; c.style.top = (e.y + 34) + 'px';
-          await warte(1100); if (lauf !== nr) return;
-          e.ergaenzt.el.append(el('div', { class: 'lb-kplus', style: '--pc:' + KAT.gefunden.farbe }, '✔ auch ' + e.icon + ' ' + e.quelle));
-          e.ergaenzt.el.classList.add('glueht');
-          eintrag(e.wer, 'hat „' + e.ergaenzt.feld + '“ bestätigt', e.icon + ' ' + e.quelle);
-          await warte(1000); if (lauf !== nr) return;
-          e.ergaenzt.el.classList.remove('glueht'); sp.classList.remove('da');
-          continue;
-        }
         sp.textContent = e.zitat ? e.icon + ' ' + e.quelle + ': „' + e.zitat + '“' : e.icon + ' ' + e.quelle + (e.f && e.f.aus ? ' · aus „' + e.f.aus + '“' : ' · gefunden');
         c.classList.toggle('links', e.x > W * .6);
         sp.classList.add('da');
@@ -1165,17 +1189,13 @@
       for (let j = 0; j < fa.quellen.length; j++) {
         const q = fa.quellen[j];
         const wer = helfer[j % helfer.length];
-        const c = holeCursor(wer), sp = c.querySelector('.lb-sprech');
-        schreibt(wer, true);
-        sp.textContent = '🔎 ' + (q.suche ? '„' + q.suche + '“' : q.quelle);
-        c.classList.toggle('links', q.x > W * .6); sp.classList.add('da');
-        c.style.left = q.x + 'px'; c.style.top = (q.y + 34) + 'px';
-        await warte(1000); if (lauf !== nr) return;
+        dabei(wer); schreibt(wer, true);
+        await warte(300); if (lauf !== nr) return;
         q.el = knoten(q, 'gefunden', ' fa');
         zaehle('gefunden');
-        eintrag(wer, 'hat „' + q.feld + '“ eingetragen', q.icon + ' ' + q.quelle);
-        await warte(550); if (lauf !== nr) return;
-        sp.classList.remove('da'); schreibt(wer, false);
+        eintrag(wer, 'hat „' + q.feld + '“ ergänzt', q.icon + ' ' + q.quelle + (q.suche ? ' · gesucht: „' + q.suche + '“' : ''));
+        await warte(650); if (lauf !== nr) return;
+        schreibt(wer, false);
       }
       Object.values(cursor).forEach(c => { c.classList.add('weg'); setTimeout(() => c.remove(), 500); });
       cursor = {};
@@ -1217,36 +1237,60 @@
         await warte(1250); if (lauf !== nr) return;
         a.el.classList.remove('glueht'); b.el.classList.remove('glueht');
       }
-      // „Personen, die du kennen könntest“ – Schritt für Schritt, damit klar ist, woher der Vorschlag kommt
-      const vs = fa.vorschlag;
-      if (vs) {
-        await warte(500); if (lauf !== nr) return;
+      // Was die Freundschaftsvorschläge verraten: wen die Person kennt – ein Netz aus Beziehungen
+      const nz = fa.netz;
+      if (nz) {
+        await warte(400); if (lauf !== nr) return;
         schritt('Vorschläge');
-        text.textContent = vs.text;
+        text.textContent = nz.frage;
         inhalt.classList.add('gedimmt');
-        const liste = el('ol', { class: 'lb-vs-schritte' });
-        const handys = el('div', { class: 'lb-vs-handys' }, vs.karten.map(k => el('div', { class: 'lb-vs-karte' },
-          el('div', { class: 'lb-vs-wo' }, '📱 ' + k.wo),
-          el('div', { class: 'lb-vs-titel' }, 'Personen, die du kennen könntest'),
-          k.personen.map(pp => el('div', { class: 'lb-vs-p' },
-            el('span', { class: 'lb-vs-av', style: '--pc:' + (pp.taeter ? '#FF4D6D' : '#7F95C2') }, pp.name.replace(/[^a-z]/gi, '').slice(0, 1).toUpperCase()),
-            el('span', { class: 'lb-vs-txt' }, el('b', {}, pp.name), el('small', {}, '👥 ' + pp.info)),
-            el('span', { class: 'lb-vs-btn' }, 'Folgen'))))));
         let weiter = false;
-        const box = el('div', { class: 'lb-vorschlag', style: 'left:' + W / 2 + 'px;top:' + CY + 'px', title: 'Klicken zum Weiterspielen', onclick: () => { weiter = true; } },
-          el('div', { class: 'lb-vs-frage' }, '🤔 ' + vs.text), liste, handys);
+        const NW = 600, NH = 430, MX = NW / 2, MY = NH / 2;
+        const liste = el('div', { class: 'lb-nz-liste' });
+        const netzSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        netzSvg.setAttribute('viewBox', '0 0 ' + NW + ' ' + NH); netzSvg.setAttribute('class', 'lb-nz-svg');
+        const netzFl = el('div', { class: 'lb-nz-netz' }, netzSvg,
+          el('div', { class: 'lb-nz-p mitte', style: 'left:' + MX + 'px;top:' + MY + 'px' }, el('span', { class: 'lb-nz-av' }, nz.mitte.slice(0, 1)), el('b', {}, nz.mitte)));
+        const fazit = el('div', { class: 'lb-nz-fazit' });
+        const box = el('div', { class: 'lb-netz', style: 'left:' + W / 2 + 'px;top:' + CY + 'px', title: 'Klicken zum Weiterspielen', onclick: () => { weiter = true; } },
+          el('div', { class: 'lb-nz-kopf' }, '👥 ' + nz.frage),
+          el('div', { class: 'lb-nz-reihe' },
+            el('div', { class: 'lb-nz-handy' }, el('div', { class: 'lb-vs-wo' }, '📱 ' + nz.handy), el('div', { class: 'lb-vs-titel' }, 'Personen, die du kennen könntest'), liste),
+            el('div', { class: 'lb-nz-pfeil', 'aria-hidden': 'true' }, '➜'),
+            netzFl),
+          fazit);
         map.append(box);
-        // der Eintrag, aus dem der Vorschlag entsteht, leuchtet mit
-        const grund = vs.grund && knotenReihe.concat(tuerE, FA).find(e => (e.feld === vs.grund || e.id === vs.grund) && e.el);
-        // die Karte aus dem Lorebook, aus der alles folgt, steht als Kopie beim ersten Schritt
-        const mini = grund ? grund.el.cloneNode(true) : null;
-        if (mini) { mini.className = 'lb-knoten mini ' + Array.from(grund.el.classList).filter(c => /^k-/.test(c)).join(' '); mini.style.left = mini.style.top = ''; mini.querySelectorAll('.lb-kplus').forEach(x => x.remove()); }
-        const schritte = vs.schritte || [];
-        for (let j = 0; j < schritte.length; j++) {
-          liste.append(el('li', {}, el('span', {}, schritte[j]), j === 0 ? mini : null));
-          if (j === schritte.length - 1) { handys.classList.add('da'); eintrag(helfer[0], 'hat neue Kontakte vorgeschlagen bekommen', '👥 Vorschläge der App'); }
-          for (let t = 0; t < (j === schritte.length - 1 ? 30 : 19) && !weiter; t++) { await warte(100); if (lauf !== nr) return; }
+        { const r = box.getBoundingClientRect(); if (r.top < 0 || r.bottom > innerHeight) box.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }
+        const pos = {};
+        const n = nz.personen.length;
+        for (let j = 0; j < n; j++) {
+          const pp = nz.personen[j];
+          // 1) der Vorschlag am Handy
+          liste.append(el('div', { class: 'lb-vs-p' },
+            el('span', { class: 'lb-vs-av', style: '--pc:#7F95C2' }, pp.name.replace(/[^a-z]/gi, '').slice(0, 1).toUpperCase()),
+            el('span', { class: 'lb-vs-txt' }, el('b', {}, pp.name), el('small', {}, '👥 ' + pp.grund)),
+            el('span', { class: 'lb-vs-btn' }, 'Folgen')));
+          for (let t = 0; t < 5 && !weiter; t++) { await warte(100); if (lauf !== nr) return; }
+          // 2) … und was er verrät: eine Beziehung im Netz
+          // Alle im Kreis um die Mitte; wer über jemand anderen kommt (an), sitzt im Platz gleich daneben
+          const reihe = [];
+          nz.personen.filter(q => !q.an).forEach(q => { reihe.push(q); nz.personen.filter(d => d.an === q.name).forEach(d => reihe.push(d)); });
+          const w = -Math.PI / 2 + (reihe.indexOf(pp) + .5) * 2 * Math.PI / reihe.length;
+          const von = pp.an && pos[pp.an] ? pos[pp.an] : { x: MX, y: MY };
+          const x = MX + 235 * Math.cos(w), y = MY + 160 * Math.sin(w);
+          pos[pp.name] = { x, y };
+          const l = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+          [['x1', von.x], ['y1', von.y], ['x2', x], ['y2', y]].forEach(([k, v]) => l.setAttribute(k, v));
+          l.setAttribute('class', 'lb-l');
+          netzSvg.appendChild(l);
+          netzFl.append(el('div', { class: 'lb-nz-p', style: 'left:' + x + 'px;top:' + y + 'px' }, el('span', { class: 'lb-nz-av klein' }, pp.name.replace(/[^a-z]/gi, '').slice(0, 1).toUpperCase()), el('b', {}, pp.name)),
+            el('div', { class: 'lb-nz-bez', style: 'left:' + (von.x + (x - von.x) * (pp.an ? .5 : .55)) + 'px;top:' + (von.y + (y - von.y) * (pp.an ? .5 : .55)) + 'px' }, pp.beziehung));
+          eintrag(helfer[j % helfer.length], 'kennt jetzt: ' + pp.beziehung.replace(/^\S+\s/, ''), '👥 ' + pp.name);
+          for (let t = 0; t < 9 && !weiter; t++) { await warte(100); if (lauf !== nr) return; }
         }
+        fazit.textContent = nz.fazit;
+        fazit.classList.add('da');
+        for (let t = 0; t < Math.max(40, Math.round(nz.fazit.length * .45)) && !weiter; t++) { await warte(100); if (lauf !== nr) return; }
         box.classList.add('weg'); inhalt.classList.remove('gedimmt');
         await warte(300); box.remove();
       }
@@ -1255,7 +1299,7 @@
       text.textContent = fa.schluss.replace('{n}', n).replace('{m}', m);
       legende.classList.add('hervor');
       zahl.classList.add('gross');
-      await warte(4500);
+      await warte(2800);
     }
 
     // Mit dem erratenen Passwort in die Konten – rechts eine eigene Spalte, jedes geknackte Konto bringt neue Einträge
@@ -1274,12 +1318,8 @@
       for (let j = 0; j < L.konten.length; j++) {
         const k = L.konten[j];
         k.x = LX; k.y = 180 + j * 112; k.quelle = k.konto;
-        const c = holeCursor(wer), sp = c.querySelector('.lb-sprech');
-        schreibt(wer, true);
-        sp.textContent = '🔐 ' + k.konto + ' · Passwort: ' + L.passwort;
-        c.classList.add('links'); sp.classList.add('da');
-        c.style.left = k.x + 'px'; c.style.top = (k.y + 30) + 'px';
-        await warte(800); if (lauf !== nr) return;
+        dabei(wer); schreibt(wer, true);
+        await warte(450); if (lauf !== nr) return;
         if (k.ok) {
           k.el = knoten(k, 'geholt', ' login');
           zaehle('geholt');
@@ -1298,7 +1338,7 @@
           eintrag(wer, 'kommt bei ' + k.konto + ' nicht rein', '🛡️ Code vom Handy verlangt');
           await warte(900); if (lauf !== nr) return;
         }
-        sp.classList.remove('da'); schreibt(wer, false);
+        schreibt(wer, false);
       }
       text.textContent = L.fazit;
       await warte(Math.max(3500, L.fazit.length * 40));
@@ -1313,13 +1353,12 @@
       const vb = lb.verbreitung;
       mitglieder.append(el('span', { class: 'lb-weiter' }, vb ? vb.label : '↪ weitergeleitet an ', zaehler, vb ? vb.einheit : ' Personen'));
       eintrag(chat.contact, 'hat „' + (lb.datei || 'lorebook') + '“ geteilt', '🔗 Link für alle');
-      await warte(700); if (lauf !== nr) return;
       const ring = Array.from({ length: 26 }, (x, j) => {
         const w = -Math.PI / 2 + j * 2 * Math.PI / 26;
         const a = el('span', { class: 'lb-ring-av', style: '--pc:' + FARBEN[j % FARBEN.length] + ';left:' + (W / 2 + 440 * Math.cos(w)) + 'px;top:' + (CY + 300 * Math.sin(w)) + 'px' }, '👤');
         map.append(a); return a;
       });
-      await warte(300); if (lauf !== nr) return;
+      await warte(250); if (lauf !== nr) return;
       const stufen = vb ? vb.stufen : [1, 3, 8, 21, 54, 133, 312];
       const kommentare = lb.kommentare || [];
       for (let k = 0; k < stufen.length; k++) {

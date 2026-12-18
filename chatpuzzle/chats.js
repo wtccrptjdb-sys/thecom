@@ -129,18 +129,18 @@ const CHATS = [
           { von: 'schule', nach: 'feld:Beste Freundin', label: 'Foto mit Sophie' }
         ],
         linkText: 'Und jetzt wird sichtbar, wie alles zusammenhängt: gleiche Usernamen, verknüpfte Konten, Freundeslisten, Markierungen.',
-        vorschlag: {
-          text: 'Warum taucht jay.k plötzlich bei „Personen, die du kennen könntest“ auf?',
-          grund: 'Follower',
-          schritte: [
-            'jay.k folgt 9 Freundinnen von Patrizia – die Namen hat er aus ihrer gespeicherten Follower-Liste.',
-            'Die App sieht: 9 gemeinsame Freundinnen. Für sie heißt das: „Die kennen sich bestimmt.“',
-            'Also schlägt sie jay.k bei Patrizia vor – und Patrizias Freundinnen bei jay.k. So findet er die Nächsten.'
+        // Was die Freundschaftsvorschläge über Patrizias Umfeld verraten
+        netz: {
+          frage: 'Was verraten die Freundschaftsvorschläge über Patrizia?',
+          handy: 'auf jay.ks Handy', mitte: 'Patrizia',
+          personen: [
+            { name: 'sophiiie.x', grund: 'folgt patrizia.tanzt · ihr markiert euch oft', beziehung: '💛 beste Freundin' },
+            { name: 'lena.dance', grund: '6 gemeinsame Freund*innen', beziehung: '🩰 Tanzgruppe' },
+            { name: 'nico_5b', grund: '12 gemeinsame Freund*innen', beziehung: '🏫 Klasse 5b' },
+            { name: 'sabine.leitner', grund: 'folgt patrizia.tanzt · gleicher Nachname', beziehung: '👩 Mama' },
+            { name: 'markus_leitner_wien', grund: 'gleicher Nachname · lebt in Wien', beziehung: '👨 Papa in Wien' }
           ],
-          karten: [
-            { wo: 'auf Patrizias Handy', personen: [{ name: 'jay.k', info: '9 gemeinsame Freund*innen', taeter: true }] },
-            { wo: 'auf jay.ks Handy', personen: [{ name: 'sophiiie.x', info: '9 gemeinsame Freund*innen' }, { name: 'lena.dance', info: '6 gemeinsame Freund*innen' }] }
-          ]
+          fazit: 'Die Vorschläge verraten, wen Patrizia kennt: beste Freundin, Tanzgruppe, Klasse, Familie. Für jay.k sind das die nächsten Opfer – und die Leute, denen er droht, alles zu schicken.'
         },
         // Mit dem erratenen Passwort in ihre Konten – sie verwendet überall dasselbe
         login: {
@@ -388,18 +388,18 @@ const CHATS = [
           { von: 'kanzlei', nach: 'feld:Vater: streng, Anwalt', label: 'Beruf bestätigt' }
         ],
         linkText: 'Und jetzt wird sichtbar, wie alles zusammenhängt: verknüpfte Konten, fast gleiche Usernamen, Markierungen, der Nachname.',
-        vorschlag: {
-          text: 'Warum taucht Vexx plötzlich bei „Personen, die du kennen könntest“ auf?',
-          grund: 'schule',
-          schritte: [
-            'Vexx folgt 9 Leuten aus Stefans Klasse – die Namen stehen beim Klassenfoto auf der Schulwebsite.',
-            'Die App sieht: 9 gemeinsame Freunde. Für sie heißt das: „Die kennen sich bestimmt.“',
-            'Also schlägt sie Vexx bei Stefan vor – und Stefans Freunde bei Vexx. So findet er die Nächsten.'
+        // Was die Freundschaftsvorschläge über Stefans Umfeld verraten
+        netz: {
+          frage: 'Was verraten die Freundschaftsvorschläge über Stefan?',
+          handy: 'auf Vexx’ Handy', mitte: 'Stefan',
+          personen: [
+            { name: 'lukas_5b', grund: '7 gemeinsame Freunde', beziehung: '🏫 Klasse 5B' },
+            { name: 'm4x_lnz', grund: 'spielt Roblox mit stef_11409', beziehung: '🎮 Gaming-Freund' },
+            { name: 'claudia.lnz', grund: 'folgt stef_11409 · markiert ihn oft', beziehung: '👩 Mama' },
+            { name: 'kanzlei.linz', grund: 'gleicher Nachname wie Stefan', beziehung: '⚖️ Papa, Anwalt' },
+            { name: 'jonas.u14', grund: 'folgt lukas_5b und m4x_lnz', beziehung: '🏫 Freund aus der Klasse', an: 'lukas_5b' }
           ],
-          karten: [
-            { wo: 'auf Stefans Handy', personen: [{ name: 'vexx.irl', info: '9 gemeinsame Freunde', taeter: true }] },
-            { wo: 'auf Vexx’ Handy', personen: [{ name: 'lukas_5b', info: '7 gemeinsame Freunde' }, { name: 'm4x_lnz', info: '5 gemeinsame Freunde' }] }
-          ]
+          fazit: 'Die Vorschläge verraten, wen Stefan kennt: Klasse, Gaming-Freunde, Eltern. Für Vexx sind das neue Mitspieler – und Leute, denen er das Video vom Diebstahl schicken kann.'
         },
         // Mit dem erratenen Passwort in seine Konten
         login: {
@@ -694,18 +694,17 @@ const CHATS = [
           { von: 'vs', nach: 'feld:Nachname und Aussehen', label: 'gleicher Nachname' }
         ],
         linkText: 'Und jetzt wird sichtbar, wie alles zusammenhängt: gleiche Usernamen, verknüpfte Konten, Freundeslisten, Markierungen.',
-        vorschlag: {
-          text: 'Warum bekommt die Gruppe plötzlich Jana aus Steyr vorgeschlagen?',
-          grund: 'Handynummer',
-          schritte: [
-            'Luise hat bei Instagram „Kontakte synchronisieren“ eingeschaltet. Ihr ganzes Adressbuch liegt jetzt bei der App.',
-            'mara hat Luises Handynummer gespeichert. Die App verbindet die Nummern: „Die kennen sich bestimmt.“',
-            'Also schlägt sie mara Luises Kontakte vor – auch Jana aus Steyr. Das nächste Ziel.'
+        // Was die Freundschaftsvorschläge über Luises Umfeld verraten (Kontakte synchronisiert)
+        netz: {
+          frage: 'Luise hat ihre Kontakte synchronisiert. Was verraten die Vorschläge?',
+          handy: 'auf maras Handy', mitte: 'Luise',
+          personen: [
+            { name: 'jana.stry', grund: 'in Luises Kontakten', beziehung: '💛 Freundin aus Steyr' },
+            { name: 'andrea_k', grund: 'in Luises Kontakten', beziehung: '👩 Mama' },
+            { name: 'sabsii.lnz', grund: '12 gemeinsame Freundinnen', beziehung: '🏫 gleiche Klasse' },
+            { name: 'nina.u15', grund: 'folgt sabsii.lnz', beziehung: '🏐 Sabrinas Team', an: 'sabsii.lnz' }
           ],
-          karten: [
-            { wo: 'auf Luises Handy', personen: [{ name: 'nox.666', info: '4 gemeinsame Kontakte', taeter: true }] },
-            { wo: 'auf maras Handy', personen: [{ name: 'jana.stry', info: 'in Luises Kontakten' }, { name: 'sabsii.lnz', info: '12 gemeinsame Freundinnen' }] }
-          ]
+          fazit: 'Weil Luise ihr Adressbuch hochgeladen hat, kennt die Gruppe jetzt ihr Umfeld: Jana aus Steyr, ihre Mama, Sabrina – und über Sabrina das ganze Volleyball-Team. Jana ist das nächste Ziel.'
         },
         // Mit dem erratenen Passwort in Sabrinas Konten
         login: {

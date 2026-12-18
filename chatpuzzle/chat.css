@@ -648,7 +648,7 @@ details.sektion > summary:focus-visible { outline: 3px solid var(--orange); outl
 .lb-zaehler { font-variant-numeric: tabular-nums; color: var(--orange-dunkel); font-weight: 900; }
 .lb-map-wrap { position: relative; width: 100%; }
 .lb-map { position: absolute; left: 0; top: 0; width: 1240px; height: 880px; transform-origin: 0 0; }
-.lb-inhalt { position: absolute; inset: 0; transform-origin: 620px 440px; transition: transform 1.2s ease; }
+.lb-inhalt { position: absolute; inset: 0; transform-origin: 620px 440px; transition: transform .6s ease; }
 .lb-inhalt.klein { transform: scale(.42); }
 .lb-linien { position: absolute; left: 0; top: 0; width: 1240px; height: 880px; overflow: visible; }
 .lb-l { stroke: var(--tinte); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 700; stroke-dashoffset: 700; animation: lbZieh .7s forwards; }
@@ -856,3 +856,33 @@ path.lb-l { fill: none; }
 .lb-knoten.login-nein { --pc: #9aa6a6; background: #f1f4f4; border-top: 9px solid #9aa6a6; color: #556; }
 .lb-knoten.login-nein .lb-kf { color: #b0303f; }
 .lb-fortschritt + .lb-knoepfe { margin-left: 8px; }
+
+/* Überschrift der Lorebook-Animation: groß, mit Schritt, blinkt bei jedem neuen Satz */
+.lb-kopf { position: sticky; top: 68px; z-index: 1002; display: flex; align-items: center; gap: 14px; margin: 0 auto 14px; width: fit-content; max-width: min(1100px, 100%);
+  background: #fff; border: var(--rand); border-left: 14px solid var(--orange); border-radius: 16px; box-shadow: var(--schatten); padding: 10px 20px 10px 14px; }
+.lb-kopf:has(.lb-text:empty) { display: none; }
+.lb-kopf .lb-text { margin: 0; width: auto; max-width: none; background: none; border: 0; box-shadow: none; padding: 0; text-align: left; font-size: clamp(1.05rem, 1.9vw, 1.4rem); font-weight: 800; line-height: 1.3; min-height: 0; }
+.lb-kopf-schritt { flex: 0 0 auto; background: var(--orange); color: #fff; font-weight: 900; font-size: .85rem; text-transform: uppercase; letter-spacing: .04em; border: 2px solid var(--tinte); border-radius: 999px; padding: 3px 12px; white-space: nowrap; }
+.lb-kopf-schritt:empty { display: none; }
+.lb-kopf.neu { animation: lbKopfNeu .9s ease; }
+@keyframes lbKopfNeu { 0% { background: var(--gelb); transform: scale(1.03); } 100% { background: #fff; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .lb-kopf.neu { animation: none; } }
+@media (max-width: 700px) { .lb-kopf { position: static; flex-direction: column; align-items: flex-start; gap: 6px; } }
+/* Freundschaftsvorschläge: welches Beziehungsnetz sie offenlegen */
+.lb-netz { position: absolute; transform: translate(-50%, -50%); z-index: 8; width: 1060px; background: #fff; border: var(--rand); border-radius: 20px; box-shadow: var(--schatten); padding: 14px 20px 16px; cursor: pointer; animation: lbPopZ .35s; transition: opacity .3s; }
+.lb-netz.weg { opacity: 0; }
+.lb-nz-kopf { font-weight: 900; font-size: 24px; margin-bottom: 10px; }
+.lb-nz-reihe { display: flex; align-items: center; gap: 12px; }
+.lb-nz-handy { flex: 0 0 330px; align-self: stretch; border: var(--rand); border-radius: 24px; padding: 12px 14px; background: #fff; box-shadow: var(--schatten-klein); font-size: 15px; }
+.lb-nz-handy .lb-vs-p { animation: lbPop .35s; }
+.lb-nz-pfeil { font-size: 40px; font-weight: 900; color: var(--orange); }
+.lb-nz-netz { position: relative; flex: 0 0 600px; height: 430px; background: var(--himmel); border: 2px dashed #b9c9c9; border-radius: 16px; }
+.lb-nz-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.lb-nz-p { position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 13.5px; z-index: 2; animation: lbPopZ .35s; white-space: nowrap; }
+.lb-nz-av { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: #7F95C2; color: #fff; font-weight: 900; font-size: 20px; border: 3px solid var(--tinte); }
+.lb-nz-p.mitte .lb-nz-av { width: 72px; height: 72px; font-size: 32px; background: var(--orange); }
+.lb-nz-p.mitte b { font-size: 17px; }
+.lb-nz-p b { background: #fff; border: 2px solid var(--tinte); border-radius: 8px; padding: 0 7px; }
+.lb-nz-bez { position: absolute; transform: translate(-50%, -50%); z-index: 3; white-space: nowrap; font-weight: 900; font-size: 15px; background: var(--gelb); border: 2px solid var(--tinte); border-radius: 999px; padding: 3px 12px; box-shadow: 2px 2px 0 var(--tinte); animation: lbPopZ .4s; }
+.lb-nz-fazit { display: none; margin-top: 12px; font-weight: 800; font-size: 19px; line-height: 1.35; background: var(--gelb); border: var(--rand); border-radius: 14px; padding: 10px 16px; }
+.lb-nz-fazit.da { display: block; animation: lbPop .4s; }
