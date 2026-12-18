@@ -384,7 +384,7 @@
       if (n >= saetze.length) { timer = setTimeout(bereit, 900); return; }
       const t = saetze[n];
       blase(t, n === saetze.length - 1); n++;
-      timer = setTimeout(weiter, Math.max(2600, t.length * 48));
+      timer = setTimeout(weiter, Math.max(4500, t.length * 80));
     };
     lock.addEventListener('click', e => { if (!fertig && !noti.contains(e.target)) bereit(); });
     lock._ueberspringen = bereit;

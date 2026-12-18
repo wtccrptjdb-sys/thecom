@@ -515,11 +515,11 @@
 .iphone.pc .lock-wer { font-size: 12px; }
 .iphone.pc .lock-foto { top: 0; bottom: 0; left: 50%; right: auto; height: 100%; transform: translateX(-50%); -webkit-mask: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent); mask: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent); }
 .iphone.pc .lock.mit-bild { align-items: flex-start; padding-left: 26px; }
-.iphone.pc .lock-gedanken { position: absolute; right: 18px; top: 22px; width: 34%; }
+.iphone.pc .lock-gedanken { position: absolute; right: 18px; top: 22px; width: 38%; }
 .iphone.pc .lock .lock-noti { position: absolute; right: 18px; bottom: 30px; width: 44%; }
 .iphone.pc .lock .lock-hinweis { right: 18px; width: 44%; text-align: center; }
-.iphone.pc .lock-g { font-size: 12px; padding: 6px 10px; border-radius: 12px; }
-.iphone.pc .lock-g.gefuehl { font-size: 12.5px; }
+.iphone.pc .lock-g { font-size: 14px; line-height: 1.35; padding: 8px 12px; border-radius: 12px; }
+.iphone.pc .lock-g.gefuehl { font-size: 14.5px; }
 .iphone.pc .lock.mit-bild { padding-bottom: 30px; }
 .iphone.pc .lock .lock-hinweis { bottom: 8px; font-size: 12px; }
 .iphone.geraet-neu { animation: geraetNeu .5s ease-out; }
