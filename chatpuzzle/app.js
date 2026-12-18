@@ -535,8 +535,8 @@
     // Kurze Pausen und die Lesezeit etwas straffen. Die Zusatzzeit für Bilder bleibt konstant.
     const handy = matchMedia('(max-width: 700px), (max-width: 950px) and (pointer: coarse)').matches;
     const tempo = (chat.tempo ?? 0.82) * (handy ? 0.75 : 1);
-    // + 2 Sekunden je Nachricht, damit alle mitlesen können
-    const lesezeit = m => 2000 + tempo * Math.max(1600, (m.text || '').length * 55) + (m.img ? 2800 : m.snap ? 1200 : 0);
+    // + 1 Sekunde je Nachricht, damit alle mitlesen können
+    const lesezeit = m => 1000 + tempo * Math.max(1600, (m.text || '').length * 55) + (m.img ? 2800 : m.snap ? 1200 : 0);
     const next = () => {
       if (i >= msgs.length) { done(); return; }
       const m = msgs[i];
