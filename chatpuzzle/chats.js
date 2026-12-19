@@ -160,7 +160,7 @@ const CHATS = [
             { icon: '🔁', konto: 'über die E-Mail', verlauf: 'kann über die E-Mail jedes Passwort zurücksetzen', ok: true, feld: '„Passwort vergessen?“', wert: 'kann jedes Konto übernehmen und sie aussperren' },
             { icon: '🏫', konto: 'Schul-Account', ok: false, wert: 'Bestätigungscode aufs Handy verlangt – kein Zugriff' }
           ],
-          fazit: 'Ein Passwort für alles ist ein Schlüssel für alles. Nur beim Schul-Account war Schluss: Dort muss man zusätzlich einen Code vom Handy eingeben.'
+          fazit: 'Ein Passwort für alles ist ein Schlüssel für alles.'
         },
         schluss: '{n} Einträge – {m} davon hat Patrizia im Chat nie erzählt.'
       },
@@ -425,7 +425,7 @@ const CHATS = [
             { icon: '🔁', konto: 'über die E-Mail', verlauf: 'kann über die E-Mail jedes Passwort zurücksetzen', ok: true, feld: '„Passwort vergessen?“', wert: 'kann jedes Konto übernehmen und ihn aussperren' },
             { icon: '🕹️', konto: 'Steam', ok: false, wert: 'Steam Guard verlangt einen Code vom Handy – kein Zugriff' }
           ],
-          fazit: 'Ein Passwort für alles ist ein Schlüssel für alles. Nur bei Steam war Schluss: Dort muss man zusätzlich einen Code vom Handy eingeben.'
+          fazit: 'Ein Passwort für alles ist ein Schlüssel für alles.'
         },
         schluss: '{n} Einträge – {m} davon hat Stefan im Chat nie erzählt.'
       },
@@ -736,7 +736,7 @@ const CHATS = [
             { icon: '🔁', konto: 'über die E-Mail', verlauf: 'kann über die E-Mail jedes Passwort zurücksetzen', ok: true, feld: '„Passwort vergessen?“', wert: 'kann jedes Konto übernehmen und sie aussperren' },
             { icon: '💬', konto: 'WhatsApp', ok: false, wert: 'Bestätigungscode per SMS aufs Handy verlangt – kein Zugriff' }
           ],
-          fazit: 'Ein Passwort für alles ist ein Schlüssel für alles. Nur bei WhatsApp war Schluss: Dort braucht man einen Code, der aufs Handy kommt.'
+          fazit: 'Ein Passwort für alles ist ein Schlüssel für alles.'
         },
         schluss: '{n} Einträge über Sabrina – und Sabrina selbst hat der Gruppe kein einziges Wort geschrieben.'
       },
