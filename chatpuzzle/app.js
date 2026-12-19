@@ -974,9 +974,10 @@
     const zu = () => { lauf = -1; ov.remove(); document.removeEventListener('keydown', esc); window.removeEventListener('resize', resize); if (vorher && vorher.focus) vorher.focus(); document.dispatchEvent(new Event('lorebook-zu')); };
     const esc = e => { if (e.key === 'Escape') zu(); };
     // Fortschritt: woran man sieht, wo die Animation gerade ist – und wann sie fertig ist
-    const SCHRITTE = ['Chat', 'Netz', 'Vorschläge'].concat(LOGIN ? ['Passwort'] : [], ['Technik', 'Teilen']);
+    const SCHRITTE = ['Chat', 'Netz', 'Vorschläge'].concat(chat.steckbrief.some(f => f.aus) ? ['Erraten'] : [], LOGIN ? ['Passwort'] : [], ['Technik', 'Teilen']);
     // Jede Phase hat eine eigene Farbe – oben in der Leiste, in der großen Ansage und in der Phasen-Spalte
-    const PHASE_FARBE = { Chat: '#FF8A5B', Netz: '#4F9EA0', Vorschläge: '#9AA66E', Passwort: '#D94F7C', Technik: '#7F95C2', Teilen: '#D4917A' };
+    // gleich wie die Einträge, die in dieser Phase dazukommen (Legende „Woher?“)
+    const PHASE_FARBE = { Chat: '#FF8A5B', Netz: '#4F9EA0', Vorschläge: '#9AA66E', Erraten: '#A57C9E', Passwort: '#D94F7C', Technik: '#7F95C2', Teilen: '#D4917A' };
     let aktSchritt = '';
     const fortschritt = el('ol', { class: 'lb-fortschritt', 'aria-label': 'Fortschritt' }, SCHRITTE.map((t, j) => el('li', { 'data-s': t, style: '--pf:' + PHASE_FARBE[t] }, el('b', {}, String(j + 1)), ' ' + t)), el('li', { class: 'fertig', 'data-s': 'fertig' }, '✔ fertig'));
     function schritt(t) {
@@ -1204,6 +1205,60 @@
       return cursor[wer];
     };
 
+    // ein Eintrag im Lorebook: vom Chatkontakt mit Mauszeiger, von den anderen ohne; false = Animation abgebrochen
+    async function eintragen(e, nr) {
+      const vomTaeter = e.wer === chat.contact;
+      if (!vomTaeter) {
+        // Ergänzen und Überprüfen durch die anderen: kein Mauszeiger, der Eintrag erscheint einfach
+        Object.values(cursor).forEach(c => c.classList.add('weg'));
+        dabei(e.wer); schreibt(e.wer, true);
+        await warte(350); if (lauf !== nr) return false;
+        if (e.ergaenzt) {
+          e.ergaenzt.el.append(el('div', { class: 'lb-kplus', style: '--pc:' + KAT.gefunden.farbe }, '✔ auch ' + e.icon + ' ' + e.quelle));
+          e.ergaenzt.el.classList.add('glueht');
+          eintrag(e.wer, 'hat „' + e.ergaenzt.feld + '“ überprüft', '✔ ' + e.icon + ' ' + e.quelle);
+          await warte(900); if (lauf !== nr) return false;
+          e.ergaenzt.el.classList.remove('glueht'); schreibt(e.wer, false);
+          return true;
+        }
+        const quelleE = e.f && e.f.aus ? reihe.find(r => r.feld === e.f.aus) : null;
+        const k = katVon(e);
+        linie(CX, CY, e.x, e.y, '', KAT[k].farbe);
+        if (quelleE) { linie(quelleE.x, quelleE.y, e.x, e.y, 'aus'); quelleE.el.classList.add('glueht'); }
+        e.el = knoten(e, k, quelleE ? ' erraten' : '');
+        zaehle(k);
+        eintrag(e.wer, quelleE ? 'hat „' + e.feld + '“ erraten' : 'hat „' + e.feld + '“ ergänzt', e.icon + ' ' + e.quelle);
+        await warte(quelleE ? 1500 : 750); if (lauf !== nr) return false;
+        await hinweis(textVon(e)); if (lauf !== nr) return false;
+        if (quelleE) quelleE.el.classList.remove('glueht');
+        schreibt(e.wer, false);
+        return true;
+      }
+      const c = holeCursor(e.wer);
+      if (c.classList.contains('weg')) c.classList.remove('weg');
+      schreibt(e.wer, true);
+      await warte(250); if (lauf !== nr) return false;
+      const sp = c.querySelector('.lb-sprech');
+      sp.textContent = e.zitat ? e.icon + ' ' + e.quelle + ': „' + e.zitat + '“' : e.icon + ' ' + e.quelle + (e.f && e.f.aus ? ' · aus „' + e.f.aus + '“' : ' · gefunden');
+      c.classList.toggle('links', e.x > W * .6);
+      sp.classList.add('da');
+      c.style.left = e.x + 'px'; c.style.top = (e.y + 34) + 'px';
+      await warte(1100); if (lauf !== nr) return false;
+      const quelleE = e.f && e.f.aus ? reihe.find(r => r.feld === e.f.aus) : null;
+      const k = katVon(e);
+      linie(CX, CY, e.x, e.y, '', KAT[k].farbe);
+      if (quelleE) linie(quelleE.x, quelleE.y, e.x, e.y, 'aus');
+      eintrag(e.wer, quelleE ? 'hat „' + e.feld + '“ erraten' : 'hat „' + e.feld + '“ eingetragen', e.icon + ' ' + e.quelle);
+      e.el = knoten(e, k, quelleE ? ' erraten' : '');
+      zaehle(k);
+      if (quelleE) quelleE.el.classList.add('glueht');
+      await warte(quelleE ? 1600 : 700); if (lauf !== nr) return false;
+      sp.classList.remove('da'); schreibt(e.wer, false);
+      await hinweis(textVon(e)); if (lauf !== nr) return false;
+      if (quelleE) quelleE.el.classList.remove('glueht');
+      return true;
+    }
+
     async function akt1(nr) {
       buehneBauen();
       schritt('Chat');
@@ -1248,67 +1303,17 @@
         holeCursor(chat.contact);
         await warte(1600); if (lauf !== nr) return;
       }
-      for (const e of reihe) {
-        if (e === vonAussen[0]) {
-          await sag('Dann kommen andere aus dem Netzwerk dazu. Jede*r sucht woanders weiter – und trägt ein, was er oder sie findet.'); if (lauf !== nr) return;
-          await warte(900); if (lauf !== nr) return;
-        }
-        if (e === erraten[0]) { await sag('Aus dem, was schon drinsteht, lässt sich noch mehr erraten.'); if (lauf !== nr) return; }
-        const vomTaeter = e.wer === chat.contact;
-        if (!vomTaeter) {
-          // Ergänzen und Überprüfen durch die anderen: kein Mauszeiger, der Eintrag erscheint einfach
-          Object.values(cursor).forEach(c => c.classList.add('weg'));
-          dabei(e.wer); schreibt(e.wer, true);
-          await warte(350); if (lauf !== nr) return;
-          if (e.ergaenzt) {
-            e.ergaenzt.el.append(el('div', { class: 'lb-kplus', style: '--pc:' + KAT.gefunden.farbe }, '✔ auch ' + e.icon + ' ' + e.quelle));
-            e.ergaenzt.el.classList.add('glueht');
-            eintrag(e.wer, 'hat „' + e.ergaenzt.feld + '“ überprüft', '✔ ' + e.icon + ' ' + e.quelle);
-            await warte(900); if (lauf !== nr) return;
-            e.ergaenzt.el.classList.remove('glueht'); schreibt(e.wer, false);
-            continue;
-          }
-          const quelleE = e.f && e.f.aus ? reihe.find(r => r.feld === e.f.aus) : null;
-          const k = katVon(e);
-          linie(CX, CY, e.x, e.y, '', KAT[k].farbe);
-          if (quelleE) { linie(quelleE.x, quelleE.y, e.x, e.y, 'aus'); quelleE.el.classList.add('glueht'); }
-          e.el = knoten(e, k, quelleE ? ' erraten' : '');
-          zaehle(k);
-          eintrag(e.wer, quelleE ? 'hat „' + e.feld + '“ erraten' : 'hat „' + e.feld + '“ ergänzt', e.icon + ' ' + e.quelle);
-          await warte(quelleE ? 1500 : 750); if (lauf !== nr) return;
-          await hinweis(textVon(e)); if (lauf !== nr) return;
-          if (quelleE) quelleE.el.classList.remove('glueht');
-          schreibt(e.wer, false);
-          continue;
-        }
-        const c = holeCursor(e.wer);
-        if (c.classList.contains('weg')) c.classList.remove('weg');
-        schreibt(e.wer, true);
-        await warte(250); if (lauf !== nr) return;
-        const sp = c.querySelector('.lb-sprech');
-        sp.textContent = e.zitat ? e.icon + ' ' + e.quelle + ': „' + e.zitat + '“' : e.icon + ' ' + e.quelle + (e.f && e.f.aus ? ' · aus „' + e.f.aus + '“' : ' · gefunden');
-        c.classList.toggle('links', e.x > W * .6);
-        sp.classList.add('da');
-        c.style.left = e.x + 'px'; c.style.top = (e.y + 34) + 'px';
-        await warte(1100); if (lauf !== nr) return;
-        const quelleE = e.f && e.f.aus ? reihe.find(r => r.feld === e.f.aus) : null;
-        const k = katVon(e);
-        linie(CX, CY, e.x, e.y, '', KAT[k].farbe);
-        if (quelleE) linie(quelleE.x, quelleE.y, e.x, e.y, 'aus');
-        eintrag(e.wer, quelleE ? 'hat „' + e.feld + '“ erraten' : 'hat „' + e.feld + '“ eingetragen', e.icon + ' ' + e.quelle);
-        e.el = knoten(e, k, quelleE ? ' erraten' : '');
-        zaehle(k);
-        if (quelleE) quelleE.el.classList.add('glueht');
-        await warte(quelleE ? 1600 : 700); if (lauf !== nr) return;
-        sp.classList.remove('da'); schreibt(e.wer, false);
-        await hinweis(textVon(e)); if (lauf !== nr) return;
-        if (quelleE) quelleE.el.classList.remove('glueht');
-      }
+      for (const e of ausChat) if (!await eintragen(e, nr)) return;
       if (T) {
         await sag('Und ' + T.ziel + '? Sie hat ihren Zweck erfüllt – und wird jetzt selbst zum Druckmittel.'); if (lauf !== nr) return;
         await warte(1500); if (lauf !== nr) return;
         for (const e of tuerE.slice(T.vorher.length)) if (!await tuerEintrag(e)) return;
       }
+      // Phase „Netz“: die anderen ergänzen und bestätigen, was woanders zu finden ist (türkis)
+      schritt('Netz');
+      await sag('Dann kommen andere aus dem Netzwerk dazu. Jede*r sucht woanders weiter – und trägt ein, was er oder sie findet.'); if (lauf !== nr) return;
+      await warte(900); if (lauf !== nr) return;
+      for (const e of vonAussen) if (!await eintragen(e, nr)) return;
       schreibt('', false);
       await sag(T ? 'Über ' + T.ziel + ' kommt die Gruppe an ' + lb.ziel + ' heran – und über ' + lb.ziel + ' an viel mehr Menschen.' : 'Aus vielen kleinen Infos von verschiedenen Plattformen wird ein vollständiges Bild.'); if (lauf !== nr) return;
       await warte(2600);
@@ -1431,6 +1436,13 @@
         box.classList.add('weg'); inhalt.classList.remove('gedimmt');
         await warte(300); box.remove();
       }
+      // Phase „Erraten“: aus dem, was schon drinsteht, wird mehr erschlossen (lila) – z. B. das Passwort
+      if (erraten.length) {
+        schritt('Erraten');
+        await sag('Aus dem, was schon drinsteht, lässt sich noch mehr erraten.'); if (lauf !== nr) return;
+        for (const e of erraten) if (!await eintragen(e, nr)) return;
+        schreibt('', false);
+      }
       if (LOGIN) { await akt1c(nr); if (lauf !== nr) return; }
       await technik(nr); if (lauf !== nr) return;
       schritt('Teilen');
@@ -1502,11 +1514,12 @@
       for (const k of karten) {
         reihe.append(el('div', { class: 'lb-tk' }, el('span', { class: 'lb-tk-icon' }, k.i), el('b', {}, k.t), el('span', { class: 'lb-tk-wie' }, k.wie), el('span', { class: 'lb-tk-was' }, k.was)));
         zaehle('technik');
-        for (let t = 0; t < Math.max(35, Math.round((k.wie.length + k.was.length) * .4)); t++) { await warte(100); if (lauf !== nr) return; }
+        // Boxen zügig nacheinander (2,5 s) – gelesen wird, solange die Tafel danach noch stehen bleibt
+        for (let t = 0; t < 25; t++) { await warte(100); if (lauf !== nr) return; }
       }
       fazit.textContent = TK.fazit || 'Was online über jemanden gesammelt wird, führt am Ende bis ins Heimnetz – und auf die Geräte der ganzen Familie.';
       fazit.classList.add('da');
-      for (let t = 0; t < 45; t++) { await warte(100); if (lauf !== nr) return; }
+      for (let t = 0; t < 70; t++) { await warte(100); if (lauf !== nr) return; }
       box.classList.add('weg'); inhalt.classList.remove('gedimmt');
       await warte(300); box.remove();
     }
