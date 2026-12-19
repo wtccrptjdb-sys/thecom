@@ -1469,8 +1469,8 @@
       schritt('Technik');
       const TK = lb.technik || {};
       const karten = [
-        { i: '🌐', t: 'IP-Adresse', wie: 'über einen präparierten Link im Chat (IP-Logger)', was: TK.ip || 'Ungefährer Ort und Internetanbieter – nicht die genaue Wohnadresse. Zusammen mit dem Lorebook reicht das aber oft.' },
-        { i: '📶', t: 'Heim-WLAN', wie: 'nur in Reichweite – also in der Nähe des Hauses (die Adresse steht schon im Lorebook)', was: TK.wlan || 'Ist das WLAN schlecht gesichert, z. B. mit dem Standard-Passwort vom Router, sind Geräte und Daten der ganzen Familie erreichbar.' },
+        { i: '🌐', t: 'IP-Adresse', wie: 'über einen präparierten Link im Chat (IP-Logger)', was: TK.ip || 'Ungefährer Ort und Internetanbieter – nicht die genaue Adresse. Damit kann man aber z. B. das Internet zu Hause lahmlegen (DDoS-Angriff).' },
+        { i: '📶', t: 'Heim-WLAN', wie: 'nur in Reichweite – also in der Nähe des Hauses (die Adresse steht schon im Lorebook)', was: TK.wlan || 'Ist das WLAN schlecht gesichert, z. B. mit dem Standard-Passwort vom Router, sind Geräte und Daten der ganzen Familie erreichbar – und alles läuft über euren Anschluss.' },
         { i: '🎣', t: 'Phishing-E-Mail', wie: 'gezielt geschrieben, passend zu dem, was im Lorebook steht', was: TK.mail || 'Sie soll dazu bringen, einen Anhang zu öffnen oder etwas zu installieren: Schadsoftware, z. B. einen Trojaner mit Fernzugriff auf das Gerät.' }
       ];
       await sag(TK.text || 'Und dann wird es technisch: Die Gruppe versucht, an Netzwerk und Geräte heranzukommen.', 'technik'); if (lauf !== nr) return;
