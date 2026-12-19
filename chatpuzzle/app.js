@@ -1492,12 +1492,16 @@
         { f: KAT.gefunden.farbe, i: '🔎', t: 'Suchmaschinen und soziale Netzwerke', x: 'Was über dich im Netz steht, landet im Lorebook – auch wenn du es nie erzählt hast.' },
         { f: 'var(--blau)', i: '🖼️', t: 'Rückwärtssuche bei Bildern', x: 'Sie findet Übereinstimmungen auf Fotos, die andere Menschen auf Social Media gepostet haben.' },
         { f: 'var(--oliv)', i: '👥', t: 'Freund*innen und ihre Beiträge', x: 'Wer mit dir befreundet ist und was diese Leute posten, zeigt Zusammenhänge: wo du bist, mit wem, wann.' },
-        { f: KAT.geholt.farbe, i: '🔑', t: 'Passwörter und Benutzernamen', x: 'Mit einfachen, unsicheren Passwörtern und dem gleichen Benutzernamen auf mehreren Plattformen kommt man leicht in deine Konten.' }
+        { f: 'var(--rot)', i: '📍', t: 'Standort', x: 'Geteilte Standorte, z. B. auf der Snap Map, verraten, wo du wohnst und wo du dich gerade aufhältst.' },
+        { f: 'var(--braun)', i: '📸', t: 'Screenshots', x: 'Was du postest, kann jemand speichern. Auch wenn du es später löschst – die Kopie bleibt.' },
+        { f: KAT.erraten.farbe, i: '🧩', t: 'Erraten und kombinieren', x: 'Aus Kleinigkeiten wird mehr: aus dem Geburtsdatum das Passwort, aus „Mama hat Nachtdienst“, wann du allein daheim bist.' },
+        { f: KAT.geholt.farbe, i: '🔑', t: 'Passwörter und Benutzernamen', x: 'Mit einfachen, unsicheren Passwörtern und dem gleichen Benutzernamen auf mehreren Plattformen kommt man leicht in deine Konten.' },
+        { f: 'var(--gruen)', i: '🛡️', t: 'Was dich schützt: Zwei-Faktor', x: 'Ohne den Code von deinem Handy kommt niemand in dein Konto – auch nicht mit dem richtigen Passwort.', schutz: true }
       ];
       const zusammen = el('div', { class: 'lb-zus' }, buch,
         el('div', { class: 'lb-zus-liste' },
           el('h3', { class: 'lb-zus-titel' }, 'Was alles im Lorebook landet'),
-          QUELLEN.map((q, j) => el('div', { class: 'lb-zus-karte ' + (j % 2 ? 'rechts' : 'links'), style: '--f:' + q.f + ';--verz:' + (.6 + j * .9).toFixed(1) + 's' },
+          QUELLEN.map((q, j) => el('div', { class: 'lb-zus-karte ' + (j % 2 ? 'rechts' : 'links') + (q.schutz ? ' schutz' : ''), style: '--f:' + q.f + ';--verz:' + (.6 + j * .75).toFixed(2) + 's' },
             el('span', { class: 'lb-zus-icon' }, q.i), el('span', {}, el('b', {}, q.t), el('span', {}, q.x))))));
       buehne.append(zusammen);
       requestAnimationFrame(() => requestAnimationFrame(() => zusammen.classList.add('da')));
