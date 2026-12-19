@@ -671,7 +671,7 @@ const CHATS = [
     ],
     lock: { app: 'TikTok', farbe: '#111', title: 'mara hat dein Video kommentiert' },
     // Zwei verknüpfte Lorebooks: Luise ist nur die „Tür“ zu Sabrina, die mit der Reichweite
-    lorebook: { titel: 'Lorebooks · Luise → Sabrina', ziel: 'Sabrina', zielImg: 'bilder/sabrina-profil.jpg', reichweite: '📈 3.000 Follower', datei: 'luise_sabrina.zip',
+    lorebook: { titel: 'Lorebooks · Luise → Sabrina', ziel: 'Sabrina', zielImg: 'bilder/sabrina-profil.jpg', reichweite: '📈 13.000 Follower', zielText: 'Klassensprecherin, Influencerin mit 13.000 Followern – was sie postet, kaufen und denken viele nach', datei: 'luise_sabrina.zip',
       tuer: {
         ziel: 'Luise', zugang: '🔑 Zugang über Luise',
         vorher: [
@@ -683,12 +683,20 @@ const CHATS = [
         nachher: [
           { feld: 'Druckmittel', wert: 'ihr Live-Video vom Tatort', bei: ['Live-Video'] },
           { feld: 'Nächstes Ziel', wert: 'Jana, ihre Freundin aus Steyr', bei: ['entblockier jana'] }
+        ],
+        // zweite Spalte: was über Luise sonst noch dazukommt – jeweils in der Phase mit der passenden Farbe
+        mehr: [
+          { art: 'erzaehlt', feld: 'Bezahlen', wert: 'Mamas Karte ist im Handy gespeichert', bei: ['Kaufbestätigung'] },
+          { art: 'gefunden', icon: '🎵', quelle: 'TikTok · ihr Edit', feld: 'Standort', wert: 'Blick aus ihrem Fenster + #linz – die Gegend ist erkennbar' },
+          { art: 'erraten', feld: 'Passwort', wert: 'Luise2012! – gleicher Jahrgang wie Sabrina', aus: 'Klasse' },
+          { art: 'geholt', icon: '🎵', quelle: 'TikTok · Luises Konto', feld: 'alte Nachrichten mit Jana', wert: 'Janas Adresse in Steyr', anker: 'Nächstes Ziel',
+            satz: 'Auch Luises Passwort passt. In ihren alten TikTok-Nachrichten steht Janas Adresse – das nächste Ziel.' }
         ]
       },
       extra: [{ quelle: 'Instagram', feld: 'Freundinnen', wert: 'Volleyball-Team, 12 Accounts' }],
       // Weitergabe: statt Kopien zählt hier die Reichweite über Sabrina
-      verbreitung: { label: '📢 über Sabrina erreichbar: ', einheit: ' Leute', stufen: [12, 80, 260, 700, 1400, 2200, 3000], eintrag: 'hat Sabrinas Follower-Liste gespeichert',
-        text: 'Über Sabrina erreicht die Gruppe ihre Follower, ihr Volleyball-Team, ihre ganze Klasse. Jede*r davon kann das nächste Ziel werden.' },
+      verbreitung: { label: '📢 über Sabrina erreichbar: ', einheit: ' Leute', stufen: [40, 300, 1200, 3500, 7000, 10500, 13000], eintrag: 'hat Sabrinas Follower-Liste gespeichert',
+        text: 'Über Sabrina erreicht die Gruppe 13.000 Follower, ihr Volleyball-Team, ihre ganze Klasse. Jede*r davon kann das nächste Ziel werden.' },
       fussabdruck: {
         titel: '… und was über Sabrina sonst noch im Netz steht. Sie selbst hat der Gruppe nie geschrieben.',
         quellen: [
@@ -741,11 +749,12 @@ const CHATS = [
         },
         schluss: '{n} Einträge über Sabrina – und Sabrina selbst hat der Gruppe kein einziges Wort geschrieben.'
       },
-      kommentare: ['3k follower 👀', '+clout 🏆', 'die neue hat echt geliefert 😂', 'gespeichert ✅', 'wer is diese jana?'],
-      ende: ['Luise war nur die Tür.', 'Die Gruppe wollte nie Luise. Sie wollte an Sabrina heran – an ihre 3.000 Follower, ihre Freundinnen, ihre Familie. Und als Nächstes an Jana.', 'Manche Jugendliche werden nur benutzt, um an andere heranzukommen. Und was einmal im Lorebook steht, wird nicht mehr gelöscht.'] },
+      kommentare: ['13k follower 👀', '+clout 🏆', 'die neue hat echt geliefert 😂', 'gespeichert ✅', 'wer is diese jana?'],
+      ende: ['Luise war nur die Tür.', 'Die Gruppe wollte nie Luise. Sie wollte an Sabrina heran – an ihre 13.000 Follower, ihre Freundinnen, ihre Familie. Und als Nächstes an Jana.', 'Manche Jugendliche werden nur benutzt, um an andere heranzukommen. Und was einmal im Lorebook steht, wird nicht mehr gelöscht.'] },
     steckbrief: [
       { feld: 'Name, Klasse, Klassensprecherin', wert: 'Sabrina, Klassensprecherin, Volleyball', bei: ['sabrina aus meiner klasse'], wie: 'Luise hat Sabrina selbst beschrieben – nach dem Referat, als sie gekränkt war.' },
-      { feld: 'Instagram-Account', wert: 'sabsii.lnz · 3k Follower', bei: ['sabsii.lnz'], wie: 'Luise hat den Account gleich mitgeschickt.' },
+      { feld: 'Instagram-Account', wert: 'sabsii.lnz · 13.000 Follower', bei: ['sabsii.lnz'], wie: 'Luise hat den Account gleich mitgeschickt.' },
+      { feld: 'Einfluss', wert: 'macht Werbung – viele kaufen nach, was sie zeigt', bei: ['sie macht sogar werbung'], wie: 'Luise hat erzählt, dass Sabrina Werbung macht und alle nachkaufen, was sie zeigt. Genau das macht sie für die Gruppe wertvoll: Wer so viel Einfluss hat, ist ein lohnendes Ziel.' },
       { feld: 'Nachname und Aussehen', wert: 'voller Name + über 200 Fotos', extern: ['Instagram'], wie: 'Steht in Sabrinas öffentlichem Instagram-Profil. Luise hat nur den Account verraten – den Rest sieht dort jeder.' },
       { feld: 'Wo sie wohnt', wert: 'das gelbe Haus mit dem Trampolin', bei: ['das gelbe haus'], wie: 'Luise ist ihr nachgegangen und hat das Haus fotografiert – „nur ein Foto, für die family“.' },
       { feld: 'Kleiner Bruder', wert: 'kleiner Bruder, spielt im Garten', bei: ['kleinen bruder'], wie: 'Nebenbei erwähnt, als Luise das Foto vom Haus geschickt hat.' },
@@ -826,8 +835,9 @@ const CHATS = [
       { t: 'sys', raum: 'privat', text: 'Einzelchat mit mara' },
       { t: 'v', time: '15:30', text: 'heut war so cringe. referat in englisch, meine stimme hat gezittert. sabrina hat gesagt „die heult gleich“ und alle haben gelacht' },
       { t: 'c', time: '15:31', text: 'wer is sabrina?', phase: 3 },
-      { t: 'v', time: '15:33', text: 'sabrina aus meiner klasse, die klassensprecherin. sie hat eine eigene clique, wo sich alle immer um sie scharren wie dumme hühner. voll beliebt, volleyballspielerin, alle lieben sie. 3k follower auf insta, sabsii.lnz heißt sie' },
-      { t: 'v', time: '15:34', media: '🖼️ Screenshot · sabsii.lnz auf Instagram', img: 'bilder/sabrina-insta.svg?v=2', text: '' },
+      { t: 'v', time: '15:33', text: 'sabrina aus meiner klasse, die klassensprecherin. sie hat eine eigene clique, wo sich alle immer um sie scharren wie dumme hühner. voll beliebt, volleyballspielerin, alle lieben sie. 13k follower auf insta, sabsii.lnz heißt sie' },
+      { t: 'v', time: '15:34', media: '🖼️ Screenshot · sabsii.lnz auf Instagram', img: 'bilder/sabrina-insta.svg?v=3', text: '' },
+      { t: 'v', time: '15:34', text: 'sie macht sogar werbung, für lipgloss und so. und dann kaufen sich das alle nach 🙄 was die sagt, denken alle' },
       { t: 'c', time: '15:35', text: 'die hat dich vor der ganzen klasse fertiggemacht?? das is nicht ok. ich erzähls den anderen, family lässt das nicht zu 🖤', phase: 3,
         note: 'Aus einem gemeinen Moment wird ein Feindbild. Die Gruppe macht Luises Kränkung zu ihrer „Mission“ – und Luise fühlt sich zum ersten Mal verteidigt.' },
       { t: 'sys', raum: 'gruppe', vorschau: { titel: '🖤 nachtschicht', text: 'nox: lu. wo wohnt diese sabrina' }, text: 'Gruppe 🖤 nachtschicht' },

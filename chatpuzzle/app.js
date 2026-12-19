@@ -1142,6 +1142,16 @@
       return { f, feld: f.feld, wert: f.wert, i, quelle: PLATTFORM[th].split(' ·')[0], icon: PLATTFORM_ICON[th] || '💬', zitat: f.zitat || (i >= 0 ? ausschnitt(chat.messages[i], f.bei) : ''), wer: chat.contact,
         x: TX, y: [80, 200, 320, 560, 680, 800][j] };
     });
+    // zweite Spalte im Lorebook der „Tür“: erzählt (Chat), gefunden (Netz), erraten (Erraten), mit dem Passwort geholt (Passwort)
+    const TX2 = 262;
+    const tuerM = !T ? [] : (T.mehr || []).map((f, j) => {
+      const i = f.bei ? chat.messages.findIndex(m => f.bei.some(b => heu(m).includes(b))) : -1;
+      const th = themeAt(chat, Math.max(0, i));
+      return { f, art: f.art, feld: f.feld, wert: f.wert, i, quelle: f.quelle || (f.art === 'erraten' ? 'erraten' : PLATTFORM[th].split(' ·')[0]),
+        icon: f.icon || (f.art === 'erraten' ? '🔑' : PLATTFORM_ICON[th] || '💬'), zitat: i >= 0 ? ausschnitt(chat.messages[i], f.bei) : '', wer: chat.contact,
+        x: TX2, y: [80, 300, 560, 800][j] };
+    });
+    const tuerArt = a => tuerM.filter(e => e.art === a);
 
     let map, inhalt, svg, zentrum, tuerBuch, mitglieder, phasen, legende, zahl;
     const zaehl = { erzaehlt: 0, erraten: 0, gefunden: 0, geholt: 0, technik: 0 };
@@ -1269,6 +1279,26 @@
       return true;
     }
 
+    // Eintrag in der zweiten Spalte der „Tür“ durch die anderen (ohne Mauszeiger)
+    async function tuerNeben(e, k, wer, nr) {
+      if (!e) return true;
+      Object.values(cursor).forEach(c => c.classList.add('weg'));
+      dabei(wer); schreibt(wer, true);
+      await warte(450); if (lauf !== nr) return false;
+      const q = e.f.aus ? tuerE.find(x => x.feld === e.f.aus) : e.f.anker ? tuerE.find(x => x.feld === e.f.anker) : null;
+      const pw = k === 'geholt' ? tuerArt('erraten')[0] : null;
+      linie(TX, CY, e.x, e.y, '', KAT[k].farbe);
+      if (q && q.el) { linie(q.x, q.y, e.x, e.y, 'aus'); q.el.classList.add('glueht'); }
+      if (pw && pw.el) pw.el.classList.add('glueht');
+      e.el = knoten(e, k, ' tuer-k' + (k === 'erraten' ? ' erraten' : k === 'geholt' ? ' login' : ''));
+      await warte(1500); if (lauf !== nr) return false;
+      await hinweis(textVon(e)); if (lauf !== nr) return false;
+      if (q && q.el) q.el.classList.remove('glueht');
+      if (pw && pw.el) pw.el.classList.remove('glueht');
+      schreibt(wer, false);
+      return true;
+    }
+
     async function akt1(nr) {
       buehneBauen();
       schritt('Chat');
@@ -1295,7 +1325,7 @@
         for (const e of tuerE.slice(0, T.vorher.length)) {
           if (!await tuerEintrag(e)) return;
           if (e.f.zugang) {
-            await sag('Und dann fällt ein Name: ' + lb.ziel + '. Beliebt, Klassensprecherin, ' + (lb.reichweite || '').replace(/^\S+\s/, '') + '. Viel interessanter als ' + T.ziel + '.'); if (lauf !== nr) return;
+            await sag('Und dann fällt ein Name: ' + lb.ziel + '. ' + (lb.zielText || 'Beliebt, Klassensprecherin, ' + (lb.reichweite || '').replace(/^\S+\s/, '')) + '. Viel interessanter als ' + T.ziel + '.'); if (lauf !== nr) return;
             e.el.classList.add('glueht');
             await warte(1400); if (lauf !== nr) return;
             linie(TX + 80, CY, CX - 115, CY, 'zugang');
@@ -1317,13 +1347,14 @@
       if (T) {
         await sag('Und ' + T.ziel + '? Sie hat ihren Zweck erfüllt – und wird jetzt selbst zum Druckmittel.'); if (lauf !== nr) return;
         await warte(1500); if (lauf !== nr) return;
-        for (const e of tuerE.slice(T.vorher.length)) if (!await tuerEintrag(e)) return;
+        for (const e of tuerE.slice(T.vorher.length).concat(tuerArt('erzaehlt'))) if (!await tuerEintrag(e)) return;
       }
       // Phase „Netz“: die anderen ergänzen und bestätigen, was woanders zu finden ist (türkis)
       schritt('Netz');
       await sag('Dann kommen andere aus dem Netzwerk dazu. Jede*r sucht woanders weiter – und trägt ein, was er oder sie findet.'); if (lauf !== nr) return;
       await warte(900); if (lauf !== nr) return;
       for (const e of vonAussen) if (!await eintragen(e, nr)) return;
+      for (const e of tuerArt('gefunden')) if (!await tuerNeben(e, 'gefunden', helfer[1], nr)) return;
       schreibt('', false);
       await sag(T ? 'Über ' + T.ziel + ' kommt die Gruppe an ' + lb.ziel + ' heran – und über ' + lb.ziel + ' an viel mehr Menschen.' : 'Aus vielen kleinen Infos von verschiedenen Plattformen wird ein vollständiges Bild.'); if (lauf !== nr) return;
       await warte(2600);
@@ -1451,6 +1482,7 @@
         schritt('Erraten');
         await sag('Aus dem, was schon drinsteht, lässt sich noch mehr erraten.'); if (lauf !== nr) return;
         for (const e of erraten) if (!await eintragen(e, nr)) return;
+        for (const e of tuerArt('erraten')) if (!await tuerNeben(e, 'erraten', helfer[0], nr)) return;
         schreibt('', false);
       }
       if (LOGIN) { await akt1c(nr); if (lauf !== nr) return; }
@@ -1500,6 +1532,11 @@
           await warte(900); if (lauf !== nr) return;
         }
         schreibt(wer, false);
+      }
+      // auch in Luises Konten (Chat 3)
+      for (const e of tuerArt('geholt')) {
+        if (e.f.satz) { await sag(e.f.satz); if (lauf !== nr) return; }
+        if (!await tuerNeben(e, 'geholt', wer, nr)) return;
       }
       await sag(L.fazit); if (lauf !== nr) return;
       await warte(Math.max(3500, L.fazit.length * 40));
