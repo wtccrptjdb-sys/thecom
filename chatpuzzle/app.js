@@ -968,9 +968,13 @@
     const esc = e => { if (e.key === 'Escape') zu(); };
     // Fortschritt: woran man sieht, wo die Animation gerade ist – und wann sie fertig ist
     const SCHRITTE = ['Chat', 'Netz', 'Vorschläge'].concat(LOGIN ? ['Passwort'] : [], ['Technik', 'Teilen']);
-    const fortschritt = el('ol', { class: 'lb-fortschritt', 'aria-label': 'Fortschritt' }, SCHRITTE.map((t, j) => el('li', { 'data-s': t }, el('b', {}, String(j + 1)), ' ' + t)), el('li', { class: 'fertig', 'data-s': 'fertig' }, '✔ fertig'));
+    // Jede Phase hat eine eigene Farbe – oben in der Leiste, in der großen Ansage und in der Phasen-Spalte
+    const PHASE_FARBE = { Chat: '#FF8A5B', Netz: '#4F9EA0', Vorschläge: '#9AA66E', Passwort: '#D94F7C', Technik: '#7F95C2', Teilen: '#D4917A' };
+    let aktSchritt = '';
+    const fortschritt = el('ol', { class: 'lb-fortschritt', 'aria-label': 'Fortschritt' }, SCHRITTE.map((t, j) => el('li', { 'data-s': t, style: '--pf:' + PHASE_FARBE[t] }, el('b', {}, String(j + 1)), ' ' + t)), el('li', { class: 'fertig', 'data-s': 'fertig' }, '✔ fertig'));
     function schritt(t) {
       const j = SCHRITTE.indexOf(t);
+      aktSchritt = j >= 0 ? t : '';
       textSchritt.textContent = j >= 0 ? (j + 1) + ' · ' + t : '';
       let vorbei = true;
       fortschritt.querySelectorAll('li').forEach(li => { const ist = li.dataset.s === t; if (ist) vorbei = false; li.classList.toggle('jetzt', ist); li.classList.toggle('vorbei', vorbei && !ist); });
@@ -980,7 +984,7 @@
     function ansageWeg() {
       ov.querySelectorAll('.lb-ansage').forEach(x => x.remove());
       ov.classList.remove('ansage');
-      ov.querySelectorAll('.lb-ph.wartet').forEach(x => x.classList.remove('wartet'));
+      ov.querySelectorAll('.wartet').forEach(x => x.classList.remove('wartet'));
     }
     // Drei Hinweise, die erscheinen, sobald ein passender Eintrag in der Karte auftaucht (sonst am Ende der Netz-Phase)
     const HINWEISE = [
@@ -990,22 +994,30 @@
     ];
     const gesagt = new Set();
     async function hinweis(txt) {
-      for (const h of HINWEISE) if (!gesagt.has(h.id) && (txt === true || h.re.test(txt))) { gesagt.add(h.id); await sag(h.t, 'gefunden'); }
+      for (const h of HINWEISE) if (!gesagt.has(h.id) && (txt === true || h.re.test(txt))) { gesagt.add(h.id); await sag(h.t); }
     }
     const textVon = e => [e.icon, e.quelle, e.feld, e.wert].join(' ');
-    async function sag(t, k) {
+    async function sag(t) {
       if (!t) return;
       const nr0 = lauf;
-      const f = k && KAT[k] ? KAT[k].farbe : 'var(--orange)';
+      const f = PHASE_FARBE[aktSchritt] || 'var(--orange)';
       const badge = () => el('span', { class: 'lb-ph-schritt' }, textSchritt.textContent);
       text.textContent = t;
-      const neu = el('li', { class: 'lb-ph aktiv', style: '--kf:' + f }, badge(), el('span', { class: 'lb-ph-text' }, t));
-      const rein = () => {   // FLIP: die bisherigen Phasen gleiten nach unten
-        const alt = Array.from(phasen.children), vorher = alt.map(x => x.getBoundingClientRect().top);
-        alt.forEach(x => x.classList.remove('aktiv'));
-        phasen.prepend(neu);
-        if (reduce) return;
-        alt.forEach((x, n) => { const d = vorher[n] - x.getBoundingClientRect().top; if (d) x.animate([{ transform: 'translateY(' + d + 'px)' }, { transform: 'none' }], { duration: 450, easing: 'cubic-bezier(.3,0,.2,1)' }); });
+      // die Karte dieser Phase: gibt es sie noch nicht, kommt sie oben dazu und die früheren rutschen nach unten
+      let karteP = phasen.querySelector('.lb-ph[data-s="' + aktSchritt + '"]');
+      const zeile = el('li', { class: 'lb-ph-satz' }, t);
+      const rein = () => {
+        if (!karteP) {
+          karteP = el('li', { class: 'lb-ph', 'data-s': aktSchritt, style: '--kf:' + f }, badge(), el('ul', { class: 'lb-ph-saetze' }));
+          const alt = Array.from(phasen.children), vorher = alt.map(x => x.getBoundingClientRect().top);
+          alt.forEach(x => x.classList.remove('aktiv'));
+          phasen.prepend(karteP);
+          if (!reduce) alt.forEach((x, n) => { const d = vorher[n] - x.getBoundingClientRect().top; if (d) x.animate([{ transform: 'translateY(' + d + 'px)' }, { transform: 'none' }], { duration: 450, easing: 'cubic-bezier(.3,0,.2,1)' }); });
+        }
+        karteP.classList.add('aktiv');
+        karteP.querySelectorAll('.lb-ph-satz.neu').forEach(x => x.classList.remove('neu'));
+        zeile.classList.add('neu');
+        karteP.querySelector('.lb-ph-saetze').append(zeile);
       };
       if (reduce) { rein(); return; }
       ansageWeg();
@@ -1014,15 +1026,15 @@
       await warte(Math.max(2600, t.length * 45));
       if (lauf !== nr0 || !karte.isConnected) { karte.remove(); return; }
       ov.classList.remove('ansage');
-      neu.classList.add('wartet');
+      zeile.classList.add('wartet');
       rein();
       phasen.scrollTop = 0;
-      const a = karte.getBoundingClientRect(), b = neu.getBoundingClientRect();
+      const a = karte.getBoundingClientRect(), b = zeile.getBoundingClientRect();
       const dx = (b.left + b.width / 2) - (a.left + a.width / 2), dy = (b.top + b.height / 2) - (a.top + a.height / 2);
       const an = karte.animate([{ transform: 'translate(-50%, -50%)' }, { transform: 'translate(calc(-50% + ' + dx + 'px), calc(-50% + ' + dy + 'px)) scale(' + (b.width / a.width) + ')', opacity: .4 }],
         { duration: 650, easing: 'cubic-bezier(.5,0,.3,1)', fill: 'forwards' });
       try { await an.finished; } catch (e) { /* abgebrochen */ }
-      karte.remove(); neu.classList.remove('wartet');
+      karte.remove(); zeile.classList.remove('wartet');
     }
     const btnZu = el('button', { class: 'btn ghost small', onclick: zu }, '✕ Schließen');
     const btnEnde = el('button', { class: 'btn ghost small', onclick: () => { lauf++; ende(); } }, '⏭ Zum Schluss');
@@ -1205,13 +1217,13 @@
         return true;
       }
       if (T) {
-        await sag(chat.contact + ' legt zuerst ein Lorebook über ' + T.ziel + ' an und trägt ein, was ' + T.ziel + ' im Chat verrät.', 'erzaehlt'); if (lauf !== nr) return;
+        await sag(chat.contact + ' legt zuerst ein Lorebook über ' + T.ziel + ' an und trägt ein, was ' + T.ziel + ' im Chat verrät.'); if (lauf !== nr) return;
         holeCursor(chat.contact);
         await warte(1600); if (lauf !== nr) return;
         for (const e of tuerE.slice(0, T.vorher.length)) {
           if (!await tuerEintrag(e)) return;
           if (e.f.zugang) {
-            await sag('Und dann fällt ein Name: ' + lb.ziel + '. Beliebt, Klassensprecherin, ' + (lb.reichweite || '').replace(/^\S+\s/, '') + '. Viel interessanter als ' + T.ziel + '.', 'erzaehlt'); if (lauf !== nr) return;
+            await sag('Und dann fällt ein Name: ' + lb.ziel + '. Beliebt, Klassensprecherin, ' + (lb.reichweite || '').replace(/^\S+\s/, '') + '. Viel interessanter als ' + T.ziel + '.'); if (lauf !== nr) return;
             e.el.classList.add('glueht');
             await warte(1400); if (lauf !== nr) return;
             linie(TX + 80, CY, CX - 115, CY, 'zugang');
@@ -1222,19 +1234,19 @@
             e.el.classList.remove('glueht');
           }
         }
-        await sag('Alles, was ' + T.ziel + ' über ' + lb.ziel + ' erzählt, landet jetzt in ' + lb.ziel + 's Lorebook.', 'erzaehlt'); if (lauf !== nr) return;
+        await sag('Alles, was ' + T.ziel + ' über ' + lb.ziel + ' erzählt, landet jetzt in ' + lb.ziel + 's Lorebook.'); if (lauf !== nr) return;
         await warte(1200); if (lauf !== nr) return;
       } else {
-        await sag(chat.contact + ' legt ein Lorebook über ' + (lb.ziel || 'die Person') + ' an und trägt ein, was im Chat verraten wurde.', 'erzaehlt'); if (lauf !== nr) return;
+        await sag(chat.contact + ' legt ein Lorebook über ' + (lb.ziel || 'die Person') + ' an und trägt ein, was im Chat verraten wurde.'); if (lauf !== nr) return;
         holeCursor(chat.contact);
         await warte(1600); if (lauf !== nr) return;
       }
       for (const e of reihe) {
         if (e === vonAussen[0]) {
-          await sag('Dann kommen andere aus dem Netzwerk dazu. Jede*r sucht woanders weiter – und trägt ein, was er oder sie findet.', 'gefunden'); if (lauf !== nr) return;
+          await sag('Dann kommen andere aus dem Netzwerk dazu. Jede*r sucht woanders weiter – und trägt ein, was er oder sie findet.'); if (lauf !== nr) return;
           await warte(900); if (lauf !== nr) return;
         }
-        if (e === erraten[0]) { await sag('Aus dem, was schon drinsteht, lässt sich noch mehr erraten.', 'erraten'); if (lauf !== nr) return; }
+        if (e === erraten[0]) { await sag('Aus dem, was schon drinsteht, lässt sich noch mehr erraten.'); if (lauf !== nr) return; }
         const vomTaeter = e.wer === chat.contact;
         if (!vomTaeter) {
           // Ergänzen und Überprüfen durch die anderen: kein Mauszeiger, der Eintrag erscheint einfach
@@ -1286,12 +1298,12 @@
         if (quelleE) quelleE.el.classList.remove('glueht');
       }
       if (T) {
-        await sag('Und ' + T.ziel + '? Sie hat ihren Zweck erfüllt – und wird jetzt selbst zum Druckmittel.', 'erzaehlt'); if (lauf !== nr) return;
+        await sag('Und ' + T.ziel + '? Sie hat ihren Zweck erfüllt – und wird jetzt selbst zum Druckmittel.'); if (lauf !== nr) return;
         await warte(1500); if (lauf !== nr) return;
         for (const e of tuerE.slice(T.vorher.length)) if (!await tuerEintrag(e)) return;
       }
       schreibt('', false);
-      await sag(T ? 'Über ' + T.ziel + ' kommt die Gruppe an ' + lb.ziel + ' heran – und über ' + lb.ziel + ' an viel mehr Menschen.' : 'Aus vielen kleinen Infos von verschiedenen Plattformen wird ein vollständiges Bild.', null); if (lauf !== nr) return;
+      await sag(T ? 'Über ' + T.ziel + ' kommt die Gruppe an ' + lb.ziel + ' heran – und über ' + lb.ziel + ' an viel mehr Menschen.' : 'Aus vielen kleinen Infos von verschiedenen Plattformen wird ein vollständiges Bild.'); if (lauf !== nr) return;
       await warte(2600);
     }
 
@@ -1300,7 +1312,7 @@
       const fa = lb.fussabdruck;
       if (!fa) return;
       schritt('Netz');
-      await sag(fa.titel, 'gefunden'); if (lauf !== nr) return;
+      await sag(fa.titel); if (lauf !== nr) return;
       await warte(1800); if (lauf !== nr) return;
       for (let j = 0; j < fa.quellen.length; j++) {
         const q = fa.quellen[j];
@@ -1317,7 +1329,7 @@
       Object.values(cursor).forEach(c => { c.classList.add('weg'); setTimeout(() => c.remove(), 500); });
       cursor = {};
       // Zusammenhänge: zwischen zwei Funden gebogen, zwischen Fund und Chat-Eintrag gerade
-      await sag(fa.linkText || 'Und jetzt wird sichtbar, wie alles zusammenhängt.', null); if (lauf !== nr) return;
+      await sag(fa.linkText || 'Und jetzt wird sichtbar, wie alles zusammenhängt.'); if (lauf !== nr) return;
       await warte(1400); if (lauf !== nr) return;
       inhalt.classList.add('verbinden');
       // Beschriftungen sollen keine Karte und keine andere Beschriftung verdecken
@@ -1361,9 +1373,8 @@
       if (nz) {
         await warte(400); if (lauf !== nr) return;
         schritt('Vorschläge');
-        await sag(nz.frage, null); if (lauf !== nr) return;
+        await sag(nz.frage); if (lauf !== nr) return;
         inhalt.classList.add('gedimmt');
-        let weiter = false;
         const NW = 600, NH = 430, MX = NW / 2, MY = NH / 2;
         const liste = el('div', { class: 'lb-nz-liste' });
         const netzSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -1371,7 +1382,7 @@
         const netzFl = el('div', { class: 'lb-nz-netz' }, netzSvg,
           el('div', { class: 'lb-nz-p mitte', style: 'left:' + MX + 'px;top:' + MY + 'px' }, el('span', { class: 'lb-nz-av' }, nz.mitte.slice(0, 1)), el('b', {}, nz.mitte)));
         const fazit = el('div', { class: 'lb-nz-fazit' });
-        const box = el('div', { class: 'lb-netz', style: 'left:' + W / 2 + 'px;top:' + CY + 'px', title: 'Klicken zum Weiterspielen', onclick: () => { weiter = true; } },
+        const box = el('div', { class: 'lb-netz', style: 'left:' + W / 2 + 'px;top:' + CY + 'px' },
           el('div', { class: 'lb-nz-kopf' }, '👥 ' + nz.frage),
           el('div', { class: 'lb-nz-reihe' },
             el('div', { class: 'lb-nz-handy' }, el('div', { class: 'lb-vs-wo' }, '📱 ' + nz.handy), el('div', { class: 'lb-vs-titel' }, 'Personen, die du kennen könntest'), liste),
@@ -1389,7 +1400,7 @@
             el('span', { class: 'lb-vs-av', style: '--pc:#7F95C2' }, pp.name.replace(/[^a-z]/gi, '').slice(0, 1).toUpperCase()),
             el('span', { class: 'lb-vs-txt' }, el('b', {}, pp.name), el('small', {}, '👥 ' + pp.grund)),
             el('span', { class: 'lb-vs-btn' }, 'Folgen')));
-          for (let t = 0; t < 5 && !weiter; t++) { await warte(100); if (lauf !== nr) return; }
+          for (let t = 0; t < 5; t++) { await warte(100); if (lauf !== nr) return; }
           // 2) … und was er verrät: eine Beziehung im Netz
           // Alle im Kreis um die Mitte; wer über jemand anderen kommt (an), sitzt im Platz gleich daneben
           const reihe = [];
@@ -1405,18 +1416,19 @@
           netzFl.append(el('div', { class: 'lb-nz-p', style: 'left:' + x + 'px;top:' + y + 'px' }, el('span', { class: 'lb-nz-av klein' }, pp.name.replace(/[^a-z]/gi, '').slice(0, 1).toUpperCase()), el('b', {}, pp.name)),
             el('div', { class: 'lb-nz-bez', style: 'left:' + (von.x + (x - von.x) * (pp.an ? .5 : .55)) + 'px;top:' + (von.y + (y - von.y) * (pp.an ? .5 : .55)) + 'px' }, pp.beziehung));
           eintrag(helfer[j % helfer.length], 'kennt jetzt: ' + pp.beziehung.replace(/^\S+\s/, ''), '👥 ' + pp.name);
-          for (let t = 0; t < 9 && !weiter; t++) { await warte(100); if (lauf !== nr) return; }
+          for (let t = 0; t < 9; t++) { await warte(100); if (lauf !== nr) return; }
         }
         fazit.textContent = nz.fazit;
         fazit.classList.add('da');
-        for (let t = 0; t < Math.max(40, Math.round(nz.fazit.length * .45)) && !weiter; t++) { await warte(100); if (lauf !== nr) return; }
+        for (let t = 0; t < Math.max(40, Math.round(nz.fazit.length * .45)); t++) { await warte(100); if (lauf !== nr) return; }
         box.classList.add('weg'); inhalt.classList.remove('gedimmt');
         await warte(300); box.remove();
       }
       if (LOGIN) { await akt1c(nr); if (lauf !== nr) return; }
       await technik(nr); if (lauf !== nr) return;
+      schritt('Teilen');
       const n = Object.values(zaehl).reduce((a, b) => a + b, 0), m = n - zaehl.erzaehlt;
-      await sag(fa.schluss.replace('{n}', n).replace('{m}', m), null); if (lauf !== nr) return;
+      await sag(fa.schluss.replace('{n}', n).replace('{m}', m)); if (lauf !== nr) return;
       legende.classList.add('hervor');
       zahl.classList.add('gross');
       await warte(2800);
@@ -1427,7 +1439,7 @@
       const L = LOGIN;
       schritt('Passwort');
       const pw = knotenReihe.find(e => e.f && e.f.aus && /passwort/i.test(e.feld));
-      await sag(L.text, 'geholt'); if (lauf !== nr) return;
+      await sag(L.text); if (lauf !== nr) return;
       if (pw) pw.el.classList.add('glueht');
       const kopf = { x: LX, y: 70, icon: '🔑', quelle: 'Passwort aus dem Lorebook', feld: 'überall gleich', wert: L.passwort };
       kopf.el = knoten(kopf, 'geholt', ' pw-kopf');
@@ -1460,7 +1472,7 @@
         }
         schreibt(wer, false);
       }
-      await sag(L.fazit, 'geholt'); if (lauf !== nr) return;
+      await sag(L.fazit); if (lauf !== nr) return;
       await warte(Math.max(3500, L.fazit.length * 40));
     }
 
@@ -1473,29 +1485,28 @@
         { i: '📶', t: 'Heim-WLAN', wie: 'nur in Reichweite – also in der Nähe des Hauses (die Adresse steht schon im Lorebook)', was: TK.wlan || 'Ist das WLAN schlecht gesichert, z. B. mit dem Standard-Passwort vom Router, sind Geräte und Daten der ganzen Familie erreichbar – und alles läuft über euren Anschluss.' },
         { i: '🎣', t: 'Phishing-E-Mail', wie: 'gezielt geschrieben, passend zu dem, was im Lorebook steht', was: TK.mail || 'Sie soll dazu bringen, einen Anhang zu öffnen oder etwas zu installieren: Schadsoftware, z. B. einen Trojaner mit Fernzugriff auf das Gerät.' }
       ];
-      await sag(TK.text || 'Und dann wird es technisch: Die Gruppe versucht, an Netzwerk und Geräte heranzukommen.', 'technik'); if (lauf !== nr) return;
+      await sag(TK.text || 'Und dann wird es technisch: Die Gruppe versucht, an Netzwerk und Geräte heranzukommen.'); if (lauf !== nr) return;
       inhalt.classList.add('gedimmt');
-      let weiter = false;
       const reihe = el('div', { class: 'lb-tk-reihe' });
       const fazit = el('div', { class: 'lb-nz-fazit' });
-      const box = el('div', { class: 'lb-netz lb-technik', style: 'left:' + W / 2 + 'px;top:' + CY + 'px', title: 'Klicken zum Weiterspielen', onclick: () => { weiter = true; } },
+      const box = el('div', { class: 'lb-netz lb-technik', style: 'left:' + W / 2 + 'px;top:' + CY + 'px' },
         el('div', { class: 'lb-nz-kopf' }, '📡 Technisch ausgespäht'), reihe, fazit);
       map.append(box);
       for (const k of karten) {
         reihe.append(el('div', { class: 'lb-tk' }, el('span', { class: 'lb-tk-icon' }, k.i), el('b', {}, k.t), el('span', { class: 'lb-tk-wie' }, k.wie), el('span', { class: 'lb-tk-was' }, k.was)));
         zaehle('technik');
-        for (let t = 0; t < Math.max(35, Math.round((k.wie.length + k.was.length) * .4)) && !weiter; t++) { await warte(100); if (lauf !== nr) return; }
+        for (let t = 0; t < Math.max(35, Math.round((k.wie.length + k.was.length) * .4)); t++) { await warte(100); if (lauf !== nr) return; }
       }
       fazit.textContent = TK.fazit || 'Was online über jemanden gesammelt wird, führt am Ende bis ins Heimnetz – und auf die Geräte der ganzen Familie.';
       fazit.classList.add('da');
-      for (let t = 0; t < 45 && !weiter; t++) { await warte(100); if (lauf !== nr) return; }
+      for (let t = 0; t < 45; t++) { await warte(100); if (lauf !== nr) return; }
       box.classList.add('weg'); inhalt.classList.remove('gedimmt');
       await warte(300); box.remove();
     }
 
     async function akt2(nr) {
       schritt('Teilen');
-      await sag(T ? lb.ziel + 's Lorebook wird geteilt. Mit ' + (lb.reichweite || '').replace(/^\S+\s/, '') + 'n ist sie für die Gruppe viel mehr wert als ' + T.ziel + '.' : 'Dann wird das Lorebook geteilt.', null); if (lauf !== nr) return;
+      await sag(T ? lb.ziel + 's Lorebook wird geteilt. Mit ' + (lb.reichweite || '').replace(/^\S+\s/, '') + 'n ist sie für die Gruppe viel mehr wert als ' + T.ziel + '.' : 'Dann wird das Lorebook geteilt.'); if (lauf !== nr) return;
       Object.values(cursor).forEach(c => c.classList.add('weg'));
       inhalt.classList.add('klein');
       const zaehler = el('span', { class: 'lb-zaehler' }, '0');
@@ -1521,7 +1532,7 @@
           const b = el('div', { class: 'lb-kommentar', style: 'left:' + a.style.left + ';top:' + a.style.top }, kommentare[k]);
           map.append(b); setTimeout(() => b.classList.add('weg'), 1800);
         }
-        if (k === 3) { await sag(vb ? vb.text : 'Jede Kopie kann weitergeschickt, ergänzt und wieder gegen die Person verwendet werden.', null); if (lauf !== nr) return; }
+        if (k === 3) { await sag(vb ? vb.text : 'Jede Kopie kann weitergeschickt, ergänzt und wieder gegen die Person verwendet werden.'); if (lauf !== nr) return; }
         await warte(260); if (lauf !== nr) return;
       }
       await warte(2600);
@@ -1530,6 +1541,7 @@
     function ende() {
       schritt('fertig');
       ansageWeg(); text.textContent = '';
+      ov.querySelector('.lb-leiste-datei').hidden = true;   // am Schluss kein Dateiname
       const spalte = buehne.querySelector('.lb-phasen');
       buehne.innerHTML = '';
       // Das fertige Buch mit Profilbild; rechts bleiben alle Phasen stehen – keine zweite Aufzählung
@@ -1539,11 +1551,10 @@
         el('div', { class: 'lb-buch-deckel' },
           el('span', { class: 'lb-buch-marke' }, '📖 Lorebook'),
           el('span', { class: 'lb-buch-fotos' }, T ? foto(chat.personImg, T.ziel, ' klein') : null, foto(T ? lb.zielImg : chat.personImg, lb.ziel || vorname(chat))),
-          el('b', { class: 'lb-buch-name' }, T ? T.ziel + ' → ' + lb.ziel : (lb.ziel || vorname(chat))),
-          el('span', { class: 'lb-buch-datei' }, lb.datei || '')));
+          el('b', { class: 'lb-buch-name' }, T ? T.ziel + ' → ' + lb.ziel : (lb.ziel || vorname(chat)))));
       const schluss = el('div', { class: 'lb-schluss' }, buch);
       buehne.append(schluss);
-      if (spalte) {
+      if (spalte && spalte.querySelector('.lb-ph')) {   // nach „Zum Schluss“ ganz am Anfang bleibt sie weg statt leer
         spalte.classList.add('fertig');
         const liste = spalte.querySelector('.lb-phasen-liste');
         Array.from(liste.children).reverse().forEach(x => { x.classList.remove('aktiv', 'wartet'); liste.append(x); });
@@ -1568,6 +1579,7 @@
     async function los() {
       const nr = ++lauf;
       gesagt.clear();
+      ov.querySelector('.lb-leiste-datei').hidden = false;
       ansageWeg();
       await akt1(nr); if (lauf !== nr) return;
       await akt1b(nr); if (lauf !== nr) return;
