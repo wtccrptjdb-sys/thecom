@@ -670,7 +670,7 @@ const CHATS = [
     ],
     lock: { app: 'TikTok', farbe: '#111', title: 'mara hat dein Video kommentiert' },
     // Zwei verknüpfte Lorebooks: Luise ist nur die „Tür“ zu Sabrina, die mit der Reichweite
-    lorebook: { titel: 'Lorebooks · Luise → Sabrina', ziel: 'Sabrina', reichweite: '📈 3.000 Follower', datei: 'luise_sabrina.zip',
+    lorebook: { titel: 'Lorebooks · Luise → Sabrina', ziel: 'Sabrina', zielImg: 'bilder/sabrina-profil.jpg', reichweite: '📈 3.000 Follower', datei: 'luise_sabrina.zip',
       tuer: {
         ziel: 'Luise', zugang: '🔑 Zugang über Luise',
         vorher: [
