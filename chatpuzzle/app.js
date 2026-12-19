@@ -741,7 +741,8 @@
     if (!fehlt.length && !confirm('Fertig? Danach siehst du die Lösung.')) return;
     S.mode = 'result'; S.aktiv = null;
     renderResult(); window.scrollTo({ top: 0 });
-    if (S.chat.lorebook) setTimeout(() => playLorebook(S.chat), 500);
+    // Animation sofort, im selben Schritt: Die Ergebnis-Seite darunter blitzt so nicht kurz auf
+    if (S.chat.lorebook) playLorebook(S.chat);
   }
 
   /* ---------- Auswertung / Lösung ---------- */
