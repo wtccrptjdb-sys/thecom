@@ -992,3 +992,8 @@ path.lb-l { fill: none; }
 .lb-tk-wie { font-size: 14px; font-weight: 700; color: #4a5a8a; }
 .lb-tk-was { color: var(--tinte); }
 .lb-schluss .lb-ende .gross { font-size: clamp(1.7rem, 3.2vw, 2.5rem); }
+
+/* Zurückspulen: Erklärung unter der Stelle blinkt kurz auf */
+.explain.aufblinken { animation: erklBlink .55s ease-in-out .7s 3; }
+@keyframes erklBlink { 0%, 100% { box-shadow: 0 0 0 0 transparent; transform: none; } 50% { box-shadow: 0 0 0 5px var(--gelb), 0 0 0 7px var(--tinte); transform: scale(1.03); } }
+@media (prefers-reduced-motion: reduce) { .explain.aufblinken { animation: none; outline: 4px solid var(--gelb); } }

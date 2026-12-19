@@ -605,7 +605,7 @@
   }
 
   // Nachricht im Handy zeigen und kurz aufleuchten lassen (scrollt nur den Chat, nicht die Seite – außer auf schmalen Bildschirmen auf Wunsch)
-  function zeigeNachricht(i, seiteAuch) {
+  function zeigeNachricht(i, seiteAuch, erklaerung) {
     const feed = document.getElementById('feed');
     const n = feed && feed.querySelector('.m[data-i="' + i + '"]');
     if (!n) return;
@@ -613,6 +613,9 @@
     feed.scrollTo({ top: ziel, behavior: 'smooth' });
     if (seiteAuch) n.closest('.phone').scrollIntoView({ block: 'center', behavior: 'smooth' });
     n.classList.remove('blitz'); void n.offsetWidth; n.classList.add('blitz');
+    // Zurückspulen: die Erklärung darunter (💡 Hintergrund / 🚩 Trick) blinkt kurz auf, damit der Blick dorthin geht
+    const ex = erklaerung && n.nextElementSibling;
+    if (ex && ex.classList.contains('explain')) { ex.classList.remove('aufblinken'); void ex.offsetWidth; ex.classList.add('aufblinken'); }
   }
 
   /* ---------- Analyse: „Wann ist es gekippt?“ – die Phasen-Grenzen setzen ---------- */
@@ -887,9 +890,9 @@
       const unten = el('div', { class: 'zr-unten' });
       wrap.append(buch, el('div', { class: 'zr-stelle' },
         el('div', { class: 'karte-kopf' }, el('span', { class: 'nt-nr', style: 'background:' + pr.farbe + ';color:var(--tinte)' }, 'Stelle ' + (k + 1) + ' · Phase ' + msg.phase + ' ' + phaseByN(msg.phase).name),
-          el('button', { class: 'linkbtn', onclick: () => zeigeNachricht(i, true) }, 'im Chat ↗')),
+          el('button', { class: 'linkbtn', onclick: () => zeigeNachricht(i, true, true) }, 'im Chat ↗')),
         verlauf, unten));
-      if (neu && !matchMedia('(max-width: 900px)').matches) zeigeNachricht(i);
+      if (neu && !matchMedia('(max-width: 900px)').matches) zeigeNachricht(i, false, true);
       const weiter = () => k < 2
         ? el('button', { class: 'btn', onclick: () => { S.zr.k = k + 1; zeichne(true); } }, '⏪ Weiter zurückspulen: Stelle ' + (k + 2))
         : null;
@@ -932,6 +935,11 @@
       unten.append(el('p', { class: 'nt-erkl' }, z.fazit), merksatz());
     }
     zeichne(false);
+    // Wird der Abschnitt aufgeklappt, springt der Chat zur aktuellen Stelle und die Erklärung blinkt kurz auf
+    requestAnimationFrame(() => {
+      const d = wrap.closest('details');
+      if (d) d.addEventListener('toggle', () => { if (d.open && !matchMedia('(max-width: 900px)').matches) zeigeNachricht(zIdx[S.zr.k], false, true); });
+    });
     return wrap;
   }
 
@@ -1572,7 +1580,13 @@
           el('button', { class: 'btn secondary', onclick: () => {
             zu();
             const z = document.getElementById('sek-r-zurueck');
-            if (z) { z.open = true; S.zu['r-zurueck'] = false; setTimeout(() => z.scrollIntoView({ block: 'start', behavior: 'smooth' }), 80); }
+            if (z) {
+              z.open = true; S.zu['r-zurueck'] = false;
+              setTimeout(() => z.scrollIntoView({ block: 'start', behavior: 'smooth' }), 80);
+              // Chat zur aktuellen Stelle, Erklärung blinkt kurz auf
+              const zr = chat.zurueck && chat.zurueck[S.zr.k];
+              if (zr && !matchMedia('(max-width: 900px)').matches) setTimeout(() => zeigeNachricht(findeC(chat, zr.bei), false, true), 600);
+            }
           } }, 'Weiter'))));
     }
 
