@@ -48,7 +48,7 @@
       aktiv: 1,                  // welche Phase du gerade setzt
       meldung: null,
       tipps: {},                 // Hilfestellung je Phase: 1 = Tag, 2 = engerer Bereich
-      zr: { k: 0, st: {} },      // Zurückspulen: aktuelle Stelle und Fortschritt je Stelle
+      zr: { k: -1, st: {}, offen: {} },      // Zurückspulen: aktuelle Stelle (-1 = noch keine), Fortschritt je Stelle, schon aufgedeckt
       zu: {}                     // zugeklappte Abschnitte
     };
   }
@@ -868,14 +868,28 @@
     function zeichne(neu) {
       const nr = ++lauf;
       const k = S.zr.k, z = chat.zurueck[k], i = zIdx[k], st = S.zr.st[k] || 0, pr = PREIS[k];
+      // Die nächste Stelle „vibriert“, solange gerade keine bearbeitet wird
+      const dran = k >= 0 && st < 9 ? -1 : chat.zurueck.findIndex((x, j) => !(S.zr.st[j] >= 9));
       wrap.innerHTML = '';
       wrap.append(
         el('p', { class: 'small', style: 'margin-top:0' }, 'Wir spulen den Chat zurück. An drei Stellen hätte ', el('b', {}, name), ' Nein sagen können. Was kostet das Nein dort?'),
         el('div', { class: 'zr-tabs', role: 'tablist' }, chat.zurueck.map((x, j) => el('button', {
-          class: 'zr-tab' + (j === k ? ' on' : '') + (S.zr.st[j] >= 9 ? ' fertig' : ''), role: 'tab', 'aria-selected': j === k ? 'true' : 'false', style: '--pc:' + PREIS[j].farbe,
+          class: 'zr-tab' + (j === k ? ' on' : '') + (S.zr.st[j] >= 9 ? ' fertig' : '') + (j === dran ? ' ruft' : ''), role: 'tab', 'aria-selected': j === k ? 'true' : 'false', style: '--pc:' + PREIS[j].farbe,
           onclick: () => { S.zr.k = j; zeichne(true); }
-        }, '⏪ ' + (j + 1) + ' · ' + PREIS[j].titel))),
-        el('div', { class: 'zr-preis', style: '--pc:' + pr.farbe },
+        }, '⏪ ' + (j + 1) + ' · ' + PREIS[j].titel))));
+      // Am Anfang nur die drei Felder – darunter noch nichts
+      if (k < 0) return;
+      // Zuerst springt der Chat an die Stelle (die Erklärung blinkt), erst dann erscheint darunter die Stelle selbst
+      const schmal = matchMedia('(max-width: 900px)').matches;
+      if (!S.zr.offen[k]) {
+        if (!schmal) zeigeNachricht(i, false, true);
+        warte(schmal ? 0 : 1400).then(() => { if (nr === lauf && wrap.isConnected) { S.zr.offen[k] = 'neu'; zeichne(false); } });
+        return;
+      }
+      const frisch = S.zr.offen[k] === 'neu';
+      S.zr.offen[k] = true;
+      wrap.append(
+        el('div', { class: 'zr-preis' + (frisch ? ' zr-rein' : ''), style: '--pc:' + pr.farbe },
           el('span', { class: 'zr-preis-l' }, 'Preis für ein Nein'),
           el('span', { class: 'zr-meter' }, [0, 1, 2].map(j => el('i', { class: j <= k ? 'voll' : '' }))),
           el('b', {}, pr.stufe)));
@@ -887,14 +901,18 @@
       const msg = chat.messages[i];
       const verlauf = el('div', { class: 'nt-chat' }, blase(chat.contact, msg.text || msg.media, 'c'));
       const unten = el('div', { class: 'zr-unten' });
-      wrap.append(buch, el('div', { class: 'zr-stelle' },
+      if (frisch) buch.classList.add('zr-rein');
+      wrap.append(buch, el('div', { class: 'zr-stelle' + (frisch ? ' zr-rein' : '') },
         el('div', { class: 'karte-kopf' }, el('span', { class: 'nt-nr', style: 'background:' + pr.farbe + ';color:var(--tinte)' }, 'Stelle ' + (k + 1) + ' · Phase ' + msg.phase + ' ' + phaseByN(msg.phase).name),
           el('button', { class: 'linkbtn', onclick: () => zeigeNachricht(i, true, true) }, 'im Chat ↗')),
         verlauf, unten));
-      if (neu && !matchMedia('(max-width: 900px)').matches) zeigeNachricht(i, false, true);
-      const weiter = () => k < 2
-        ? el('button', { class: 'btn', onclick: () => { S.zr.k = k + 1; zeichne(true); } }, '⏪ Weiter zurückspulen: Stelle ' + (k + 2))
+      if (neu && !schmal) zeigeNachricht(i, false, true);
+      // weiter geht es oben: das nächste Feld vibriert
+      const weiter = () => k < 2 && !(S.zr.st[k + 1] >= 9)
+        ? el('p', { class: 'zr-weiter' }, '👆 Weiter oben mit „⏪ ' + (k + 2) + ' · ' + PREIS[k + 1].titel + '“')
         : null;
+      // Stelle gerade fertig geworden: das nächste offene Feld oben vibriert
+      const rufe = () => { const j = chat.zurueck.findIndex((x, n) => !(S.zr.st[n] >= 9)); const t = wrap.querySelectorAll('.zr-tab'); if (j >= 0 && t[j]) t[j].classList.add('ruft'); if (t[k]) t[k].classList.add('fertig'); };
       const merksatz = () => el('div', { class: 'nt-merk' }, '„Früh Nein sagen ist leicht. Spät braucht es Hilfe – und die ist kein Verrat.“');
 
       if (k < 2) {
@@ -915,7 +933,7 @@
           return;
         }
         if (st === 2) { warte(900).then(() => { if (nr === lauf && wrap.isConnected) { S.zr.st[k] = 3; zeichne(); } }); return; }
-        if (st === 3) { unten.append(el('div', { class: 'zr-pfeil' }, '⬆️ Damit macht ' + chat.contact + ' jetzt Druck'), el('p', { class: 'nt-erkl' }, z.fazit), weiter()); S.zr.st[k] = 9; return; }
+        if (st === 3) { unten.append(el('div', { class: 'zr-pfeil' }, '⬆️ Damit macht ' + chat.contact + ' jetzt Druck'), el('p', { class: 'nt-erkl' }, z.fazit), weiter()); S.zr.st[k] = 9; rufe(); return; }
         unten.append(el('div', { class: 'zr-pfeil' }, '⬆️ Damit macht ' + chat.contact + ' jetzt Druck'), el('p', { class: 'nt-erkl' }, z.fazit), weiter());
         return;
       }
@@ -930,7 +948,7 @@
       unten.append(el('ol', { class: 'zr-schritte' }, schritte.slice(0, sichtbar).map((x, j) => el('li', { class: j === sichtbar - 1 && st < 9 ? 'neu' : '' },
         el('span', { class: 'zr-s-icon' }, x.icon), el('div', {}, el('b', {}, (j + 1) + '. ' + x.wort), el('span', {}, x.text))))));
       if (st < 4) { warte(st === 1 ? 300 : 900).then(() => { if (nr === lauf && wrap.isConnected) { S.zr.st[k] = st + 1; zeichne(); } }); return; }
-      if (st === 4) S.zr.st[k] = 9;
+      if (st === 4) { S.zr.st[k] = 9; rufe(); }
       unten.append(el('p', { class: 'nt-erkl' }, z.fazit), merksatz());
     }
     zeichne(false);
