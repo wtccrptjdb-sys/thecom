@@ -1006,3 +1006,7 @@ path.lb-l { fill: none; }
 @keyframes zrRein { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 .zr-weiter { margin: 10px 0 0; font-weight: 800; font-size: .9rem; }
 @media (prefers-reduced-motion: reduce) { .zr-tab.ruft, .zr-rein { animation: none; } }
+
+/* Reaktion sitzt unter der eigenen Blase (z. B. WhatsApp), nicht daneben */
+.m:has(> .reakt) { flex-direction: column; align-items: flex-start; }
+.m.v:has(> .reakt) { align-items: flex-end; }

@@ -511,24 +511,15 @@
         return;
       }
       const nachricht = msgNode(chat, m, k);
-      const reaktion = nachricht.querySelector('.reakt-reihe, .reakt');
-      if (reaktion) reaktion.style.visibility = 'hidden';
+      // Reaktionen kommen erst, wenn die Nachricht schon eine Weile zu sehen ist – bei mehreren eine nach der anderen
+      const reaktionen = alleSofort ? [] : Array.from(nachricht.querySelectorAll('.reakt'));
+      reaktionen.forEach(r => { r.style.visibility = 'hidden'; });
       seg(feed, chat, k).appendChild(nachricht);
-      if (reaktion) {
-        // Erst die Nachricht zeichnen lassen, dann den Emoji-Abstand starten.
-        requestAnimationFrame(() => requestAnimationFrame(() => {
-          setTimeout(() => {
-            if (!reaktion.isConnected) return;
-            reaktion.style.visibility = '';
-            if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-              reaktion.animate([
-                { opacity: 0, scale: '0.8' },
-                { opacity: 1, scale: '1' }
-              ], { duration: 160, easing: 'ease-out' });
-            }
-          }, 550);
-        }));
-      }
+      reaktionen.forEach((r, n) => setTimeout(() => {
+        if (!r.isConnected) return;
+        r.style.visibility = '';
+        if (!matchMedia('(prefers-reduced-motion: reduce)').matches) r.animate([{ opacity: 0, transform: 'scale(.6)' }, { opacity: 1, transform: 'scale(1.15)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'ease-out' });
+      }, 1300 + n * 350));
       if (m.time) uhr.textContent = m.time;
       feed.scrollTop = feed.scrollHeight;
     };
