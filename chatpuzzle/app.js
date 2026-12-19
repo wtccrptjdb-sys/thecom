@@ -982,6 +982,17 @@
       ov.classList.remove('ansage');
       ov.querySelectorAll('.lb-ph.wartet').forEach(x => x.classList.remove('wartet'));
     }
+    // Drei Hinweise, die erscheinen, sobald ein passender Eintrag in der Karte auftaucht (sonst am Ende der Netz-Phase)
+    const HINWEISE = [
+      { id: 'standort', re: /Snap Map|Standort|Schulweg/i, t: '📍 Standort: Snap Map, Standort-Sticker und Fotos mit Ort verraten, wo jemand wohnt – und wo er oder sie gerade ist.' },
+      { id: 'screens', re: /Screenshot|mitgeschnitten/i, t: '📸 Screenshots: Was einmal gepostet oder geschickt wurde, kann jemand speichern. Später löschen hilft dann nicht mehr.' },
+      { id: 'rueck', re: /gleiches Foto/i, t: '🖼️ Rückwärtssuche bei Bildern: Ein Foto wird mit Bildern im Netz verglichen – und taucht dort auf, wo andere es gepostet haben.' }
+    ];
+    const gesagt = new Set();
+    async function hinweis(txt) {
+      for (const h of HINWEISE) if (!gesagt.has(h.id) && (txt === true || h.re.test(txt))) { gesagt.add(h.id); await sag(h.t, 'gefunden'); }
+    }
+    const textVon = e => [e.icon, e.quelle, e.feld, e.wert].join(' ');
     async function sag(t, k) {
       if (!t) return;
       const nr0 = lauf;
@@ -1246,6 +1257,7 @@
           zaehle(k);
           eintrag(e.wer, quelleE ? 'hat „' + e.feld + '“ erraten' : 'hat „' + e.feld + '“ ergänzt', e.icon + ' ' + e.quelle);
           await warte(quelleE ? 1500 : 750); if (lauf !== nr) return;
+          await hinweis(textVon(e)); if (lauf !== nr) return;
           if (quelleE) quelleE.el.classList.remove('glueht');
           schreibt(e.wer, false);
           continue;
@@ -1270,6 +1282,7 @@
         if (quelleE) quelleE.el.classList.add('glueht');
         await warte(quelleE ? 1600 : 700); if (lauf !== nr) return;
         sp.classList.remove('da'); schreibt(e.wer, false);
+        await hinweis(textVon(e)); if (lauf !== nr) return;
         if (quelleE) quelleE.el.classList.remove('glueht');
       }
       if (T) {
@@ -1299,6 +1312,7 @@
         eintrag(wer, 'hat „' + q.feld + '“ ergänzt', q.icon + ' ' + q.quelle + (q.suche ? ' · gesucht: „' + q.suche + '“' : ''));
         await warte(650); if (lauf !== nr) return;
         schreibt(wer, false);
+        await hinweis(textVon(q)); if (lauf !== nr) return;
       }
       Object.values(cursor).forEach(c => { c.classList.add('weg'); setTimeout(() => c.remove(), 500); });
       cursor = {};
@@ -1338,8 +1352,10 @@
         lab.style.left = lx + 'px'; lab.style.top = ly + 'px';
         belegt.push({ x: lx, y: ly, w: lab.offsetWidth, h: lab.offsetHeight });
         await warte(1250); if (lauf !== nr) return;
+        await hinweis(l.label); if (lauf !== nr) return;
         a.el.classList.remove('glueht'); b.el.classList.remove('glueht');
       }
+      await hinweis(true); if (lauf !== nr) return;   // was in diesem Chat nicht vorkam, kommt jetzt
       // Was die Freundschaftsvorschläge verraten: wen die Person kennt – ein Netz aus Beziehungen
       const nz = fa.netz;
       if (nz) {
@@ -1551,6 +1567,7 @@
 
     async function los() {
       const nr = ++lauf;
+      gesagt.clear();
       ansageWeg();
       await akt1(nr); if (lauf !== nr) return;
       await akt1b(nr); if (lauf !== nr) return;
