@@ -26,7 +26,8 @@
  */
 
 const PHASES = [
-  { n: 1, name: 'Kontakt',      color: '#7F95C2', desc: 'Erster Kontakt über ein gemeinsames Thema, Komplimente, Wechsel auf einen privateren Kanal.' },
+  { n: 1, name: 'Kontakt',      color: '#7F95C2', desc: 'Erster Kontakt über ein gemeinsames Thema, Komplimente, Wechsel auf einen privateren Kanal.',
+    frage: 'Womit fängt alles an?', zeichen: 'Die allererste Nachricht – oft ein Kompliment, ein Kommentar oder ein gemeinsames Thema.' },
   { n: 2, name: 'Vertrauen',    color: '#55B077', desc: 'Viel Aufmerksamkeit und Verständnis („Ich versteh dich“), persönliche Dinge werden ausgetauscht.',
     frage: 'Ab wann wird es persönlich?', zeichen: 'Lob, Trost, „ich versteh dich“ – und Fragen nach Gefühlen, Familie oder Problemen.' },
   { n: 3, name: 'Abhängigkeit', color: '#FFCC33', desc: 'Geheimhaltung, Abgrenzung von Familie und Freund*innen, ständige Erreichbarkeit, erste Grenzüberschreitungen.',
