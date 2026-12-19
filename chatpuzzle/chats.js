@@ -836,7 +836,7 @@ const CHATS = [
       { t: 'v', time: '15:30', text: 'heut war so cringe. referat in englisch, meine stimme hat gezittert. sabrina hat gesagt „die heult gleich“ und alle haben gelacht' },
       { t: 'c', time: '15:31', text: 'wer is sabrina?', phase: 3 },
       { t: 'v', time: '15:33', text: 'sabrina aus meiner klasse, die klassensprecherin. sie hat eine eigene clique, wo sich alle immer um sie scharren wie dumme hühner. voll beliebt, volleyballspielerin, alle lieben sie. 13k follower auf insta, sabsii.lnz heißt sie' },
-      { t: 'v', time: '15:34', media: '🖼️ Screenshot · sabsii.lnz auf Instagram', img: 'bilder/sabrina-insta.svg?v=3', text: '' },
+      { t: 'v', time: '15:34', media: '🖼️ Screenshot · sabsii.lnz auf Instagram', img: 'bilder/sabrina-insta.svg?v=4', text: '' },
       { t: 'v', time: '15:34', text: 'sie macht sogar werbung, für lipgloss und so. und dann kaufen sich das alle nach 🙄 was die sagt, denken alle' },
       { t: 'c', time: '15:35', text: 'die hat dich vor der ganzen klasse fertiggemacht?? das is nicht ok. ich erzähls den anderen, family lässt das nicht zu 🖤', phase: 3,
         note: 'Aus einem gemeinen Moment wird ein Feindbild. Die Gruppe macht Luises Kränkung zu ihrer „Mission“ – und Luise fühlt sich zum ersten Mal verteidigt.' },
